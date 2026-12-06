@@ -3086,9 +3086,9 @@ dependencies = [
 
 [[package]]
 name = "typstyle-core"
-version = "0.15.3"
+version = "0.15.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "d0a2b1d9b462855074d4ed8ba27912d27ac1b692fb1543835e17a494353cb910"
+checksum = "ccffe1ce309f1e68942b98611f24a8d2f185b062598b9787ec5e65638f831de9"
 dependencies = [
  "icu_segmenter",
  "itertools",
