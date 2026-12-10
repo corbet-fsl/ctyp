@@ -1,7 +1,7 @@
 # `@corbet-labs/ctyp`
 
 Shared Typst measurement for browser and Node runtimes: the versioned
-`ctypst-measure-v1` protocol, the Typst-WASM adapter, the font manifest,
+`ctyp-measure-v1` protocol, the Typst-WASM adapter, the font manifest,
 and the canonical font bytes. Mirrors the `ctyp` Rust crate release
 line — both artifacts are cut from the same tag with matching hashes.
 

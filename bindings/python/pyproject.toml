@@ -16,7 +16,7 @@ classifiers = [
 ]
 
 [project.urls]
-repository = "https://github.com/corbet-libs/ctyp"
+repository = "https://git.corbet.ch/corbet-fsl/ctyp"
 
 [tool.maturin]
 bindings = "pyo3"

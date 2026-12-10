@@ -1,5 +1,5 @@
 {
- "protocol": "ctypst-measure-v1",
+ "protocol": "ctyp-measure-v1",
  "requests": [
   {
    "name": "ruler-parity-a4",
@@ -99,13 +99,13 @@
      "marginRight": 19.0,
      "pageSize": "a4"
     },
-    "version": "ctypst-measure-v1"
+    "version": "ctyp-measure-v1"
    }
   },
   {
    "name": "serif-us-letter",
    "request": {
-    "version": "ctypst-measure-v1",
+    "version": "ctyp-measure-v1",
     "format": {
      "font": "Source Serif 4",
      "baseFontSize": 10.0,

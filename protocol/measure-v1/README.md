@@ -1,4 +1,4 @@
-# ctypst-measure-v1 protocol
+# ctyp-measure-v1 protocol
 
 Versioned request/result contract for the one shared Typst measurement
 program (`typst/measure-v1.typ`). Lower ring than any consumer memory:
@@ -40,9 +40,9 @@ when this file and a consumer fixture disagree, this file wins.
 ## Compatibility rules
 
 - An observable behavior change (different `w`/`h`/`lines`, escaping, or
-  derivation for any vector) creates `ctypst-measure-v2`: a new program
+  derivation for any vector) creates `ctyp-measure-v2`: a new program
   asset, a new protocol directory, and new vectors. Both versions may
-  coexist under `/ctypst/`.
+  coexist under `/ctyp/`.
 - Implementation and performance changes that preserve every vector
   remain v1-compatible (new patch/minor crate releases).
 - The cross-runtime gate runs these vectors through the Rust adapter

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/corbet-libs/ctypst/protocol/measure-v1/schema.json",
-  "title": "ctypst-measure-v1 request and result envelope",
-  "description": "Immutable contract for the one shared Typst measurement program. A behavior change creates ctypst-measure-v2; implementation and performance changes that preserve the vectors remain v1-compatible.",
+  "$id": "https://git.corbet.ch/corbet-fsl/ctyp/protocol/measure-v1/schema.json",
+  "title": "ctyp-measure-v1 request and result envelope",
+  "description": "Immutable contract for the one shared Typst measurement program. A behavior change creates ctyp-measure-v2; implementation and performance changes that preserve the vectors remain v1-compatible.",
   "type": "object",
   "required": ["version", "format", "items"],
   "additionalProperties": false,
   "properties": {
-    "version": { "const": "ctypst-measure-v1" },
+    "version": { "const": "ctyp-measure-v1" },
     "format": {
       "type": "object",
       "required": ["font", "baseFontSize", "entryHeadingSize", "leadingEm", "marginLeft", "marginRight", "pageSize"],

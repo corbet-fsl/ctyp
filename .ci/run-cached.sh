@@ -82,7 +82,7 @@ cargo --version
 bun --version
 python3 --version
 echo 'ctyp:stage=python-env'
-# The Crow Python env must provide pip (for the uv pin below) and venv (for
+# The runner's Python env must provide pip (for the uv pin below) and venv (for
 # `scripts/ci.sh python`'s `uv venv`); both are job-local, no system install.
 python3 -m pip --version
 python3 -m venv --help >/dev/null

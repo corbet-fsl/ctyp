@@ -1,7 +1,7 @@
 """ctyp for Python: embedded Typst measurement and rendering.
 
 Thin over the Rust API with identical semantics. See
-https://github.com/corbet-libs/ctyp for the versioned protocol,
+https://git.corbet.ch/corbet-fsl/ctyp for the versioned protocol,
 conformance vectors, and licensing.
 """
 

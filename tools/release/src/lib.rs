@@ -19,7 +19,7 @@ use std::os::unix::process::ExitStatusExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
-pub const REPOSITORY: &str = "corbet-libs/ctyp";
+pub const REPOSITORY: &str = "corbet-fsl/ctyp";
 pub const TOKENS: [&str; 5] = [
     "CARGO_REGISTRY_TOKEN",
     "NPM_TOKEN",
@@ -470,7 +470,7 @@ pub fn working_source_files(root: &Path) -> R<Files> {
     Ok(files)
 }
 
-/// Git and Crow can encode identical sources into different tar bytes. Bind every path,
+/// Git and the CI runner can encode identical sources into different tar bytes. Bind every path,
 /// executable bit and payload, retaining the raw transport checksum separately rather than
 /// forcing a rebuild after a provider switch.
 pub fn source_content_identity(root: &Path, source_bytes: &[u8], files: &Files) -> R<String> {

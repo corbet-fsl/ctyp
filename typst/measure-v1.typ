@@ -1,4 +1,4 @@
-// ctypst-measure-v1: the one product-neutral Typst measurement program.
+// ctyp-measure-v1: the one product-neutral Typst measurement program.
 //
 // The request arrives as DATA beside this program in the runtime VFS
 // (`request.json`, addressed relatively so no filesystem root is needed).
@@ -8,20 +8,20 @@
 // derivation, or define a parallel cache-key contract.
 //
 // Request shape (see `protocol/measure-v1/schema.json`):
-//   version: "ctypst-measure-v1"
+//   version: "ctyp-measure-v1"
 //   format: { font, baseFontSize, entryHeadingSize, leadingEm, marginLeft,
 //             marginRight, pageSize }
 //   items: [{ id, text, fontSize, weight, usableWidthPt }]
 //
 // Response: one `#metadata` per item plus one calibration record, all
-// labelled `<ctypst-measure-v1>`. Each item reports natural width `w`,
+// labelled `<ctyp-measure-v1>`. Each item reports natural width `w`,
 // wrapped height `h` (both in points), and derived integer `lines`.
 //
 // Supported markup: `*strong*` and `_emphasis_` stay live; every other
 // Typst-significant character (`\ [ ] # $ @ ` < ~`) is escaped and renders
-// literally. An observable behavior change creates `ctypst-measure-v2`;
+// literally. An observable behavior change creates `ctyp-measure-v2`;
 #let req = json("request.json")
-#assert(req.version == "ctypst-measure-v1", message: "unsupported measure request version")
+#assert(req.version == "ctyp-measure-v1", message: "unsupported measure request version")
 
 #let fmt = req.format
 #let base-size = float(fmt.at("baseFontSize"))
@@ -79,7 +79,7 @@
     head-1: ph1,
     head-2: ph2,
     ratios: cal,
-  )) <ctypst-measure-v1>]
+  )) <ctyp-measure-v1>]
   for item in req.items {
     let s = styled(item)
     let nat = measure(s)
@@ -91,6 +91,6 @@
       w: nat.width.pt(),
       h: wrap.height.pt(),
       lines: derive(wrap.height.pt(), size, weight),
-    )) <ctypst-measure-v1>]
+    )) <ctyp-measure-v1>]
   }
 }

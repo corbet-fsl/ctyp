@@ -1,4 +1,4 @@
-//! The frozen ctypst-measure-v1 request vectors, shipped with the crate so dependents (facades,
+//! The frozen ctyp-measure-v1 request vectors, shipped with the crate so dependents (facades,
 //! ports) replay exactly the vectors of the release they link.
 
 use crate::measure::{MeasureFormat, MeasureItem, Weight};

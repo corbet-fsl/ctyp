@@ -1,5 +1,5 @@
 /**
- * Shared measurement protocol types for `ctypst-measure-v1`.
+ * Shared measurement protocol types for `ctyp-measure-v1`.
  *
  * Mirrors the Rust adapter (`ctyp::measure`) and
  * `protocol/measure-v1/schema.json`. The request is data, never generated
@@ -8,16 +8,16 @@
  */
 
 /** Versioned measurement contract served by the adapters. */
-export const PROTOCOL_VERSION = 'ctypst-measure-v1' as const;
+export const PROTOCOL_VERSION = 'ctyp-measure-v1' as const;
 
 /** Typst query selector carrying every measurement result. */
-export const QUERY_SELECTOR = '<ctypst-measure-v1>' as const;
+export const QUERY_SELECTOR = '<ctyp-measure-v1>' as const;
 
 /** Virtual path of the shared measurement program. */
-export const PROGRAM_PATH = '/ctypst/measure-v1.typ' as const;
+export const PROGRAM_PATH = '/ctyp/measure-v1.typ' as const;
 
 /** Virtual path of the per-compile JSON request. */
-export const REQUEST_PATH = '/ctypst/request.json' as const;
+export const REQUEST_PATH = '/ctyp/request.json' as const;
 
 /** Text weight carried by a measurement item. */
 export type Weight = 'regular' | 'bold';

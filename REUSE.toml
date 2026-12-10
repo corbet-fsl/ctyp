@@ -2,8 +2,6 @@ version = 1
 
 [[annotations]]
 path = [
-  ".github/**",
-  ".crow/**",
   ".forgejo/**",
   ".ci/**",
   ".gitignore",

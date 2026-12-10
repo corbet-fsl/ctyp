@@ -14,20 +14,20 @@ use serde::{Deserialize, Serialize};
 use crate::{CompileRequest, Engine, Error, Result, query_json};
 
 /// Versioned measurement contract served by this adapter.
-pub const PROTOCOL_VERSION: &str = "ctypst-measure-v1";
+pub const PROTOCOL_VERSION: &str = "ctyp-measure-v1";
 
 /// Metadata label carrying every measurement result (bare name; the
-/// program attaches it as `<ctypst-measure-v1>`).
-pub const QUERY_LABEL: &str = "ctypst-measure-v1";
+/// program attaches it as `<ctyp-measure-v1>`).
+pub const QUERY_LABEL: &str = "ctyp-measure-v1";
 
 /// Virtual path of the shared measurement program.
-const PROGRAM_PATH: &str = "/ctypst/measure-v1.typ";
+const PROGRAM_PATH: &str = "/ctyp/measure-v1.typ";
 
 /// Virtual path of the per-compile JSON request.
 ///
 /// Stored as a binary overlay: `json()` reads through file bytes, not
 /// parsed sources.
-const REQUEST_PATH: &str = "/ctypst/request.json";
+const REQUEST_PATH: &str = "/ctyp/request.json";
 
 /// Embedded shared measurement program.
 const PROGRAM_SOURCE: &str = include_str!("../typst/measure-v1.typ");

@@ -21,11 +21,6 @@ text measurement, and keeps product-specific document rules out of the engine.
 | `measure` | measure-v1 text measurement (feature `measure`) |
 | `pdf` | deterministic PDF export and locale-identifier normalization (features `pdf`, `pdf-normalize`) |
 
-`ctyp` 0.2 replaces the former `ctypst` crate, whose engine now lives here
-unchanged. The measure-v1 protocol keeps its frozen identifiers
-(`ctypst-measure-v1`, the `/ctypst/` virtual paths) so measurement results and
-cache keys stay comparable.
-
 Add the latest compatible release from crates.io with only the capabilities
 your application needs:
 

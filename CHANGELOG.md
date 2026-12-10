@@ -13,7 +13,9 @@ which `ctyp` absorbed.
 - The default features are `document-fonts`, `format`, `measure`, `pdf`, `pdf-normalize`, `raster` and
   `svg`.
 - `CTYPST_VERSION` is gone; `ctypVersions` in the browser package reports `ctyp` and `cletter`.
-- The measure-v1 protocol keeps its frozen identifiers (`ctypst-measure-v1`, the `/ctypst/` virtual paths).
+- The measurement protocol is `ctyp-measure-v1` (query label `<ctyp-measure-v1>`, virtual paths under `/ctyp/`) and the
+  font manifest `ctyp-fonts-v1`. Results are unchanged; cache keys change with the program text. `ctypst-measure-v1`
+  requests are rejected.
 
 ## 0.3.7 - 2026-11-18
 

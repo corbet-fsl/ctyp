@@ -1,7 +1,5 @@
 # ctyp measurement architecture
 
-Written for the former `ctypst` crate; its engine now lives in `ctyp`, and the protocol names below are
-unchanged.
 
 Status: target architecture. The native engine exists; the shared measurement
 protocol, dual runtime distribution, and consumer migrations do not.
@@ -147,7 +145,7 @@ maintaining equivalent arithmetic and calibration state in two host languages.
 
 The Rust adapter lives in this crate behind a `measure` feature. It installs the
 versioned Typst asset in the engine's virtual namespace, serializes the request,
-compiles it, queries `<ctypst-measure-v1>`, validates every result, and returns
+compiles it, queries `<ctyp-measure-v1>`, validates every result, and returns
 typed values. A separate `ctyp-measure` Rust crate would add a release and
 dependency boundary without an independent lifecycle, so it is not justified.
 
@@ -209,9 +207,9 @@ timestamps already belong to the engine.
 
 ## 8. Contracts and versioning
 
-`ctyp` owns one immutable generic contract named `ctypst-measure-v1`. It
+`ctyp` owns one immutable generic contract named `ctyp-measure-v1`. It
 specifies observable measurement behavior, not generated source bytes or cache
-key strings. A behavior change creates `ctypst-measure-v2`; implementation and
+key strings. A behavior change creates `ctyp-measure-v2`; implementation and
 performance changes that preserve the vectors remain v1-compatible.
 
 Product contracts remain with their products:
@@ -223,7 +221,7 @@ Product contracts remain with their products:
 
 The mirrored `careervector-ruler-v1` Rust/TypeScript implementation contract is
 a migration fixture, not a permanent authority. Once both consumers use
-`ctypst-measure-v1`, delete its duplicated source snapshots, cache-key vectors,
+`ctyp-measure-v1`, delete its duplicated source snapshots, cache-key vectors,
 and cross-repository parity machinery. The canonical conformance suite then
 runs once in this repository against every supported runtime.
 
@@ -259,7 +257,7 @@ memory, time, and filesystem limits.
 
 ## 11. Release gate
 
-Every `ctypst-measure-v1` release runs the same requests through:
+Every `ctyp-measure-v1` release runs the same requests through:
 
 1. the Rust adapter with the native Typst engine;
 2. the npm adapter with the browser Typst-WASM version; and
@@ -273,7 +271,7 @@ matrix.
 
 Consumer CI additionally rejects reintroduction of owned implementation names
 such as a local `buildMeasureAllSource`, local calibration/line derivation, or
-a product-specific copy of `<ctypst-measure-v1>`.
+a product-specific copy of `<ctyp-measure-v1>`.
 
 ## 12. Migration and deletion order
 

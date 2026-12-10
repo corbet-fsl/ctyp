@@ -24,7 +24,7 @@ case ${CI_LINKER:-system} in
     ;;
 esac
 # Use the caller's installed compiler. GitHub Actions selects current stable
-# with RUSTUP_TOOLCHAIN; Crow supplies its already installed worker tools.
+# with RUSTUP_TOOLCHAIN; the runner supplies its already installed tools.
 rust_version() {
   rustc --version --verbose
   cargo --version

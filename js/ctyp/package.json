@@ -9,7 +9,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/corbet-libs/ctyp.git",
+    "url": "https://git.corbet.ch/corbet-fsl/ctyp.git",
     "directory": "js/ctyp"
   },
   "type": "module",
