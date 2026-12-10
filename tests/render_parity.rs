@@ -1,8 +1,8 @@
 //! Render parity: the `CareerVector` typst-parity fixtures compiled through `ctyp::Typesetter`
-//! and through a direct `ctypst` engine give byte-identical PDF and SVG, and both match the
-//! committed digests in `tests/fixtures/render-digests.txt` (guards a ctypst bump).
+//! and through a plain `ctyp::Engine` give byte-identical PDF and SVG, and both match the
+//! committed digests in `tests/fixtures/render-digests.txt` (guards a Typst bump).
 //!
-//! Regenerate the digests deliberately with `CTYP_BLESS=1 cargo test --test render_parity`.
+//! Regenerate the digests deliberately with `CTYP_BLESS=1 cargo test --test integration render_parity`.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -43,9 +43,9 @@ fn digest(bytes: &[u8]) -> String {
 }
 
 #[test]
-fn fixtures_render_identically_to_direct_ctypst() {
+fn fixtures_render_identically_to_direct_ctyp() {
     let direct = Engine::builder()
-        .fonts(ctypst::fonts::documents())
+        .fonts(ctyp::fonts::documents())
         .build()
         .unwrap();
     let facade = Typesetter::builder().unwrap().build().unwrap();

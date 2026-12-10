@@ -28,7 +28,7 @@ impl Typesetter {
         })
     }
 
-    /// The underlying `ctypst` engine.
+    /// The underlying `ctyp` engine.
     #[must_use]
     pub const fn engine(&self) -> &Engine {
         &self.engine
@@ -36,7 +36,7 @@ impl Typesetter {
 
     /// Compile a request.
     pub fn compile(&self, request: CompileRequest) -> Result<CompileOutput> {
-        Ok(self.engine.compile(request)?)
+        self.engine.compile(request)
     }
 
     /// Compile a request and report the files it read.
@@ -58,10 +58,10 @@ impl Typesetter {
         )
     }
 
-    /// Export a PDF, byte-identical to `ctypst`'s own export.
+    /// Export a PDF, byte-identical to `ctyp`'s own export.
     #[cfg(feature = "pdf")]
     pub fn pdf(&self, document: &Document, source_date_epoch: i64) -> Result<Vec<u8>> {
-        Ok(self.engine.pdf(document, source_date_epoch)?)
+        self.engine.pdf(document, source_date_epoch)
     }
 
     /// Export a PDF with locale identifiers normalized (see [`crate::pdf::lowercase_locales`]).
@@ -73,18 +73,18 @@ impl Typesetter {
     /// Export one page as SVG.
     #[cfg(feature = "svg")]
     pub fn svg_page(&self, document: &Document, page: usize) -> Result<String> {
-        Ok(self.engine.svg_page(document, page)?)
+        self.engine.svg_page(document, page)
     }
 
     /// Rasterize one page.
     #[cfg(feature = "raster")]
     pub fn rasterize(&self, document: &Document, page: usize) -> Result<crate::RasterPage> {
-        Ok(self.engine.rasterize(document, page)?)
+        self.engine.rasterize(document, page)
     }
 
     /// Values of every `#metadata(...) <label>` in the document.
     pub fn query_json(&self, document: &Document, label: &str) -> Result<Vec<serde_json::Value>> {
-        Ok(crate::query_json(document, label)?)
+        crate::query_json(document, label)
     }
 }
 

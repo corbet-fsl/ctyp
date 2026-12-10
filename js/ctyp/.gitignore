@@ -1,0 +1,7 @@
+/node_modules
+/src/generated
+/assets
+/fonts
+/wasm
+*.tgz
+/dist

@@ -2,13 +2,13 @@
   "schema": 1,
   "generator": "ccid render v1",
   "tool_revision": "",
-  "manifest_sha256": "6af4b94dfbc7f02b6e09d78fdfadaf6650940c8e975bc968e4db81dcb2c0255d",
+  "manifest_sha256": "f77805fcc63fcda9de13ba71b159dcf01bf3df69f7ee77ab5443fccc5828b1f3",
   "jobs": {
     "release": {
       "job": "release",
       "scheduler": "forgejo",
       "checks": [
-        "pack"
+        "release-build"
       ],
       "workflow": "release",
       "command": [
@@ -36,12 +36,17 @@
       "job": "verify",
       "scheduler": "forgejo",
       "checks": [
-        "rust",
+        "quality",
+        "test",
+        "python",
+        "javascript",
+        "license",
         "portable-paths"
       ],
       "workflow": "ci",
       "command": [
-        "ccid:run-declared-checks"
+        "bash",
+        ".ci/run-cached.sh"
       ],
       "runs_on": "linux",
       "archive_inputs": true

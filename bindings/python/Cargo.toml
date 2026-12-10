@@ -1,0 +1,24 @@
+[package]
+name = "ctyp-python"
+version = "0.2.0"
+edition = "2024"
+rust-version = "1.92"
+description = "Python bindings for ctyp (embedded Typst measurement and rendering)"
+license = "FSL-1.1-ALv2"
+publish = false
+
+[lib]
+name = "ctyp"
+crate-type = ["cdylib"]
+
+[dependencies]
+ctyp = { path = "../..", default-features = false, features = ["document-fonts", "measure", "pdf", "svg"] }
+pyo3 = { version = "0.30", features = ["extension-module", "abi3-py310"] }
+serde_json = "1.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "warn"
+pedantic = "warn"

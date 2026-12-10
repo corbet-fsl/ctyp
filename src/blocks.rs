@@ -1,6 +1,6 @@
 //! Typst source blocks and packages a document engine registers.
 
-use crate::{EngineBuilder, Error, Result};
+use crate::{EngineBuilder, Result};
 
 /// Package-relative path conventionally used for the generated correspondence module.
 pub const CORRESPONDENCE_MODULE: &str = "correspondence.typ";
@@ -18,9 +18,7 @@ pub fn correspondence_module() -> String {
 pub fn with_correspondence_packages(builder: EngineBuilder) -> Result<EngineBuilder> {
     let mut builder = builder;
     for package in cletter::typst::packages() {
-        builder = builder
-            .package(&package.spec, package.files)
-            .map_err(Error::from)?;
+        builder = builder.package(&package.spec, package.files)?;
     }
     Ok(builder)
 }

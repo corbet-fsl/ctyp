@@ -1,51 +1,64 @@
-//! `ctyp`: the document library over [`ctypst`] and [`cletter`].
+#![forbid(unsafe_code)]
+//! `ctyp`: safe, deterministic, embedded Typst for Rust applications.
 //!
-//! `ctypst` stays the embedded Typst engine; `cletter` stays the locale-correct correspondence
-//! family. `ctyp` is the one curated surface the `CareerVector` engine (and anything else that
-//! makes documents) builds on:
+//! One crate holds the closed Typst engine and everything a document maker builds on it:
 //!
+//! - [`Engine`]: compile, query and export through one closed engine (no network, no system
+//!   fonts, no package downloads);
+//! - [`fonts`]: the embedded document fonts (feature `document-fonts`);
 //! - [`paper`]: paper sizes with their Typst names and dimensions;
-//! - [`fonts`]: the embedded document fonts;
-//! - [`blocks`]: the Typst source blocks and packages a document engine registers;
+//! - [`blocks`]: the Typst packages a document engine registers (cletter and its family);
 //! - [`correspondence`]: salutations, closings, openings, subjects, dates, orthography, signature
 //!   images (all of `cletter`, with cnice, cdate and cink);
-//! - [`Typesetter`]: compile, export PDF/SVG/raster and query labels through one engine;
-//! - [`measure`]: the ctypst-measure-v1 text measurement client (feature `measure`);
-//! - [`pdf`]: PDF normalization (feature `pdf-normalize`).
-//!
-//! Nothing here changes what `ctypst` or `cletter` produce: the facade adds no wording and
-//! no rendering step of its own, so output is byte-identical to calling them directly.
+//! - [`Typesetter`]: an engine with the document fonts and the correspondence packages
+//!   registered;
+//! - [`measure`]: the measure-v1 text measurement client (feature `measure`);
+//! - [`pdf`]: deterministic PDF export and PDF normalization (features `pdf`, `pdf-normalize`).
 
 pub mod blocks;
+mod config;
+#[cfg(feature = "conformance")]
+pub mod conformance;
 pub mod correspondence;
+mod engine;
 mod error;
-pub mod fonts;
+mod files;
 pub mod paper;
-#[cfg(feature = "pdf-normalize")]
-mod pdf_normalize;
+mod query;
+#[cfg(feature = "document-fonts")]
 mod typesetter;
 
+#[cfg(feature = "document-fonts")]
+pub mod fonts;
+#[cfg(feature = "format")]
+mod format;
 #[cfg(feature = "measure")]
 pub mod measure;
-#[cfg(feature = "pdf-normalize")]
+#[cfg(feature = "pdf")]
 pub mod pdf;
+#[cfg(feature = "pdf-normalize")]
+mod pdf_normalize;
+#[cfg(feature = "raster")]
+mod raster;
+#[cfg(feature = "svg")]
+mod svg;
 #[cfg(feature = "wasm")]
 pub mod wasm;
 
-#[cfg(feature = "raster")]
-pub use ctypst::RasterPage;
-#[cfg(feature = "format")]
-pub use ctypst::format_source;
-pub use ctypst::{
-    CompileOutput, CompileReport, CompileRequest, DiagnosticsPolicy, Document, Engine,
-    EngineBuilder, Limits, PageConstraint, query_json,
+pub use config::{
+    CompileOutput, CompileReport, CompileRequest, DiagnosticsPolicy, Limits, PageConstraint,
 };
-
+pub use engine::{Engine, EngineBuilder};
 pub use error::{Error, Result};
+#[cfg(feature = "format")]
+pub use format::format_source;
 pub use paper::Paper;
+pub use query::query_json;
+#[cfg(feature = "raster")]
+pub use raster::RasterPage;
+#[cfg(feature = "document-fonts")]
 pub use typesetter::{Typesetter, TypesetterBuilder};
+pub use typst_layout::PagedDocument as Document;
 
-/// Version of `ctypst` this facade is built over.
-pub const CTYPST_VERSION: &str = "0.3.5";
-/// Version of `cletter` this facade is built over.
+/// Version of `cletter` this crate is built over.
 pub const CLETTER_VERSION: &str = cletter::typst::VERSION;
