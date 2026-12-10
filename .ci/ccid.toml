@@ -67,6 +67,3 @@ checks = ["quality", "test", "python", "javascript", "license", "portable-paths"
 workflow = "ci"
 command = ["bash", ".ci/run-cached.sh"]
 
-
-[surface]
-keep = { ".ci/release-imports/ctyp-0.3.2.json" = "the audited import receipt tools/release reads for the 0.3.2 crate (RELEASING.md)" }

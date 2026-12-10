@@ -306,8 +306,7 @@ impl Document {
     }
 
     fn query(&self, py: Python<'_>, label: &str) -> PyResult<Vec<Py<PyAny>>> {
-        let values =
-            ctyp::query_json(&self.document, label).map_err(|fault| map_error(&fault))?;
+        let values = ctyp::query_json(&self.document, label).map_err(|fault| map_error(&fault))?;
         values.iter().map(|value| convert_json(py, value)).collect()
     }
 }

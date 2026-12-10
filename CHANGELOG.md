@@ -1,7 +1,19 @@
 # Changelog
 
-All notable changes to `ctypst` are documented here. The project follows
-Semantic Versioning.
+All notable changes to `ctyp` are documented here. The project follows
+Semantic Versioning. Entries before 0.2.0 belong to the former `ctypst` crate,
+which `ctyp` absorbed.
+
+## 0.2.0 - unreleased
+
+- `ctyp` and `ctypst` are one crate. The engine, fonts, measurement, browser package and Python binding of
+  `ctypst` 0.3.7 now live in `ctyp`, next to `paper`, `blocks`, `correspondence`, `Typesetter` and PDF
+  normalization. Replace `ctypst::` with `ctyp::`; the API is otherwise unchanged.
+- The npm package is `@corbet-labs/ctyp` and the Python package `ctyp`.
+- The default features are `document-fonts`, `format`, `measure`, `pdf`, `pdf-normalize`, `raster` and
+  `svg`.
+- `CTYPST_VERSION` is gone; `ctypVersions` in the browser package reports `ctyp` and `cletter`.
+- The measure-v1 protocol keeps its frozen identifiers (`ctypst-measure-v1`, the `/ctypst/` virtual paths).
 
 ## 0.3.7 - 2026-11-18
 

@@ -33,7 +33,7 @@ pdf = ["dep:time", "dep:typst-pdf"]
 pdf-normalize = ["pdf", "dep:lopdf", "dep:regex"]
 raster = ["dep:typst-render"]
 svg = ["dep:typst-svg"]
-# The browser package (build with `--crate-type cdylib`, see scripts/wasm.sh).
+# The browser and Node package (built by tools/release; see js/ctyp).
 wasm = ["dep:wasm-bindgen", "document-fonts", "measure", "pdf", "svg"]
 
 [dependencies]

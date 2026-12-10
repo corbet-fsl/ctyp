@@ -1,4 +1,7 @@
-# ctyp unification architecture
+# ctyp measurement architecture
+
+Written for the former `ctypst` crate; its engine now lives in `ctyp`, and the protocol names below are
+unchanged.
 
 Status: target architecture. The native engine exists; the shared measurement
 protocol, dual runtime distribution, and consumer migrations do not.
@@ -265,7 +268,7 @@ Every `ctypst-measure-v1` release runs the same requests through:
 
 The gate compares typed results with explicitly documented numeric tolerances.
 It also verifies that Rust and npm artifacts contain identical Typst and font
-hashes. The gate runs in Crow because it spans the complete controlled runtime
+hashes. The gate runs in Forgejo Actions because it spans the complete controlled runtime
 matrix.
 
 Consumer CI additionally rejects reintroduction of owned implementation names
