@@ -174,6 +174,10 @@ impl EngineBuilder {
             builder = builder.add_file_resolver(resolver.clone());
         }
         builder = builder.comemo_evict_max_age(Some(self.cache_age));
+        #[cfg(target_arch = "wasm32")]
+        {
+            builder = builder.time_provider(BrowserClock);
+        }
         Ok(Engine {
             inner: builder.build(),
             virtual_files,
@@ -418,5 +422,20 @@ fn format_diagnostic(world: &TypstWorld<'_>, diagnostic: &typst::diag::SourceDia
     match line {
         Some(line) => format!("{message} ({file}:{line})"),
         None => format!("{message} ({file})"),
+    }
+}
+
+/// The clock behind Typst's `datetime.today()` in a WebAssembly host: wasm32 has no system clock
+/// (`SystemTime::now` panics there), so the time comes from JavaScript's `Date.now()`.
+#[cfg(target_arch = "wasm32")]
+struct BrowserClock;
+
+#[cfg(target_arch = "wasm32")]
+impl typst_as_lib::time::TimeProvider for BrowserClock {
+    fn now(&self) -> std::time::SystemTime {
+        // Date.now() is a non-negative integer of milliseconds well inside u64.
+        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+        let millis = js_sys::Date::now() as u64;
+        std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_millis(millis)
     }
 }

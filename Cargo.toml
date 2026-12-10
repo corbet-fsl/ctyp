@@ -54,6 +54,10 @@ wasm-bindgen = { version = "0.2", optional = true }
 time = { version = "0.3", optional = true }
 serde = { version = "1.0.229", features = ["derive"] }
 
+# wasm32 has no system clock: the engine reads the time for `datetime.today()` from JavaScript.
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+
 [dev-dependencies]
 cletter = { version = "0.5.1", features = ["conformance"] }
 sha2 = "0.11.0"

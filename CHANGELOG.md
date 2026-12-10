@@ -12,6 +12,9 @@ which `ctyp` absorbed.
 - The npm package is `@corbet-labs/ctyp` and the Python package `ctyp`.
 - The default features are `document-fonts`, `format`, `measure`, `pdf`, `pdf-normalize`, `raster` and
   `svg`.
+- WebAssembly builds read the time for `datetime.today()` from JavaScript's `Date.now()`. typst-as-lib 0.18 reads
+  the system clock on every compile, which panics on wasm32 ("time not implemented on this platform"); every
+  browser measurement and compile failed with it.
 - `CTYPST_VERSION` is gone; `ctypVersions` in the browser package reports `ctyp` and `cletter`.
 - The measurement protocol is `ctyp-measure-v1` (query label `<ctyp-measure-v1>`, virtual paths under `/ctyp/`) and the
   font manifest `ctyp-fonts-v1`. Results are unchanged; cache keys change with the program text. `ctypst-measure-v1`
