@@ -1,47 +1,67 @@
 # Changelog
 
 All notable changes to `ctyp` are documented here. The project follows
-Semantic Versioning. Entries before 0.2.0 belong to the former `ctypst` crate,
-which `ctyp` absorbed.
+Semantic Versioning. The entries headed `ctypst` belong to the former `ctypst`
+crate, which `ctyp` absorbed in 0.2.0.
 
-## 0.2.0 - unreleased
+## 0.2.0
 
-- `ctyp` and `ctypst` are one crate. The engine, fonts, measurement, browser package and Python binding of
-  `ctypst` 0.3.7 now live in `ctyp`, next to `paper`, `blocks`, `correspondence`, `Typesetter` and PDF
-  normalization. Replace `ctypst::` with `ctyp::`; the API is otherwise unchanged.
-- The npm package is `@corbet-labs/ctyp` and the Python package `ctyp`.
-- The default features are `document-fonts`, `format`, `measure`, `pdf`, `pdf-normalize`, `raster` and
-  `svg`.
+`ctyp` is the one typesetting crate: the only one an application imports. Breaking changes, each with what
+to do:
+
+- **`ctypst` is part of `ctyp`.** The engine, fonts, measurement, browser package and Python binding of
+  `ctypst` 0.3.7 live in `ctyp`, next to `paper`, `blocks`, `correspondence`, `Typesetter` and PDF
+  normalization. Replace `ctypst::` with `ctyp::` and drop the `ctypst` dependency; the API is otherwise
+  unchanged.
+- **`ctyp` is the facade for `cletter` too.** Depend on `ctyp` and use `ctyp::correspondence` (all of
+  `cletter`, with cnice, cdate and cink) instead of depending on `cletter`. `ctyp::CLETTER_VERSION` names the
+  version it carries.
+- **New features `engine` and `correspondence`.** `correspondence` is the letter rules and `paper` alone,
+  without the Typst engine: `ctyp = { version = "0.2", default-features = false, features =
+  ["correspondence"] }`. `engine` is the closed Typst engine (`Engine`, `EngineBuilder`, `CompileRequest` and
+  the other compile types, `Document`, `query_json`, `blocks`, `Error`); every other feature turns it on.
+  With `default-features = false` and no features the crate is now empty: name the features you use.
+- **`fonts`, `Typesetter` and `TypesetterBuilder` need `document-fonts`** (in `ctyp` 0.1 they were always
+  present).
+- **The default features are everything but `conformance` and `wasm`**: `correspondence`, `engine`,
+  `document-fonts`, `format`, `measure`, `pdf`, `pdf-normalize`, `raster` and `svg` (`ctyp` 0.1 had `pdf`,
+  `pdf-normalize`, `svg` and `measure`).
+- **`ctyp::pdf` needs only `pdf`**; `pdf-normalize` adds the locale-identifier normalization.
+- **The measurement protocol is `ctyp-measure-v1`** (query label `<ctyp-measure-v1>`, virtual paths under
+  `/ctyp/`) and the font manifest `ctyp-fonts-v1`. Requests that name `ctypst-measure-v1` are refused, on
+  purpose: no compatibility path. Results are unchanged; cache keys change once with the program text.
+- **`CTYPST_VERSION` is gone**; `ctypVersions` in the browser package reports `ctyp` and `cletter`.
+- **Package names:** npm and JSR `@corbet-labs/ctyp` (was `@corbet-labs/ctypst`), Python `ctyp`.
+
+Fixed:
+
 - WebAssembly builds read the time for `datetime.today()` from JavaScript's `Date.now()`. typst-as-lib 0.18 reads
   the system clock on every compile, which panics on wasm32 ("time not implemented on this platform"); every
   browser measurement and compile failed with it.
-- `CTYPST_VERSION` is gone; `ctypVersions` in the browser package reports `ctyp` and `cletter`.
-- The measurement protocol is `ctyp-measure-v1` (query label `<ctyp-measure-v1>`, virtual paths under `/ctyp/`) and the
-  font manifest `ctyp-fonts-v1`. Results are unchanged; cache keys change with the program text. `ctypst-measure-v1`
-  requests are rejected.
+- The Python binding's lock file carries the wasm32 clock dependencies (`cargo --locked` refused it).
 
-## 0.3.7 - 2026-11-18
+## ctypst 0.3.7
 
 - Readable Typst diagnostics: compilation and warning failures now report each diagnostic's message with
   its file and 1-based line (for example `assertion failed: ... (main.typ:2)`) instead of the `Debug`
   rendering of the whole diagnostic list. Other error kinds keep their existing text.
 
-## 0.3.6 - 2026-11-17
+## ctypst 0.3.6
 
 - New `conformance` feature: `ctypst::conformance` exposes the measure-v1 request vectors (shipped in
   the package) decoded into typed vectors.
 
-## 0.3.5 - 2026-11-16
+## ctypst 0.3.5
 
 - Republish: the 0.3.3 and 0.3.4 npm packages lacked their Wasm files; no code or behavior
   change.
 
-## 0.3.4 - 2026-11-16
+## ctypst 0.3.4
 
 - Republish: 0.3.3's npm package lacked its Wasm files (`wasm/web`, `wasm/nodejs`); no code
   or behavior change from 0.3.3.
 
-## 0.3.3 - 2026-10-31
+## ctypst 0.3.3
 
 - Add `EngineBuilder::package` to register an exact
   `@namespace/name:version` Typst package from application-supplied files.
@@ -51,7 +71,7 @@ which `ctyp` absorbed.
   Unregistered packages and versions remain rejected and nothing is
   downloaded.
 
-## 0.3.2 - 2026-09-08
+## ctypst 0.3.2
 
 - Add `Engine::compile_tracked` and `CompileReport` for per-compilation
   filesystem dependencies, including failed reads and symlink names, without
@@ -63,20 +83,20 @@ which `ctyp` absorbed.
   SVG/PDF export, and queries as a native module with protocol
   conformance tests.
 
-## 0.3.1 - 2026-09-06
+## ctypst 0.3.1
 
 - Shrink the browser WebAssembly build by a quarter with size-tuned
   codegen and `wasm-opt -Oz`; the release gates the artifact on a 25 MiB
   distribution budget.
 
-## 0.3.0 - 2026-09-05
+## ctypst 0.3.0
 
 - Add per-page SVG export behind the `svg` Cargo feature.
 - Add the `wasm` Cargo feature: the whole runtime (engine, measurement,
   exporters, embedded fonts) as a `wasm-bindgen` boundary for browsers
   and Node, so every runtime executes the same code.
 
-## 0.2.0 - 2026-09-05
+## ctypst 0.2.0
 
 - Add the versioned measurement protocol (`ctypst-measure-v1`): one shared
   Typst measurement program with structured JSON input, frozen
@@ -90,13 +110,13 @@ which `ctyp` absorbed.
   Serif, Source Serif 4): every consumer format needs its family, so the
   single source tree carries all sixteen faces again.
 
-## 0.1.1 - 2026-09-04
+## ctypst 0.1.1
 
 - Reduce the embedded `document-fonts` feature to Archivo Regular, Medium,
   Bold, and Italic.
 - Remove the twelve unused font assets from the published crate.
 
-## 0.1.0 - 2026-09-04
+## ctypst 0.1.0
 
 - Introduce reusable embedded Typst compilation with bounded filesystem and
   virtual-file capabilities.

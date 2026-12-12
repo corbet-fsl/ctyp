@@ -20,43 +20,66 @@ crate-type = ["rlib"]
 [[test]]
 name = "integration"
 path = "tests/integration.rs"
+required-features = ["document-fonts", "format", "measure", "pdf", "pdf-normalize", "raster", "svg"]
+
+# The letter rules alone, without the Typst engine: `cargo test --no-default-features --features correspondence`.
+[[test]]
+name = "correspondence"
+path = "tests/correspondence.rs"
+required-features = ["correspondence"]
 
 [features]
-default = ["document-fonts", "format", "measure", "pdf", "pdf-normalize", "raster", "svg"]
-document-fonts = []
-format = ["dep:typstyle-core"]
-measure = []
+default = ["correspondence", "engine", "document-fonts", "format", "measure", "pdf", "pdf-normalize", "raster", "svg"]
+# The letter rules (all of cletter: salutations, closings, openings, subjects, dates, orthography,
+# signature images) and paper sizes, without the Typst engine.
+correspondence = ["dep:cletter"]
+# The closed Typst engine: compile, query, the correspondence Typst packages. Every feature below
+# builds on it.
+engine = [
+    "correspondence",
+    "dep:js-sys",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:thiserror",
+    "dep:toml",
+    "dep:typst",
+    "dep:typst-as-lib",
+    "dep:typst-layout",
+]
+document-fonts = ["engine"]
+format = ["engine", "dep:typstyle-core"]
+measure = ["engine"]
 # The frozen measure-v1 request vectors and a decoder, for facades and ports.
 conformance = ["measure"]
-pdf = ["dep:time", "dep:typst-pdf"]
+pdf = ["engine", "dep:time", "dep:typst-pdf"]
 # Locale-identifier normalization of exported PDFs (lopdf pulls getrandom: not in the wasm build).
 pdf-normalize = ["pdf", "dep:lopdf", "dep:regex"]
-raster = ["dep:typst-render"]
-svg = ["dep:typst-svg"]
+raster = ["engine", "dep:typst-render"]
+svg = ["engine", "dep:typst-svg"]
 # The browser and Node package (built by tools/release; see js/ctyp).
 wasm = ["dep:wasm-bindgen", "document-fonts", "measure", "pdf", "svg"]
 
 [dependencies]
-cletter = "0.5.1"
+cletter = { version = "0.5.1", optional = true }
 lopdf = { version = "0.47", optional = true, default-features = false }
 regex = { version = "1.12", optional = true }
-serde_json = "1.0"
-thiserror = "2.0"
-toml = { version = "1.0", default-features = false, features = ["parse", "serde"] }
-typst = "0.15.1"
-typst-as-lib = { version = "0.18", default-features = false }
-typst-layout = "0.15.1"
+serde = { version = "1.0.229", features = ["derive"], optional = true }
+serde_json = { version = "1.0", optional = true }
+thiserror = { version = "2.0", optional = true }
+time = { version = "0.3", optional = true }
+toml = { version = "1.0", default-features = false, features = ["parse", "serde"], optional = true }
+typst = { version = "0.15.1", optional = true }
+typst-as-lib = { version = "0.18", default-features = false, optional = true }
+typst-layout = { version = "0.15.1", optional = true }
 typst-pdf = { version = "0.15.1", optional = true }
 typst-render = { version = "0.15.1", optional = true }
 typst-svg = { version = "0.15.1", optional = true }
 typstyle-core = { version = "0.15.1", optional = true }
 wasm-bindgen = { version = "0.2", optional = true }
-time = { version = "0.3", optional = true }
-serde = { version = "1.0.229", features = ["derive"] }
 
 # wasm32 has no system clock: the engine reads the time for `datetime.today()` from JavaScript.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-js-sys = "0.3"
+js-sys = { version = "0.3", optional = true }
 
 [dev-dependencies]
 cletter = { version = "0.5.1", features = ["conformance"] }

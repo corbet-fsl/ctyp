@@ -1,7 +1,13 @@
 #![forbid(unsafe_code)]
 //! `ctyp`: safe, deterministic, embedded Typst for Rust applications.
 //!
-//! One crate holds the closed Typst engine and everything a document maker builds on it:
+//! One crate holds the closed Typst engine and everything a document maker builds on it. It is
+//! the only typesetting crate an application imports: the letter rules of `cletter` are part of
+//! it ([`correspondence`]), so nobody depends on `cletter` directly.
+//!
+//! The default features hold everything. `default-features = false, features =
+//! ["correspondence"]` gives the letter rules and [`paper`] alone, without the Typst engine; every
+//! other feature turns the engine on (feature `engine`).
 //!
 //! - [`Engine`]: compile, query and export through one closed engine (no network, no system
 //!   fonts, no package downloads);
@@ -15,15 +21,23 @@
 //! - [`measure`]: the measure-v1 text measurement client (feature `measure`);
 //! - [`pdf`]: deterministic PDF export and PDF normalization (features `pdf`, `pdf-normalize`).
 
+#[cfg(feature = "engine")]
 pub mod blocks;
+#[cfg(feature = "engine")]
 mod config;
 #[cfg(feature = "conformance")]
 pub mod conformance;
+#[cfg(feature = "correspondence")]
 pub mod correspondence;
+#[cfg(feature = "engine")]
 mod engine;
+#[cfg(feature = "engine")]
 mod error;
+#[cfg(feature = "engine")]
 mod files;
+#[cfg(feature = "correspondence")]
 pub mod paper;
+#[cfg(feature = "engine")]
 mod query;
 #[cfg(feature = "document-fonts")]
 mod typesetter;
@@ -45,20 +59,27 @@ mod svg;
 #[cfg(feature = "wasm")]
 pub mod wasm;
 
+#[cfg(feature = "engine")]
 pub use config::{
     CompileOutput, CompileReport, CompileRequest, DiagnosticsPolicy, Limits, PageConstraint,
 };
+#[cfg(feature = "engine")]
 pub use engine::{Engine, EngineBuilder};
+#[cfg(feature = "engine")]
 pub use error::{Error, Result};
 #[cfg(feature = "format")]
 pub use format::format_source;
+#[cfg(feature = "correspondence")]
 pub use paper::Paper;
+#[cfg(feature = "engine")]
 pub use query::query_json;
 #[cfg(feature = "raster")]
 pub use raster::RasterPage;
 #[cfg(feature = "document-fonts")]
 pub use typesetter::{Typesetter, TypesetterBuilder};
+#[cfg(feature = "engine")]
 pub use typst_layout::PagedDocument as Document;
 
 /// Version of `cletter` this crate is built over.
+#[cfg(feature = "correspondence")]
 pub const CLETTER_VERSION: &str = cletter::typst::VERSION;

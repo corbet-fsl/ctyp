@@ -16,17 +16,25 @@ text measurement, and keeps product-specific document rules out of the engine.
 | `fonts` | the embedded OFL document fonts (`documents()`, `archivo()`) |
 | `paper` | `Paper` (A4, A5, US Letter, US Legal): Typst names, mm/pt sizes, locale default |
 | `blocks` | the correspondence Typst module and the in-memory cletter, cnice, cdate and cink packages |
-| `correspondence` | all of [cletter](https://git.corbet.ch/corbet-libre/cletter): salutations, closings, openings, subjects, dates, orthography, signatures |
+| `correspondence` | all of [cletter](https://git.corbet.ch/corbet-libre/cletter): salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed) |
 | `Typesetter` | an engine with the document fonts and the correspondence packages registered |
 | `measure` | measure-v1 text measurement (feature `measure`) |
 | `pdf` | deterministic PDF export and locale-identifier normalization (features `pdf`, `pdf-normalize`) |
 
-Add the latest compatible release from crates.io with only the capabilities
-your application needs:
+`ctyp` is the only typesetting crate an application imports: depend on it,
+not on `cletter`. Add the latest compatible release from crates.io with only
+the capabilities your application needs:
 
 ```toml
 [dependencies]
 ctyp = { version = "0.2", default-features = false, features = ["document-fonts", "pdf"] }
+```
+
+The letter rules alone, without the Typst engine:
+
+```toml
+[dependencies]
+ctyp = { version = "0.2", default-features = false, features = ["correspondence"] }
 ```
 
 The default boundary is deliberately closed:
@@ -101,7 +109,12 @@ let output = engine.compile(CompileRequest::new("main.typ"))?;
 Feature flags keep consumers lean (all but `conformance` and `wasm` are on by
 default):
 
-- `document-fonts`: the complete document pack plus an Archivo-only subset;
+- `correspondence`: the letter rules (`correspondence`, `CLETTER_VERSION`) and
+  `paper`, without the Typst engine;
+- `engine`: the closed Typst engine (`Engine`, the compile types, `Document`,
+  `query_json`, `blocks`, `Error`); every feature below turns it on;
+- `document-fonts`: the complete document pack plus an Archivo-only subset, and
+  `Typesetter`;
 - `format`: Typstyle source formatting;
 - `measure`: the measure-v1 text measurement client;
 - `conformance`: the frozen measure-v1 request vectors and a decoder;

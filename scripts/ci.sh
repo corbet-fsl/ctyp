@@ -42,15 +42,22 @@ rust_quality() {
   cargo clippy --locked --all-targets --all-features -- -D warnings
   cargo clippy --locked --manifest-path "$ci_root/tools/release/Cargo.toml" --target-dir "${CARGO_TARGET_DIR:-$ci_root/target}/release-tool" --all-targets -- -D warnings
   cargo check --locked --no-default-features
-  for ci_feature in conformance document-fonts format measure pdf raster svg wasm; do
+  for ci_feature in conformance correspondence document-fonts engine format measure pdf raster svg wasm; do
     cargo check --locked --no-default-features --features "$ci_feature"
   done
+  # The letter rules alone must not pull the Typst engine (the facade's promise to letter-only users).
+  if cargo tree --locked --no-default-features --features correspondence --edges normal --prefix none \
+    | grep -E '^typst' >/dev/null; then
+    printf 'The correspondence feature alone pulls a typst crate.\n' >&2
+    return 1
+  fi
   cargo publish --locked --dry-run
 }
 
 rust_tests() {
   rust_version
   cargo test --locked --all-features
+  cargo test --locked --no-default-features --features correspondence --test correspondence
   cargo test --locked --manifest-path "$ci_root/tools/release/Cargo.toml" --target-dir "${CARGO_TARGET_DIR:-$ci_root/target}/release-tool"
 }
 
