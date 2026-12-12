@@ -54,7 +54,10 @@ commands = [["bash", ".ci/release-build.sh"]]
 [release]
 kind = "library"
 version = "Cargo.toml"
-registries = ["crates", "npm"]
+# npm is left out until the first publish of @corbet-labs/ctyp, which is the owner's own (the publisher
+# refuses a package name the registry has never seen, and that refusal stops the whole release). Put
+# "npm" back here once the name exists on npm.
+registries = ["crates"]
 build = ["release-build"]
 notes = "CHANGELOG.md"
 
