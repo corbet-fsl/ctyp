@@ -1,7 +1,7 @@
 {
   "name": "@corbet-labs/ctyp",
   "version": "0.2.0",
-  "description": "Shared Typst measurement: versioned protocol, Typst-WASM adapter, font manifest and assets. Mirrors the ctyp Rust crate release line.",
+  "description": "Shared Typst measurement (versioned protocol, Typst-WASM adapter, font manifest and assets) and the locale-correct correspondence rules. Mirrors the ctyp Rust crate release line.",
   "license": "FSL-1.1-ALv2",
   "publishConfig": {
     "access": "public",
@@ -20,6 +20,10 @@
       "types": "./dist/index.d.ts",
       "default": "./src/index.ts"
     },
+    "./correspondence": {
+      "types": "./dist/correspondence.d.ts",
+      "default": "./src/correspondence.ts"
+    },
     "./assets/measure-v1.typ": "./assets/measure-v1.typ",
     "./fonts/*": "./fonts/*",
     "./wasm/*": "./wasm/*"
@@ -35,7 +39,11 @@
   "scripts": {
     "prepack": "bash ./scripts/sync-assets.sh && ./node_modules/.bin/tsc -p ./tsconfig.emit.json",
     "conformance": "bun ./scripts/conformance.mts",
+    "correspondence": "bun ./scripts/correspondence.mts",
     "typecheck": "tsc --noEmit -p ./tsconfig.json"
+  },
+  "dependencies": {
+    "@corbet-labs/cletter": "^0.5.1"
   },
   "peerDependencies": {
     "@myriaddreamin/typst.ts": "0.7.0"

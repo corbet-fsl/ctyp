@@ -93,10 +93,16 @@ javascript_checks() (
   bash scripts/sync-assets.sh
   bun ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
   bun scripts/conformance.mts
+  bun scripts/correspondence.mts
   ci_pack_dir=$ci_js_workspace/packed
   mkdir "$ci_pack_dir"
   bun pm pack --destination "$ci_pack_dir" >/dev/null
   test "$(tar tzf "$ci_pack_dir"/*.tgz | grep -c '\.ttf$')" = 16
+  # The correspondence subpath ships as source and as declarations, and the archive's manifest names it.
+  ci_pack_listing=$(tar tzf "$ci_pack_dir"/*.tgz)
+  printf '%s\n' "$ci_pack_listing" | grep -qx 'package/src/correspondence.ts'
+  printf '%s\n' "$ci_pack_listing" | grep -qx 'package/dist/correspondence.d.ts'
+  tar xzOf "$ci_pack_dir"/*.tgz package/package.json | grep -q '"./correspondence"'
 )
 
 license_checks() {

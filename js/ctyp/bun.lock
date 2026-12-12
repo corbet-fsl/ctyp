@@ -4,6 +4,9 @@
   "workspaces": {
     "": {
       "name": "@corbet-labs/ctyp",
+      "dependencies": {
+        "@corbet-labs/cletter": "^0.5.1",
+      },
       "devDependencies": {
         "@myriaddreamin/typst-ts-web-compiler": "0.7.0",
         "@myriaddreamin/typst.ts": "0.7.0",
@@ -16,6 +19,14 @@
     },
   },
   "packages": {
+    "@corbet-labs/cdate": ["@corbet-labs/cdate@0.3.2", "", {}, "sha512-Keh1/EAFOtkKbo7UN3yZPCRKFndlOJ3C95Tnm5fAM8YCcyIWKq9l3ocQ2WJHXJ2eXavgJ9bzcurhaZl8/+EinQ=="],
+
+    "@corbet-labs/cink": ["@corbet-labs/cink@0.2.1", "", {}, "sha512-HTM/jVGkgpcFsTw0Z2fRVECGHqy7XMeM35VQxwHH5h7/e7SwXqptAkMZpCQKrqF5xge+bVf63AYgrM9pagT01w=="],
+
+    "@corbet-labs/cletter": ["@corbet-labs/cletter@0.5.1", "", { "dependencies": { "@corbet-labs/cdate": "0.3.2", "@corbet-labs/cink": "0.2.1", "@corbet-labs/cnice": "0.1.2" } }, "sha512-04zmtTLA+ijdajH0+r4696rUdmQa1plRxj7Z6b6f7j9mhtDMR6N6PdUEj2DjVSMRV7iLsDsFuAsJg6fvJSRfow=="],
+
+    "@corbet-labs/cnice": ["@corbet-labs/cnice@0.1.2", "", {}, "sha512-bbP98AQ4ovalHX7VYdlrgVY/nsaVawQ0tMmzdyDkGdG0BV2uzH58wY6ODMi9Oo1dMAZuFTpDrzznDpkEY1lXbg=="],
+
     "@myriaddreamin/typst-ts-web-compiler": ["@myriaddreamin/typst-ts-web-compiler@0.7.0", "", {}, "sha512-nMwMcfOBy5pABPDuVM7/u8425SxhPUM+OJe6daqqgVOT3+neCTz4JKwx2L8XasfEHTNvd0cUI07LR9q5ADo7Gw=="],
 
     "@myriaddreamin/typst.ts": ["@myriaddreamin/typst.ts@0.7.0", "", { "dependencies": { "idb": "^7.1.1" }, "peerDependencies": { "@myriaddreamin/typst-ts-renderer": "^0.7.0", "@myriaddreamin/typst-ts-web-compiler": "^0.7.0" }, "optionalPeers": ["@myriaddreamin/typst-ts-renderer", "@myriaddreamin/typst-ts-web-compiler"] }, "sha512-JtO5Td/1QesH1IBKAZtbayFNK8u2sl3iz18Y67uYqBEdcXiu3z+wpZcDDKlmVJvAcCgSjHTnuk6ZLfkYclrGGQ=="],

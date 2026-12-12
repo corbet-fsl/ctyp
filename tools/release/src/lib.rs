@@ -1150,6 +1150,12 @@ pub fn prepare_javascript(
         false,
     )?;
     run(&["bun", "scripts/conformance.mts"], &package, None, false)?;
+    run(
+        &["bun", "scripts/correspondence.mts"],
+        &package,
+        None,
+        false,
+    )?;
     let mut build_env = env.clone();
     build_env.0.insert(
         "RUSTFLAGS".into(),
@@ -1255,6 +1261,20 @@ pub fn prepare_javascript(
         .iter()
         .all(|n| npm.contains_key(*n)),
         "Packaged WASM outputs are missing",
+    )?;
+    require(
+        ["src/correspondence.ts", "dist/correspondence.d.ts"]
+            .iter()
+            .all(|n| npm.contains_key(*n))
+            && npm_package
+                .pointer("/exports/.~1correspondence/default")
+                .and_then(Value::as_str)
+                == Some("./src/correspondence.ts")
+            && npm_package
+                .pointer("/dependencies/@corbet-labs~1cletter")
+                .and_then(Value::as_str)
+                .is_some(),
+        "Packaged correspondence export is missing",
     )?;
     let smoke = stage.join("smoke");
     unpack(&npm, &smoke)?;

@@ -91,7 +91,7 @@ The repository produces two bindings from one source tree:
 | Artifact | Consumers | Responsibility |
 |---|---|---|
 | Rust crate `ctyp` | CCVL and CareerVector TUI | Engine plus typed native measurement adapter |
-| npm package `@corbet-labs/ctyp` | CareerVector browser and `typst-compile` | Typst-WASM adapter, Typst asset, protocol types, and font manifest/assets |
+| npm package `@corbet-labs/ctyp` | CareerVector browser and `typst-compile` | Typst-WASM adapter, Typst asset, protocol types, font manifest/assets, and the `./correspondence` subpath (all of cletter) |
 
 Both artifacts MUST be cut from the same tag and carry the same protocol and
 asset hashes. Consumer repositories use exact released versions. They do not

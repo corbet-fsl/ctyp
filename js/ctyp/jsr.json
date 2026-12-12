@@ -2,7 +2,11 @@
   "name": "@corbet-labs/ctyp",
   "version": "0.2.0",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./correspondence": "./src/correspondence.ts"
+  },
+  "imports": {
+    "@corbet-labs/cletter": "npm:@corbet-labs/cletter@^0.5.1"
   },
   "license": "FSL-1.1-ALv2",
   "publish": {

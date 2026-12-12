@@ -15,6 +15,19 @@ const measure = new CtypMeasure(compiler);
 const results = await measure.measureAll(items, format);
 ```
 
+## Correspondence
+
+`@corbet-labs/ctyp/correspondence` is the npm counterpart of the crate's `ctyp::correspondence`: all of
+[`@corbet-labs/cletter`](https://git.corbet.ch/corbet-libre/cletter) (salutations, closings, openings, subjects, dates,
+orthography, signature images), unchanged, under one path. Depend on `@corbet-labs/ctyp` and import the letter
+rules from the subpath; the root import does not load them.
+
+```ts
+import { closing, opening, applyOrtho, resolveDocumentLocale } from '@corbet-labs/ctyp/correspondence';
+
+closing('de-ch'); // "Freundliche Grüsse"
+```
+
 ## Layout
 
 - `src/protocol.ts` — request/result types.
@@ -29,6 +42,9 @@ const results = await measure.measureAll(items, format);
 - `scripts/conformance.mts` — WASM side of the cross-runtime gate: runs
   `protocol/measure-v1` vectors through the adapter and compares with
   `expected.json`.
+- `src/correspondence.ts` — the `./correspondence` subpath: `export * from '@corbet-labs/cletter'`.
+- `scripts/correspondence.mts` — gate for the subpath: manifests, export map, every cletter export as the same
+  binding, the names an application uses pinned to cletter's answers.
 
 Requests are data, never generated Typst source. Failures are loud:
 unknown versions, empty or duplicate ids, unknown weights, bad
