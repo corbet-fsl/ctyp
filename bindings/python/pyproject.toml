@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "ctyp"
-version = "0.2.0"
+version = "0.2.1"
 description = "Embedded Typst measurement and rendering (ctyp for Python)"
 readme = "README.md"
 requires-python = ">=3.10"

@@ -4,6 +4,24 @@ All notable changes to `ctyp` are documented here. The project follows
 Semantic Versioning. The entries headed `ctypst` belong to the former `ctypst`
 crate, which `ctyp` absorbed in 0.2.0.
 
+## 0.2.1
+
+Added:
+
+- **npm and JSR `@corbet-labs/ctyp/correspondence`**: the letter rules for JavaScript and TypeScript, the same
+  facade the crate has as `ctyp::correspondence`. It re-exports everything `@corbet-labs/cletter` exports,
+  unchanged, so an application depends on `@corbet-labs/ctyp` alone (the package now depends on
+  `@corbet-labs/cletter` `^0.5.1`). The root entry point stays the measurement adapter and does not load the
+  letter rules. Replace `import ... from '@corbet-labs/cletter'` with `import ... from
+  '@corbet-labs/ctyp/correspondence'` and drop the `@corbet-labs/cletter` dependency.
+- `js/ctyp/scripts/correspondence.mts`, part of the `javascript` check and of the release build: it checks the
+  manifests, the export map, that every cletter export is re-exported as the same binding and the answers of
+  the names an application uses. The release build and the `javascript` check also refuse an npm archive
+  without the subpath.
+
+The crate is unchanged apart from its version; 0.2.1 keeps the crate, the npm and JSR packages and the Python
+binding on one version, as the release flow requires.
+
 ## 0.2.0
 
 `ctyp` is the one typesetting crate: the only one an application imports. Breaking changes, each with what
