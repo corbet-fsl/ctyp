@@ -4,7 +4,7 @@ All notable changes to `ctyp` are documented here. The project follows
 Semantic Versioning. The entries headed `ctypst` belong to the former `ctypst`
 crate, which `ctyp` absorbed in 0.2.0.
 
-## Unreleased
+## 0.3.0
 
 Added:
 
@@ -31,7 +31,6 @@ Changed (breaking):
   old two-argument form is gone, not kept beside it; it always rendered at 2 px/pt, so pass `2.0` for the same
   pixels. The scale must be finite and within `MIN_PIXEL_PER_PT..=MAX_PIXEL_PER_PT` (0.25..=8.0), else the new
   `Error::PixelPerPt`; the page is still bounded by `Limits::max_raster_pixels`. Same input gives the same bytes.
-  This needs a minor version bump (0.3.0) when released.
 
 ## 0.2.1
 
