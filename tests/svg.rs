@@ -53,10 +53,9 @@ fn svg_size_is_unbounded_until_a_limit_is_set() {
     let svg = unbounded
         .svg_page(&output.document, 0)
         .expect("no default bound");
-    let bounded = build(ctyp::Limits {
-        max_svg_bytes: svg.len() - 1,
-        ..ctyp::Limits::default()
-    });
+    let mut limits = ctyp::Limits::default();
+    limits.max_svg_bytes = svg.len() - 1;
+    let bounded = build(limits);
     let error = bounded
         .svg_page(&output.document, 0)
         .expect_err("one byte over the limit");
