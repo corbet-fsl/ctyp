@@ -53,6 +53,11 @@ fn build_engine(packages: &[(String, PackageFiles)]) -> crate::Result<Engine> {
     builder.build()
 }
 
+/// Overlay paths name the same file with or without the leading slash.
+fn same_path(left: &str, right: &str) -> bool {
+    left.trim_start_matches('/') == right.trim_start_matches('/')
+}
+
 /// One `ctyp` runtime: embedded fonts, measurement, compilation, export.
 #[wasm_bindgen]
 pub struct Ctyp {
@@ -192,7 +197,8 @@ impl Ctyp {
     /// Compile an overlay file as the entry document, with JSON inputs (`sys.inputs`).
     ///
     /// `entry_path` names a file added with `add_source`; relative imports and includes in it
-    /// resolve from its own directory. Fails when nothing was added at that path.
+    /// resolve from its own directory. The path is matched with or without the leading slash. Fails, naming the
+    /// path, when no source was added there; the check runs before the name can become a Typst file id.
     pub fn compile_entry(
         &self,
         entry_path: &str,
@@ -207,6 +213,14 @@ impl Ctyp {
         entry_path: &str,
         inputs_json: &str,
     ) -> Result<CompiledDoc, String> {
+        // Typst interns every distinct entry name into a process-global table of 65,535 file ids, and
+        // panics when it is full. A name that was never added must be refused here, before anything
+        // turns it into a file id, so a host cannot exhaust the table (or trap) with arbitrary names.
+        if !self.overlays.iter().any(|(path, overlay)| {
+            same_path(path, entry_path) && matches!(overlay, Overlay::Source(_))
+        }) {
+            return Err(format!("entry {entry_path} was not added with add_source"));
+        }
         self.compile_with(entry_path, None, inputs_json)
     }
 
@@ -419,7 +433,10 @@ mod tests {
             .compile_entry_checked("/missing.typ", "{}")
             .err()
             .expect("a missing entry fails");
-        assert!(fault.contains("/missing.typ"), "{fault}");
+        assert!(
+            fault.contains("entry /missing.typ was not added with add_source"),
+            "{fault}"
+        );
     }
 
     #[test]
@@ -430,7 +447,10 @@ mod tests {
             .compile_entry_checked("/image.typ", "{}")
             .err()
             .expect("a binary entry fails");
-        assert!(fault.contains("/image.typ"), "{fault}");
+        assert!(
+            fault.contains("entry /image.typ was not added with add_source"),
+            "{fault}"
+        );
     }
 
     #[test]
