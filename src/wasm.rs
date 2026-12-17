@@ -446,6 +446,27 @@ mod tests {
         }
     }
 
+    /// Entry paths that are not valid virtual paths: they escape the root or hold a backslash.
+    pub(super) const INVALID_ENTRIES: [&str; 4] =
+        ["../x.typ", "/../x.typ", "a/../../x.typ", "a\\b.typ"];
+
+    #[test]
+    fn compile_entry_refuses_an_invalid_entry_path_and_stays_usable() {
+        let mut runtime = Ctyp::open().expect("runtime opens");
+        runtime.add_source("/good.typ".to_owned(), "Good".to_owned());
+        for entry in INVALID_ENTRIES {
+            let fault = runtime
+                .compile_entry_checked(entry, "{}")
+                .err()
+                .expect("an invalid entry path is refused");
+            assert!(fault.contains(entry), "{entry}: {fault}");
+            let document = runtime
+                .compile_entry_checked("/good.typ", "{}")
+                .expect("the runtime still compiles");
+            assert_eq!(document.page_count(), 1);
+        }
+    }
+
     #[test]
     fn compile_still_compiles_a_source_string() {
         let runtime = Ctyp::open().expect("runtime opens");
@@ -530,6 +551,26 @@ mod wasm_tests {
                 .expect("string error")
                 .contains("/missing.typ")
         );
+    }
+
+    #[wasm_bindgen_test]
+    fn wasm_compile_entry_throws_for_an_invalid_entry_path_and_stays_usable() {
+        let mut runtime = super::Ctyp::open().expect("opens");
+        runtime.add_source("/good.typ".to_owned(), "Good".to_owned());
+        for entry in super::tests::INVALID_ENTRIES {
+            let thrown = runtime
+                .compile_entry(entry, "{}")
+                .err()
+                .expect("throws, does not trap");
+            assert!(thrown.as_string().expect("string error").contains(entry));
+            assert_eq!(
+                runtime
+                    .compile_entry("/good.typ", "{}")
+                    .expect("still compiles")
+                    .page_count(),
+                1
+            );
+        }
     }
 
     #[wasm_bindgen_test]

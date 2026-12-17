@@ -18,6 +18,13 @@ Added:
   document, so relative imports and includes resolve from its directory and `sys.inputs` come from the given
   object. `compile(source, inputs)` is unchanged. Order for a host: `add_package`, `add_source`, `compile_entry`.
 
+Fixed:
+
+- **`Engine::compile` refuses an entry path that is not a valid virtual path** (`../x.typ`, `/../x.typ`,
+  `a/../../x.typ`, a backslash) with `Error::InvalidVirtualPath` naming the path. typst-as-lib panics on such a
+  path, which poisoned the engine and trapped the Wasm runtime; `Ctyp.compile_entry` reaches it with a
+  host-supplied name.
+
 Changed (breaking):
 
 - **`Engine::rasterize(document, page, pixel_per_pt)` and `Typesetter::rasterize(...)` take the scale.** The

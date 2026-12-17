@@ -278,6 +278,9 @@ impl Engine {
             request.inputs.len(),
             self.limits.max_inputs,
         )?;
+        // The entry reaches typst-as-lib as a bare `&str`, whose conversion panics (and would poison this
+        // engine) on a path that is not a valid virtual path. Refuse it here, before any state changes.
+        crate::files::file_id(&request.source)?;
         let input_bytes = request
             .inputs
             .iter()

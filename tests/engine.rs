@@ -59,6 +59,25 @@ fn request_scoped_virtual_source_can_change_one_compilation() {
 }
 
 #[test]
+fn an_entry_that_is_not_a_virtual_path_is_refused_and_leaves_the_engine_usable() {
+    let engine = engine_with("Hello");
+    for entry in ["../x.typ", "/../x.typ", "a/../../x.typ", "a\\b.typ"] {
+        let error = engine
+            .compile(CompileRequest::new(entry))
+            .err()
+            .expect("the entry is refused");
+        assert!(
+            matches!(&error, Error::InvalidVirtualPath(path) if path == entry),
+            "{entry}: {error}"
+        );
+        let output = engine
+            .compile(CompileRequest::new("main.typ"))
+            .expect("the engine still compiles after the refusal");
+        assert_eq!(output.document.pages().len(), 1);
+    }
+}
+
+#[test]
 fn pdf_export_is_byte_reproducible() {
     let engine = engine_with("#set text(font: \"Archivo\")\nHello");
     let output = engine.compile(CompileRequest::new("main.typ")).unwrap();

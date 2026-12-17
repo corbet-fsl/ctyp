@@ -13,7 +13,7 @@ use typst_as_lib::file_resolver::FileResolver;
 
 use crate::{Error, Limits, Result};
 
-fn file_id(path: &str) -> Result<FileId> {
+pub(crate) fn file_id(path: &str) -> Result<FileId> {
     let virtual_path =
         VirtualPath::new(path).map_err(|_| Error::InvalidVirtualPath(path.to_owned()))?;
     Ok(RootedPath::new(VirtualRoot::Project, virtual_path).intern())
