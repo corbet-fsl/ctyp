@@ -4,26 +4,26 @@
 **Security and dependencies:** watched by Renovate (with OSV vulnerability alerts); an update is merged only when its tests pass. See the [security policy](SECURITY.md).
 <!-- ccid:security:end -->
 
-`ctyp` is the Typst library of our document makers: CareerVector, the slide
-tool and anything else that typesets. One crate holds the embedded engine and
-the document layer on top of it. It embeds the compiler and selected fonts,
-renders deterministic PDFs, exposes Typst metadata queries, raster pages and
-text measurement, and keeps product-specific document rules out of the engine.
+`ctyp` is a Typst library for document makers. One crate holds the embedded engine and the document
+layer on top of it. It embeds the compiler and selected fonts, renders deterministic PDFs, exposes
+Typst metadata queries, raster pages and text measurement, carries the letter rules of business
+correspondence, and keeps product-specific document rules out of the engine.
+
+Used by CareerVector, the slide tool and the other document makers of the house.
 
 | Module | What |
 |---|---|
-| `Engine` | compile, query and export through one closed engine |
-| `fonts` | the embedded OFL document fonts (`documents()`, `archivo()`) |
+| `Typesetter` | **the one entry**: an engine with the document fonts and the correspondence packages registered, extended through its builder (more packages, more fonts, virtual files, a root, limits, the PDF timestamp) |
+| `Engine` | the closed engine under it: compile, query and export, for callers that assemble everything themselves |
+| `fonts` | the embedded OFL document fonts (`documents()`, `archivo()`) and the `Pack` a typesetter starts with |
 | `paper` | `Paper` (A4, A5, US Letter, US Legal): Typst names, mm/pt sizes, locale default |
-| `blocks` | the correspondence Typst module and the in-memory cletter, cnice, cdate and cink packages |
-| `correspondence` | all of [cletter](https://git.corbet.ch/corbet-libre/cletter): salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed) |
-| `Typesetter` | an engine with the document fonts and the correspondence packages registered |
+| `blocks` | the correspondence Typst module and the in-memory letter-rules, cnice, cdate and cink packages |
+| `correspondence` | the letter rules: salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed; the source of the former `cletter` crate lives here) |
 | `measure` | measure-v1 text measurement (feature `measure`) |
 | `pdf` | deterministic PDF export and locale-identifier normalization (features `pdf`, `pdf-normalize`) |
 
-`ctyp` is the only typesetting crate an application imports: depend on it,
-not on `cletter`. Add the latest compatible release from crates.io with only
-the capabilities your application needs:
+`ctyp` is the only typesetting crate an application imports. Add the latest compatible release from
+crates.io with only the capabilities your application needs:
 
 ```toml
 [dependencies]
@@ -45,33 +45,40 @@ The default boundary is deliberately closed:
   exact package version's files with `EngineBuilder::package`; registered
   packages are served from memory and nothing is ever downloaded;
 - warnings fail compilation unless a caller explicitly accepts them;
-- paths, sources, assets, fonts, inputs, pages, PDFs, and rasters have finite limits;
+- paths, sources, assets, fonts, inputs, pages, PDFs, and rasters have finite limits (`Limits`);
 - request-scoped file overrides are compiled atomically and then rolled back;
 - one engine instance reuses parsed fonts and Typst caches safely;
-- PDF timestamps are explicit and default to the Unix epoch.
+- PDF timestamps are explicit: the Unix epoch unless the caller sets one.
 
-The library safely constrains I/O capabilities. It does not claim to make
-hostile Typst programs safe inside the caller's process: templates are trusted
-application code. Run untrusted templates in a separately limited process with
-OS-enforced CPU, memory, time, and filesystem limits. See [SECURITY.md](SECURITY.md).
+The library safely constrains I/O capabilities. It does not make hostile Typst programs safe inside
+the caller's process: CPU time and memory during a compilation are not bounded, and a template can load
+a WebAssembly plugin it builds from bytes. Templates are trusted application code; run untrusted ones in
+a separately limited process with OS-enforced CPU, memory, time, and filesystem limits. [SECURITY.md](SECURITY.md)
+lists exactly what each limit bounds and what nothing bounds.
 
 ```rust
-use ctyp::{CompileRequest, Engine, PageConstraint, fonts};
+use ctyp::{CompileRequest, PageConstraint, Typesetter};
 
-let engine = Engine::builder()
-    .fonts(fonts::documents())
+let typesetter = Typesetter::builder()?
+    .pdf_timestamp(0)
     .source("main.typ", "#set text(font: \"Archivo\")\nHello")?
     .build()?;
 
-let output = engine.compile(
+let output = typesetter.compile(
     CompileRequest::new("main.typ")
-        .binary_file("profile.json", br#"{"name":"Ada"}"#.to_vec())
+        .binary_file("data.json", br#"{"name":"Ada"}"#.to_vec())
         .pages(PageConstraint::Exactly(1)),
 )?;
 
-let pdf = engine.pdf(&output.document, 0)?;
+let pdf = typesetter.pdf(&output.document)?;
 # Ok::<(), ctyp::Error>(())
 ```
+
+The builder takes everything an application adds: `font_pack` (the document pack or only Archivo), `fonts`
+(your own font bytes after the pack), `package` and `package_with_correspondence` (a Typst package of your own;
+the second one also hands it the generated `correspondence.typ` that re-exports the letter rules), `source` and
+`binary` (virtual files), `root`, `limits`, `cache_age` and `pdf_timestamp`. The correspondence packages are
+always registered. `Engine::builder()` is the same engine without any of that registered.
 
 Templates can import a published Typst package without network access when
 the application supplies its files. A package is identified by its complete
@@ -82,10 +89,9 @@ limits apply when the engine is built. Every other package or version is
 still rejected with an error naming its spec.
 
 ```rust
-use ctyp::{CompileRequest, Engine, fonts};
+use ctyp::{CompileRequest, Typesetter};
 
-let engine = Engine::builder()
-    .fonts(fonts::documents())
+let typesetter = Typesetter::builder()?
     .package(
         "@preview/cgrade:0.1.3",
         [
@@ -102,19 +108,17 @@ let engine = Engine::builder()
     )?
     .build()?;
 
-let output = engine.compile(CompileRequest::new("main.typ"))?;
+let output = typesetter.compile(CompileRequest::new("main.typ"))?;
 # Ok::<(), ctyp::Error>(())
 ```
 
 Feature flags keep consumers lean (all but `conformance` and `wasm` are on by
 default):
 
-- `correspondence`: the letter rules (`correspondence`, `CLETTER_VERSION`) and
-  `paper`, without the Typst engine;
+- `correspondence`: the letter rules (`correspondence`) and `paper`, without the Typst engine;
 - `engine`: the closed Typst engine (`Engine`, the compile types, `Document`,
   `query_json`, `blocks`, `Error`); every feature below turns it on;
-- `document-fonts`: the complete document pack plus an Archivo-only subset, and
-  `Typesetter`;
+- `document-fonts`: the complete document pack plus an Archivo-only subset, and `Typesetter`;
 - `format`: Typstyle source formatting;
 - `measure`: the measure-v1 text measurement client;
 - `conformance`: the frozen measure-v1 request vectors and a decoder;

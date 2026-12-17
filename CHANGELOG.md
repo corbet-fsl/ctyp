@@ -4,6 +4,49 @@ All notable changes to `ctyp` are documented here. The project follows
 Semantic Versioning. The entries headed `ctypst` belong to the former `ctypst`
 crate, which `ctyp` absorbed in 0.2.0.
 
+## Unreleased
+
+Breaking changes, each with what to do:
+
+- **The letter rules are part of `ctyp`; the `cletter` crate is no longer a dependency.** `ctyp::correspondence`
+  has the same functions as before (the three family crates cnice, cdate and cink are direct dependencies now), and
+  its source and tables live in `src/correspondence`. The moved files keep the licence identifier they had in
+  `cletter`; `REUSE.toml` records it per file. Nothing to change in a caller of the functions.
+- **`ctyp::CLETTER_VERSION` is gone**, and so is the `cletter` key of the browser package's `ctypVersions()`. The
+  letter rules have no version of their own: they are released with `ctyp` (`ctyp::correspondence::typst::VERSION`
+  is the version of `ctyp`).
+- **The Typst package of the letter rules is `@preview/cletter:<version of ctyp>`** (it was the `cletter` release
+  line, 0.5.1). `correspondence_module()` and `with_correspondence_packages` already name it, so callers need no
+  change; Typst code that spelled the old spec by hand must follow `correspondence::typst::spec()`. The package
+  reads the two locale tables as JSON files (`tables/locales.json`, `tables/countries.json`) instead of a generated
+  `.typ` copy, its manifest is written from the constants of the crate, and `correspondence::typst::FILES` is gone
+  (`packages()` returns the files).
+- **`ctyp::correspondence::conformance` is gone.** It was reachable only with the `conformance` feature of
+  `cletter`. The vectors and their runner are part of the test suite (`tests/correspondence`).
+- **`Typesetter::pdf(document)` and `Typesetter::pdf_normalized(document)` take no timestamp.** Set it once with
+  `TypesetterBuilder::pdf_timestamp(source_date_epoch)` (the Unix epoch by default); `Typesetter::engine().pdf(document,
+  epoch)` is the explicit form.
+
+Added:
+
+- **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document
+  pack, or only Archivo), `package_with_correspondence(spec, files)` (a package of your own that also gets the
+  generated `correspondence.typ`), `cache_age` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,
+  `package` and `limits`.
+- `fonts::Pack`.
+- `Limits::max_svg_bytes`: bounds one exported SVG page with `Error::Limit`. It is unbounded (`usize::MAX`) until the
+  application sets it; no other default changed.
+- Every correspondence conformance vector is also asserted inside the Typst package (`tests/correspondence_typst.rs`),
+  so the Typst code and the Rust functions cannot drift apart.
+
+Changed:
+
+- SECURITY.md states exactly what each limit bounds and what nothing bounds (CPU time, memory during compilation,
+  pages before the page limit, WebAssembly plugins built from bytes).
+- README and ARCHITECTURE name no product but one line of the README; the typst-parity fixtures are renamed
+  (`dense-en`, `dense-de-ch`, `letter-en`, `letter-de-ch`) and their product words neutralized, so three of their
+  render digests are regenerated; `letter-de-ch` keeps its digests.
+
 ## 0.3.0
 
 Added:

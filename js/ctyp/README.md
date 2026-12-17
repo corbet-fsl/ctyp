@@ -17,9 +17,10 @@ const results = await measure.measureAll(items, format);
 
 ## Correspondence
 
-`@corbet-labs/ctyp/correspondence` is the npm counterpart of the crate's `ctyp::correspondence`: all of
-[`@corbet-labs/cletter`](https://git.corbet.ch/corbet-libre/cletter) (salutations, closings, openings, subjects, dates,
-orthography, signature images), unchanged, under one path. Depend on `@corbet-labs/ctyp` and import the letter
+`@corbet-labs/ctyp/correspondence` is the npm counterpart of the crate's `ctyp::correspondence` (the crate carries the
+letter rules as its own source; this subpath re-exports the published
+[`@corbet-labs/cletter`](https://git.corbet.ch/corbet-libre/cletter) package): salutations, closings, openings,
+subjects, dates, orthography, signature images, unchanged, under one path. Depend on `@corbet-labs/ctyp` and import the letter
 rules from the subpath; the root import does not load them.
 
 ```ts

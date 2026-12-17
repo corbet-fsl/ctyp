@@ -1,8 +1,8 @@
 [
-  { "name": "zurich job in german", "fn": "document_locale", "language": "de", "location": "Zürich, Zug", "expected": { "locale": "de-ch", "date_locale": "de-ch", "region": "CH" } },
-  { "name": "zurich job in english: english wording, swiss formatting (no automatic en-ch wording locale)", "fn": "document_locale", "language": "en", "location": "Zürich, Zug", "expected": { "locale": "en", "date_locale": "en-ch", "region": "CH" } },
-  { "name": "geneva job in french", "fn": "document_locale", "language": "fr", "location": "Genève, Genf", "expected": { "locale": "fr-ch", "date_locale": "fr-ch", "region": "CH" } },
-  { "name": "us job in english", "fn": "document_locale", "language": "en", "location": "New York, USA", "expected": { "locale": "en-us", "date_locale": "en-us", "region": "US" } },
+  { "name": "zurich location in german", "fn": "document_locale", "language": "de", "location": "Zürich, Zug", "expected": { "locale": "de-ch", "date_locale": "de-ch", "region": "CH" } },
+  { "name": "zurich location in english: english wording, swiss formatting (no automatic en-ch wording locale)", "fn": "document_locale", "language": "en", "location": "Zürich, Zug", "expected": { "locale": "en", "date_locale": "en-ch", "region": "CH" } },
+  { "name": "geneva location in french", "fn": "document_locale", "language": "fr", "location": "Genève, Genf", "expected": { "locale": "fr-ch", "date_locale": "fr-ch", "region": "CH" } },
+  { "name": "us location in english", "fn": "document_locale", "language": "en", "location": "New York, USA", "expected": { "locale": "en-us", "date_locale": "en-us", "region": "US" } },
   { "name": "explicit region in the pick beats the location", "fn": "document_locale", "language": "en-US", "location": "Zürich, Zug", "expected": { "locale": "en-us", "date_locale": "en-us", "region": "US" } },
   { "name": "explicit region argument beats the location", "fn": "document_locale", "language": "en", "location": "Zürich, Zug", "region": "us", "expected": { "locale": "en-us", "date_locale": "en-us", "region": "US" } },
   { "name": "location beats the default locale", "fn": "document_locale", "language": "de", "location": "Wien, Österreich", "default_locale": "de-CH", "expected": { "locale": "de-at", "date_locale": "de-at", "region": "AT" } },

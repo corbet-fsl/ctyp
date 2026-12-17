@@ -77,7 +77,7 @@ for (const name of cletterNames) {
     );
 }
 
-// 4. The names an application uses (CareerVector's `lib/domain`), with cletter 0.5 answers.
+// 4. The names an application uses, with cletter 0.5 answers.
 const USED = [
     'opening',
     'salutation',
