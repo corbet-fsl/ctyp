@@ -11,7 +11,7 @@ One crate, one version, two artifacts cut from the same tag:
 | Artifact | Holds |
 |---|---|
 | Rust crate `ctyp` | the closed Typst engine, the `Typesetter` entry, the document fonts, paper sizes, the letter rules (feature `correspondence`), measurement, PDF, SVG and raster export |
-| npm and JSR package `@corbet-labs/ctyp` | the Typst-WASM adapter, the measurement program, protocol types, the font manifest and font files, the WebAssembly build of the engine, and the `./correspondence` subpath (today a re-export of the published `@corbet-labs/cletter` package; see below) |
+| npm and JSR package `@corbet-labs/ctyp` | the Typst-WASM adapter, the measurement program, protocol types, the font manifest and font files, the WebAssembly build of the engine. It offers no letter rules |
 
 Features keep a consumer lean; `correspondence` needs no Typst engine, every other feature turns the
 engine on (`Cargo.toml`, README).
@@ -50,17 +50,11 @@ the PDF timestamp and a fixed clock for `datetime.today()`. An application does 
 `Engine` for a document; ctyp's own browser runtime and Python binding build through it.
 `Engine::builder()` is the engine under it with nothing registered.
 
-The letter rules have one source in this repository for Rust and Typst. The Rust functions and the Typst
-module read the same two table files; no table is generated into a second committed copy. Every
-conformance vector is replayed through the Rust functions (`tests/correspondence.rs`) and asserted inside the
-Typst package (`tests/correspondence_typst.rs`).
-
-The npm `./correspondence` subpath is not on that source yet: it still re-exports the published
-`@corbet-labs/cletter` package. The Rust side of its replacement exists: the feature `wasm_correspondence`
-builds the letter rules alone (no engine, no fonts) as a small WebAssembly boundary
-(`src/correspondence/wasm.rs`: the names of the rules in camelCase, strings in and out, structured results as
-JSON text). The release tool has to build it as the second artefact of the npm package, and `js/ctyp` has to wrap it,
-before the dependency on `@corbet-labs/cletter` can go.
+The letter rules have one source: Rust. The Rust functions and the Typst module read the same two table
+files; no table is generated into a second committed copy. Every conformance vector is replayed through the
+Rust functions (`tests/correspondence.rs`) and asserted inside the Typst package
+(`tests/correspondence_typst.rs`). The npm and JSR package carries no copy and no port of them: a program
+written in another language that needs them links this crate.
 
 ## 3. Measurement: one semantic implementation
 

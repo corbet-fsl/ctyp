@@ -128,9 +128,8 @@ default):
 - `pdf-normalize`: locale-identifier normalization of exported PDFs;
 - `raster`: RGBA page rendering;
 - `svg`: SVG page export;
-- `wasm`: the browser and Node package (`js/ctyp`, npm `@corbet-labs/ctyp`);
-- `wasm_correspondence`: the letter rules alone as a small WebAssembly boundary (no engine, no fonts), the second
-  artefact of that package.
+- `wasm`: the browser and Node package (`js/ctyp`, npm `@corbet-labs/ctyp`): the engine, measurement and exports. It
+  does not offer the letter rules; they exist in the Rust crate only.
 
 The crate is pure Rust at runtime and tested on Linux, macOS, and Windows. It
 does not require a Typst installation or discover fonts from the host.
