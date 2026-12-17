@@ -238,25 +238,24 @@ mod tests {
 // Correspondence and paper helpers, so a browser host needs no second package for them. wasm-bindgen
 // hands optional JavaScript strings over as owned values.
 
-/// JSON `{ctyp, cletter}` version pair.
+/// JSON `{ctyp}` version record.
 #[wasm_bindgen(js_name = ctypVersions)]
 #[must_use]
 pub fn ctyp_versions() -> String {
     serde_json::json!({
         "ctyp": env!("CARGO_PKG_VERSION"),
-        "cletter": crate::CLETTER_VERSION,
     })
     .to_string()
 }
 
-/// `cletter::normalize_locale_id`.
+/// `correspondence::normalize_locale_id`.
 #[wasm_bindgen(js_name = normalizeLocaleId)]
 #[must_use]
 pub fn normalize_locale_id(input: &str) -> String {
     correspondence::normalize_locale_id(input)
 }
 
-/// `cletter::opening`.
+/// `correspondence::opening`.
 #[wasm_bindgen]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)]
@@ -264,7 +263,7 @@ pub fn opening(locale: &str, name: Option<String>, override_opening: Option<Stri
     correspondence::opening(locale, name.as_deref(), override_opening.as_deref())
 }
 
-/// `cletter::subject`.
+/// `correspondence::subject`.
 #[wasm_bindgen]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)]
@@ -272,14 +271,14 @@ pub fn subject(locale: &str, title: Option<String>, prefix_override: Option<Stri
     correspondence::subject(locale, title.as_deref(), prefix_override.as_deref())
 }
 
-/// `cletter::salutation`.
+/// `correspondence::salutation`.
 #[wasm_bindgen]
 #[must_use]
 pub fn salutation(locale: &str, name: &str) -> String {
     correspondence::salutation(locale, name)
 }
 
-/// `cletter::closing`.
+/// `correspondence::closing`.
 #[wasm_bindgen]
 #[must_use]
 #[allow(clippy::needless_pass_by_value)]
@@ -287,7 +286,7 @@ pub fn closing(locale: &str, override_closing: Option<String>) -> String {
     correspondence::closing(locale, override_closing.as_deref()).to_owned()
 }
 
-/// `cletter::apply_ortho`.
+/// `correspondence::apply_ortho`.
 #[wasm_bindgen(js_name = applyOrtho)]
 #[must_use]
 pub fn apply_ortho(locale: &str, text: &str) -> String {

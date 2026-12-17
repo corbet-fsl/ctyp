@@ -48,7 +48,7 @@ pub fn lowercase_locales(bytes: &[u8]) -> Result<Vec<u8>> {
                             .expect("the language item pattern matches only ASCII");
                         [
                             item[1].to_vec(),
-                            cletter::normalize_locale_id(locale).into_bytes(),
+                            crate::correspondence::normalize_locale_id(locale).into_bytes(),
                             item[3].to_vec(),
                         ]
                         .concat()
@@ -138,7 +138,7 @@ fn lowercase_language_string(object: &mut Object) -> bool {
         };
         let mut encoded = value[..2].to_vec();
         encoded.extend(
-            cletter::normalize_locale_id(&locale)
+            crate::correspondence::normalize_locale_id(&locale)
                 .encode_utf16()
                 .flat_map(|unit| {
                     if big_endian {
@@ -158,7 +158,7 @@ fn lowercase_language_string(object: &mut Object) -> bool {
         }) {
             return false;
         }
-        cletter::normalize_locale_id(
+        crate::correspondence::normalize_locale_id(
             std::str::from_utf8(value).expect("the language bytes were checked as ASCII"),
         )
         .into_bytes()
