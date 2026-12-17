@@ -29,8 +29,6 @@ use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 pub mod typst;
-#[cfg(feature = "wasm_correspondence")]
-pub mod wasm;
 
 #[derive(serde::Deserialize)]
 struct LocaleEntry {
