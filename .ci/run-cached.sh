@@ -39,7 +39,7 @@ export RUNNER_TEMP="${RUNNER_TEMP:-$(mktemp -d)}"
 # (https://files.pythonhosted.org/packages/93/22/dacc9a0bc8604187a1ba954a3aef8329e4104eb0af772d2c3c634893bd9b/uv-0.12.5-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl)
 # sha256 3e195ccf1ed60c8bb24a6447ce306441a4181d54b602407e09bc56e963911c15.
 tool_source=github:NixOS/nixpkgs/b7c2ada94fe99c15b0dbcf4d11fd7850b957a436?narHash=sha256-IItrdb7Puk05RqOBWZYFC5X6Wl1sJmCfh5MWVHw5iMM=
-tool_paths=$(nix build --no-link --print-out-paths "$tool_source#moon" "$tool_source#proto" "$tool_source#bun" "$tool_source#reuse" "$tool_source#actionlint" "$tool_source#shellcheck")
+tool_paths=$(nix build --no-link --print-out-paths "$tool_source#moon" "$tool_source#proto" "$tool_source#bun" "$tool_source#nodejs" "$tool_source#reuse" "$tool_source#actionlint" "$tool_source#shellcheck")
 for path in $tool_paths; do PATH="$path/bin:$PATH"; done
 # Python 3.13 (matches ci.yml setup-python 3.13 major; nix 3.13.14) with pip
 # so `uv venv`/`uv pip` and the CI `pip install uv==0.12.5` work job-locally
@@ -64,7 +64,7 @@ export RUSTUP_TOOLCHAIN=stable
 TOOLCHAIN_LOCK_FILE="$toolchains/install.lock"
 TOOLCHAIN_LOCK_TIMEOUT="${CI_TIMEOUT:-2700}"
 TOOLCHAIN_WANT_NIGHTLY=0
-TOOLCHAIN_WASM_TARGETS=
+TOOLCHAIN_WASM_TARGETS="stable:wasm32-unknown-unknown"
 # shellcheck source=toolchain-lock.sh
 source "$(dirname "${BASH_SOURCE[0]}")/toolchain-lock.sh"
 toolchain_ensure

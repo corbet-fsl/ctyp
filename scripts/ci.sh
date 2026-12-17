@@ -59,6 +59,23 @@ rust_tests() {
   cargo test --locked --all-features
   cargo test --locked --no-default-features --features correspondence --test correspondence
   cargo test --locked --manifest-path "$ci_root/tools/release/Cargo.toml" --target-dir "${CARGO_TARGET_DIR:-$ci_root/target}/release-tool"
+  wasm_tests
+}
+
+# The wasm32 face runs in Node through wasm-bindgen-test-runner, which must be the version Cargo.lock names for
+# wasm-bindgen. It is installed the way .ci/release-build.sh installs wasm-bindgen-cli (the same package, the
+# same cached root), never by hand. The wasm32-unknown-unknown target and node come from the runner image.
+wasm_tests() {
+  ci_bindgen=$(awk -F'"' '/^name = "wasm-bindgen"$/ {found=1; next} found && /^version = / {print $2; exit}' "$ci_root/Cargo.lock")
+  test -n "$ci_bindgen"
+  ci_cache_root=${CI_CACHE_ROOT:-${CARGO_HOME:-$HOME/.cache}}
+  ci_bindgen_root="$ci_cache_root/release-tools/wasm-bindgen-$ci_bindgen"
+  [ -x "$ci_bindgen_root/bin/wasm-bindgen-test-runner" ] \
+    || cargo install --locked wasm-bindgen-cli --version "$ci_bindgen" --root "$ci_bindgen_root"
+  [ "$("$ci_bindgen_root/bin/wasm-bindgen-test-runner" --version | awk '{print $NF}')" = "$ci_bindgen" ]
+  node --version
+  CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUNNER="$ci_bindgen_root/bin/wasm-bindgen-test-runner" \
+    cargo test --locked --target wasm32-unknown-unknown --no-default-features --features wasm --lib
 }
 
 python_checks() (

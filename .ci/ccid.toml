@@ -13,7 +13,7 @@ cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["bun", "--version"], [
 [checks.test]
 kind = "commands"
 commands = [["bash", "-c", "exec 2>&1; exec bash scripts/ci.sh test"]]
-cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["bun", "--version"], ["reuse", "--version"], ["nix", "--version"]]
+cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["bun", "--version"], ["node", "--version"], ["reuse", "--version"], ["nix", "--version"]]
 
 [checks.python]
 kind = "commands"
