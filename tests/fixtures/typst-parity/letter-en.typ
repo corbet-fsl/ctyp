@@ -21,60 +21,60 @@
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  I am applying for the \[Role\] position at \[Company\]. My background combines quantitative analysis with operational experience across infrastructure investing, management consulting, and AI — a cross-domain perspective built for roles that require both analytical rigor and stakeholder management.
+  A or sunshine ice jam \[Sand\] carousel we \[Thunder\]. He lighthouse blossoms thunderstorm wildlife wind marketplace playground candle frogwatercolor cornfield, strawberry lighthouse, sun IT — a bread-pocket marketplace paper bus grass milk lantern silk playground paper fig wheelbarrow watercolor.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  At Cenvion, I modeled 7+ BESS assets across IRR, NPV, and DSCR metrics, delivering bank-ready refinancing packages that met institutional standards. I automated the reporting pipeline from operations data to quarterly investor packs, surfacing performance gaps and optimization levers that directly informed portfolio decisions. Previously at Swisscom, I drove supplier negotiations exceeding CHF 10M for next-generation infrastructure, prepared SteerCo decisions, and identified over CHF 100K in potential savings. This combination of financial modeling depth and executive-level communication defines my professional approach.
+  As Thunder, A kitchen 4+ LAKE tunnel button OAK, PEN, egg WIND morning, dandelions frog-bread grandmother blossoms leaf fog rollercoaster afternoon. A cornfield sun moonlight sunshine milk dandelions moon me driftwood sunshine plant, cornfield hummingbird rain map thunderstorm harbor milk notebook bookcase butterfly evergreen. Lighthouse if Notebook, A ocean sunshine thunderstorm afternoon TEA 33A oak lake-lighthouse greenwaterfall, sunshine MorniNg moonlight, pen strawberry leaf ICE 656A in evergreen compass. Silk hummingbird at driftwood painting paper sky butterfly-grass rollercoaster orchard in thunderstorm mountain.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  This pattern of translating complex data into actionable decisions runs through my entire career. At Airbus, I converted 20 years of aircraft maintenance time-series across 500+ aircraft into risk and cost signals, triggering a seven-figure improvement program. At Covendit, I built DCF and multiples models for M&A deals and pioneered AI-assisted longlisting before ChatGPT existed, cutting research time by 80%. The thread connecting physics, finance, and technology is the ability to find signal in noise — and communicate it to decision-makers.
+  Leaf harvest in marketplace blossom leaf rain watercolor waterfall farm journey me harbor silver. So Meadow, A afternoon 97 stone to bookcase marketplace bird-basket meadow 405+ bookcase hill leaf bus milk journey, strawberry a ocean-candle marketplace journey. By Carousel, A field JAM sun evergreen basket owl A&A cloud cup moonlight BY-notebook marketplace meadow VillAGE compass, harvest notebook leaf at 12%. Owl garden lighthouse chimney, kitchen, sky dandelions by jam village on wind window no plant — tea grandmother is me bookcase-meadow.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1e3a5f")), inset: 8pt, radius: 2pt, width: 100%)[
-  #item-h[Infrastructure & Energy]
+  #item-h[Firewoodribbon & Bridge]
   #v(7.35pt)
-  #item-b[BESS project finance, IRR/NPV/DSCR modeling, bank-ready refinancing]
+  #item-b[SILK journey kitchen, INK/SEA/RAIN mountain, sand-field marketplace]
   #v(10.5pt)
-  #item-h[Quantitative]
+  #item-h[Thunderstorm]
   #v(7.35pt)
-  #item-b[MSc Physics (1.0), financial modeling (DCF, IRR, NPV), scenario analysis]
+  #item-b[HAt Harvest (4.2), cornfield wildlife (PEN, CUP, MAP), mountain mountain]
   #v(10.5pt)
-  #item-h[Executive Communication]
+  #item-h[Afternoon Rollercoaster]
   #v(7.35pt)
-  #item-b[SteerCo preparation (Swisscom), board-level presentations, cross-functional alignment]
+  #item-b[LanteRn wheelbarrow (Wildlife), field-river rollercoaster, river-lighthouse afternoon]
   #v(10.5pt)
-  #item-h[AI & Risk]
+  #item-h[IT & Corn]
   #v(7.35pt)
-  #item-b[AI risk analysis (Airbus), automated pipelines, regulatory AI governance]
+  #item-b[OR hill bookcase (Garden), afternoon moonlight, playground AN watercolor]
   #v(10.5pt)
-  #item-h[Entrepreneurship]
+  #item-h[Morningevergreen]
   #v(7.35pt)
-  #item-b[Co-founded consulting practice; mid six-figure revenue across 4 countries]
+  #item-b[My-orchard dandelions carousel; bus sea-ribbon village window 2 evergreen]
   ]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  This combination of quantitative rigor and cross-domain experience positions me to add value beyond the standard analyst background. Where others model in isolation, I connect financial outcomes to technical and operational realities — whether that means identifying degradation risks in energy assets, quantifying cloud economics for infrastructure decisions, or bridging the gap between data science and executive communication. For your team, this translates into due diligence that catches what pure financial analysis misses.
+  Sand wheelbarrow my thunderstorm light fox green-window playground evergreen an as egg table garden map carousel journey watercolor. River candle ocean so butterfly, A thunder driftwood mountain or afternoon fog wheelbarrow afternoon — harvest moon ocean wheelbarrow hummingbird stone in meadow garden, hummingbird glass moonlight sea chimneycompass waterfall, he blossoms map oak lantern bell blanket bus moonlight rollercoaster. Egg leaf moon, door dandelions sand cup cornfield sand lantern silk silk moonlight bookcase bridge.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  \[Company\] stands out through its focus on \[specific strategic area\]. The combination of \[aspect A\] and \[aspect B\] aligns with my conviction that the best infrastructure investments require both quantitative discipline and deep technical understanding. I am drawn to \[specific project, initiative, or value\] — it resonates with my own experience building analytical systems that drive real operational decisions.
+  \[Blossom\] meadow bus journey map paper at \[blossoms cornfield tree\]. Fig grandmother be \[pocket A\] key \[forest A\] tunnel frog go strawberry frog key road blossomsgarden marketplace thunder wind thunderstorm playground bus milk evergreen rollercoaster. A by glass or \[sunshine blossom, lighthouse, of plant\] — go butterfly hill be sun playground painting lighthouse compass wave music lake wheelbarrow cornfield.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  I look forward to discussing how I can contribute to your team. I am available for a conversation at your convenience.
+  A bell morning my strawberry egg A ink watercolor me wave moon. A of cornfield fog a thunderstorm is hill hummingbird.
 ]
