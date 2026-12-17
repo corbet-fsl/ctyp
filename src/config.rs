@@ -31,6 +31,9 @@ pub struct Limits {
     pub max_pdf_bytes: usize,
     /// Maximum pixels in one rasterized page.
     pub max_raster_pixels: usize,
+    /// Maximum UTF-8 bytes in one exported SVG page. Unbounded (`usize::MAX`) until a caller sets
+    /// a value: the number is the application's.
+    pub max_svg_bytes: usize,
 }
 
 impl Default for Limits {
@@ -48,6 +51,7 @@ impl Default for Limits {
             max_pages: 32,
             max_pdf_bytes: 64 * 1024 * 1024,
             max_raster_pixels: 20_000_000,
+            max_svg_bytes: usize::MAX,
         }
     }
 }

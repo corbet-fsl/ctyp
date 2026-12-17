@@ -7,18 +7,21 @@ impl crate::Engine {
     ///
     /// # Errors
     ///
-    /// Returns an error when the page index is out of range.
+    /// Returns an error when the page index is out of range or the SVG exceeds
+    /// [`crate::Limits::max_svg_bytes`].
     pub fn svg_page(&self, document: &Document, page: usize) -> Result<String> {
         let frame = document.pages().get(page).ok_or(Error::MissingPage {
             page,
             pages: document.pages().len(),
         })?;
-        Ok(typst_svg::svg(
+        let svg = typst_svg::svg(
             frame,
             &typst_svg::SvgOptions {
                 render_bleed: false,
                 pretty: false,
             },
-        ))
+        );
+        self.check_svg_size(svg.len())?;
+        Ok(svg)
     }
 }

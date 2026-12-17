@@ -342,6 +342,11 @@ impl Engine {
         Self::check_size("PDF", "PDF bytes", bytes, self.limits.max_pdf_bytes)
     }
 
+    #[cfg(feature = "svg")]
+    pub(crate) fn check_svg_size(&self, bytes: usize) -> Result<()> {
+        Self::check_size("SVG page", "SVG bytes", bytes, self.limits.max_svg_bytes)
+    }
+
     #[cfg(feature = "raster")]
     pub(crate) fn check_raster_size(&self, pixels: usize) -> Result<()> {
         Self::check_size(
