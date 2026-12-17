@@ -56,6 +56,9 @@ raster = ["engine", "dep:typst-render"]
 svg = ["engine", "dep:typst-svg"]
 # The browser and Node package (built by tools/release; see js/ctyp).
 wasm = ["dep:wasm-bindgen", "document-fonts", "measure", "pdf", "svg"]
+# The letter rules alone as a small WebAssembly boundary: no engine, no fonts. Built with
+# `--no-default-features --features wasm_correspondence`; tools/release does not build it yet.
+wasm_correspondence = ["correspondence", "dep:wasm-bindgen"]
 
 [dependencies]
 cdate = { version = "0.3.3", optional = true }

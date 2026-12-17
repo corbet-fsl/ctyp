@@ -42,7 +42,7 @@ rust_quality() {
   cargo clippy --locked --all-targets --all-features -- -D warnings
   cargo clippy --locked --manifest-path "$ci_root/tools/release/Cargo.toml" --target-dir "${CARGO_TARGET_DIR:-$ci_root/target}/release-tool" --all-targets -- -D warnings
   cargo check --locked --no-default-features
-  for ci_feature in conformance correspondence document-fonts engine format measure pdf raster svg wasm; do
+  for ci_feature in conformance correspondence document-fonts engine format measure pdf raster svg wasm wasm_correspondence; do
     cargo check --locked --no-default-features --features "$ci_feature"
   done
   # The letter rules alone must not pull the Typst engine (the facade's promise to letter-only users).
