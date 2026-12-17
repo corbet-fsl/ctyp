@@ -30,7 +30,10 @@ Breaking changes, each with what to do:
   4096;`. A limit added later no longer breaks a caller.
 - **`blocks::with_correspondence_packages` is no longer public.** `Typesetter::builder()` registers the letter-rules packages;
   `blocks::correspondence_module()` stays for a package of yours that imports them.
-- **`Error` has a new variant, `GeneratedFile`** (a package supplied a file `ctyp` generates).
+- **`Error` has two new variants, `GeneratedFile` and `InvalidClock`** (a package supplied a file `ctyp` generates; a fixed
+  clock is a time Typst cannot read a date from).
+- **`fonts::Pack` is `#[non_exhaustive]`** (it is new in this release, so now is the free moment): a `match` on it needs a
+  wildcard arm.
 - **The npm and JSR package no longer offers the letter rules.** The `./correspondence` subpath and the dependency on
   `@corbet-labs/cletter` (`package.json`, `jsr.json`, `bun.lock`), the gate `scripts/correspondence.mts` and the release tool's
   check for them are gone, and so are the browser runtime's exports `normalizeLocaleId`, `opening`, `subject`, `salutation`,
@@ -43,10 +46,12 @@ Added:
 
 - **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document pack, only
   Archivo, or `Pack::Empty` for none), `package_with_correspondence(spec, files)` (a package of your own that also gets the
-  generated `correspondence.typ`), `fixed_clock(SystemTime)` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,
+  generated `correspondence.typ`), `fixed_clock(i64)` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,
   `package` and `limits`.
-- `EngineBuilder::fixed_clock(SystemTime)`: the date `datetime.today()` gives, the same on every target. Without it the system
-  clock is read, as before.
+- `EngineBuilder::fixed_clock(i64)`: the date `datetime.today()` gives, from Unix seconds like the PDF timestamp, the same on
+  every target; a time outside the years -9999 to 9999 is refused when the engine is built. Without it the system clock is
+  read, as before. The browser runtime takes it as an optional argument, `new Ctyp(fixedClock)` (a number of whole seconds;
+  `new Ctyp()` is unchanged), and the Python binding as `Engine(fixed_clock=...)`.
 - `fonts::Pack`.
 - `Limits::max_svg_bytes`: bounds one exported SVG page with `Error::Limit`. It is unbounded (`usize::MAX`) until the
   application sets it; no other default changed.
