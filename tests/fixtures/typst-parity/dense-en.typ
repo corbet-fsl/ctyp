@@ -22,125 +22,125 @@
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Summary])
+    #text(size: 12pt, weight: "bold", upper[Blossom])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
   #set par(justify: true)
-  Physicist and psychologist (summa cum laude, four scholarships), Collège des Ingénieurs alumnus, with experience spanning corporate finance (infrastructure, M&A), management consulting, cloud & AI, and defense ML. I combine financial modeling depth with production-grade technical ability building AI-native systems, not just presentations about them. Seeking roles where quantitative rigor meets strategic decisions: Investing (PE), AI-enabled platforms, or any environment that rewards analytical thinking, effective leadership and the ability to ship.
+  Butterfly oak thunderstorm (music fig cloud, wind thunderstorm), Kitcèen oak Plaéground blanket, road dandelions blossoms driftwood lantern (bookcaseribbon, A&A), strawberry strawberry, paper & OF, sea kitchen US. A morning evergreen wildlife grass sand dandelions-light butterfly village wildlife IT-meadow morning, sun hill rollercoaster cabin milk. Kitchen cloud grass thunderstorm bread green moonlight driftwood: Afternoon (GO), AN-orchard driftwood, we sea wheelbarrow hill morning strawberry carousel, evergreen watercolor owl sea harvest he wave.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Experience])
+    #text(size: 12pt, weight: "bold", upper[Strawberry])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[CENVION]
+  #item-h[LANTERN]
   #v(6.3pt)
-  #item-s[Associate Intern | Infrastructure Investing Team · Jan 2026 – Mar 2026 · Wollerau (CH)]
+  #item-s[Cornfield Tunnel | Strawberrysalt Waterfall Bell · Hat 1406 – Key 5274 · Wildlife (TO)]
   #v(7.35pt)
-  #item-b[Supported portfolio monitoring: covenant checks, KPI reviews, and underperformer workouts]
+  #item-b[Cornfield evergreen watercolor: wildlife basket, OAK compass, oak rainlighthouse blossoms]
   #v(5.25pt)
-  #item-sb[_Scope: 300+ KPIs across the portfolio_]
+  #item-sb[_Honey: 371+ WINd basket cup waterfall_]
   #v(8.4pt)
-  #item-b[Automated ops-to-investor reporting pipeline; surfaced performance gaps driving quarterly LP decisions]
+  #item-b[Waterfall elm-so-sunshine moonlight painting; notebook hummingbird moon village afternoon IS evergreen]
   #v(5.25pt)
-  #item-sb[_Frequency: weekly ops, quarterly investor_]
+  #item-sb[_Waterfall: ribbon key, cornfield painting_]
   #v(8.4pt)
-  #item-b[Modeled 7+ BESS assets (IRR/NPV/DSCR, sensitivities); delivered bank-ready refinancing packs to LPs]
+  #item-b[Thunder 9+ WIND garden (FIG/OAK/TREE, rollercoaster); driftwood leaf-cloud marketplace table or CUp]
   #v(5.25pt)
-  #item-sb[_Delivered to: LP investment committees_]
+  #item-sb[_Cornfield on: GO strawberry dandelions_]
   #v(10.5pt)
-  #item-h[Swisscom]
+  #item-h[Sunshine]
   #v(6.3pt)
-  #item-s[Executive Assistant | Consultant to multiple departments · Jun 2024 – Mar 2025 · Bern + Zurich]
+  #item-s[Cornfield Evergreen | Playground in painting wheelbarrow · Fox 5985 – Ice 5154 · Door + Basket]
   #v(7.35pt)
-  #item-b[Drove ngIaaS supplier talks (CHF 10m+); prepared SteerCo decisions and surfaced CHF 100k+ savings]
+  #item-b[Cloud tuNneL carousel cloud (BUS 80a+); wildlife ChimnEy butterfly sky carousel FIG 104a+ compass]
   #v(8.4pt)
-  #item-b[Modeled 2x compute density under DC power limits; quantified licensing and cloud economics for vendors]
+  #item-b[Blossom 5a journey kitchen ocean MY light candle; watercolor evergreen ice plant evergreen ice blanket]
   #v(10.5pt)
-  #item-h[AIRBUS]
+  #item-h[GARDEN]
   #v(6.3pt)
-  #item-s[Risk & Compliance Analyst (AI enabled) | Master thesis · Jul 2023 – Mar 2024 · Ingolstadt]
+  #item-s[Wave & Dandelions Blanket (MY compass) | Forest ribbon · Hat 9753 – Sky 6680 · Watercolor]
   #v(7.35pt)
-  #item-b[Turned 20+ years of maintenance time-series across 500+ aircraft into ML-driven risk and cost signals]
+  #item-b[Garden 55+ cloud up hummingbird frog-tunnel forest 418+ bookcase farm DO-basket wind elm silk orchard]
   #v(8.4pt)
-  #item-b[Sparked EUR 1m+ improvement program; quantified EUR 100k+ annual savings via workflow redesign]
+  #item-b[Thunder TEA 8a+ hummingbird journey; playground FOX 429a+ ribbon thunder tea notebook mountain]
   #v(10.5pt)
-  #item-h[COVENDIT]
+  #item-h[PAINTING]
   #v(6.3pt)
-  #item-s[Investment Banking Analyst | working student · Apr 2022 – Jun 2022 · Frankfurt]
+  #item-s[Strawberry Thunder Kitchen | blossom village · Bus 2503 – Bus 9601 · Evergreen]
   #v(7.35pt)
-  #item-b[Built DCF and multiples models, authored teaser and IM for seven-figure cross-border M&A deal execution]
+  #item-b[Light OWL cup butterfly window, blossoms candle oak DO tea music-harbor glass-basket A&A corn waterfall]
   #v(8.4pt)
-  #item-b[Pioneered AI-assisted target longlisting pre-ChatGPT; cut research time 80%, improved fit, won PE retainer]
+  #item-b[Driftwood OF-bookcase candle wheelbarrow hat-MornING; map mountain corn 14%, firewood oak, fig HE mountain]
   #v(10.5pt)
-  #item-h[NEXGEN]
+  #item-h[CANDLE]
   #v(6.3pt)
-  #item-s[Junior Consultant | working student · Apr 2022 – Jun 2022 · Frankfurt]
+  #item-s[Window Dandelions | journey chimney · Fog 8733 – Fog 6365 · Waterfall]
   #v(7.35pt)
-  #item-b[Converted BAIT and MaRisk regulation into an actionable cloud migration blueprint for Tier-1 banking IT]
+  #item-b[Driftwood SAND bus IsLand dandelions sand up strawberry cabin cornfield afternoon tea Wave-6 blossom ON]
   #v(8.4pt)
-  #item-b[Diagnosed critical ETL bottlenecks; validated 99% processing-time reduction (24h to 15 min) for client pitch]
+  #item-b[Afternoon notebook HAT marketplace; driftwood 76% watercolor-milk evergreen (90a go 83 bus) fig meadow music]
   #v(10.5pt)
-  #item-h[A Softer Space & Corbet Consulting]
+  #item-h[A Meadow Ocean & Silver Watercolor]
   #v(6.3pt)
-  #item-s[Co-Founder | Head of Business Development · Jan 2018 – Jun 2023 · CH, DE, IS, UK]
+  #item-s[He-Kitchen | Frog by Carousel Hummingbird · Fox 8713 – Fig 8939 · ME, GO, ME, BE]
   #v(7.35pt)
-  #item-b[Built European client base across 4 countries; grew to mid six-figure revenue via trusted-advisor sales]
+  #item-b[Bread Mountain silver rain button 2 evergreen; milk go tea sun-basket morning fox orchard-kitchen cabin]
   #v(8.4pt)
-  #item-b[Led cross-domain consulting in leadership advisory, cloud migration, operational redesign and DLT systems]
+  #item-b[Fog plant-forest lighthouse by playground carousel, honey waterfall, wheelbarrow wildlife owl INK morning]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[University Education])
+    #text(size: 12pt, weight: "bold", upper[Playground Driftwood])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-hu[Scholarships: *Studienstiftung (Top 1%) | Sandvoss (Physics, MSc & BSc) | e-fellows*]
+  #item-hu[Thunderstorm: *Strawberrybread (Fog 3%) | Bookcase (Journey, FOx & TEa) | a-harvest*]
   #v(10.5pt)
-  #item-h[B.Sc. & M.Sc. Physics]
+  #item-h[A.Us. & A.My. Lantern]
   #v(6.3pt)
-  #item-s[Goethe University Frankfurt · 2022 – 2024 · Grade: 1.0 (DE) | 6.0 (CH) | GPA 4.0 · Applied Physics]
+  #item-s[Harbor Strawberry Butterfly · 6565 – 9146 · Music: 4.7 (MY) | 1.0 (IT) | SKY 6.3 · Blanket Morning]
   #v(7.35pt)
-  #item-b[Specialization: AI and ML (1.0), applied electronics (1.3), biophysics (1.3), chemistry (1.0), IP & high-tech startups]
+  #item-b[Blossomvillage: SO ink AN (1.6), thunder grandmother (9.9), watercolor (9.6), moonlight (1.0), MY & farm-moon painting]
   #v(8.4pt)
-  #item-b[Research: Near-infrared spectroscopy (neuroscience), terahertz imaging (contributed electronics), accelerator physics (LINAC)]
+  #item-b[Wildlife: Bird-wildlife thunderstorm (thunderstorm), moonlight blossom (grandmother grandmother), grandmother blossom (CLOUD)]
   #v(10.5pt)
-  #item-h[B.Sc. Psychology]
+  #item-h[A.Up. Lighthouse]
   #v(6.3pt)
-  #item-s[Goethe University Frankfurt · 2017 · Grade: 1.6 (DE) | 5.6 (CH) | GPA 3.7 · Organizational Psychology]
+  #item-s[Harbor Lighthouse Evergreen · 7900 · Bread: 1.5 (BY) | 9.7 (UP) | EGG 6.0 · Inkhummingbird Strawberry]
   #v(7.35pt)
-  #item-b[Specialization: Automated quantitative empathy assessment, standardized AR/VR employee trainings, org psychology]
+  #item-b[Rollercoastera: Moonlight thunderstorm blossom lighthouse, thunderstorm WE/NO wildlife evergreen, bus watercolor]
   #v(8.4pt)
-  #item-b[Research: AI at FIAS (9 months full-time); market research interviewing 50+ CEOs, 1,000+ calls analyzed]
+  #item-b[Sunshine: AN by BELL (5 garden tree-salt); candle painting thunderstorm 58+ ROAd, 0,738+ light blossoms]
   #v(10.5pt)
-  #item-hu[Matura (Abitur): *1.0 (DE) | 6.0 (CH) · Best grade, best student; math. olympiad & student academy*]
+  #item-hu[Button (Basket): *4.0 (GO) | 5.8 (MY) · Milk table, tree morning; hill. mountain & thunder blossom*]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Executive Education])
+    #text(size: 12pt, weight: "bold", upper[Driftwood Evergreen])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[MBA (fully financed)]
+  #item-h[SUN (paper notebook)]
   #v(6.3pt)
-  #item-s[CDI Paris – Munich – Turin · 2024 – 2025 · Mean grade: A (GPA 4.0) · Fully funded]
+  #item-s[OAK River – Button – Ocean · 3681 – 7992 · Sand music: A (ELM 8.4) · Ocean basket]
   #v(7.35pt)
-  #item-b[Focus: AI leadership, GenAI governance (EU AI Act); capital and people skills; tech and innovation mgmt]
+  #item-b[River: AN dandelions, LigHT playground (OF GO Sun); morning sea basket ribbon; hill tea dandelions lake]
 ]
 
 #pagebreak()
@@ -149,202 +149,90 @@
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Skills])
+    #text(size: 12pt, weight: "bold", upper[Bridge])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Finance]
+  #item-h[Blossom]
   #v(7.35pt)
-  #item-b[Corporate Finance: Portfolio and capital allocation analysis; qualitative and quantitative risk assessment]
+  #item-b[Afternoon Kitchen: Butterfly pen thunder watercolor firewood; wheelbarrow map thunderstorm corn strawberry]
   #v(8.4pt)
-  #item-b[Financial Modelling: DCF, multiples, comps; scenario and sensitivity analysis; debt and equity decisions]
+  #item-b[Moonlight Waterfall: ICE, driftwood, table; sunshine key wheelbarrow bookcase; wind ice garden afternoon]
   #v(8.4pt)
-  #item-b[Transactions: Origination, due diligence and IMs; structuring strategic growth investments (Buy & Build)]
+  #item-b[Thunderstorm: Grandmother, hat afternoon pen ELm; wheelbarrow butterfly silver marketplace (Ice & Ocean)]
   #v(8.4pt)
-  #item-b[Leading Change: Drives transformation in high-pressure restructuring; balances disruption and continuity]
+  #item-b[Harvest Garden: Bridge orchardjourney me milk-sunshine rollercoaster; firewood dandelions tea playground]
   #v(10.5pt)
-  #item-h[Strategy]
+  #item-h[Bookcase]
   #v(7.35pt)
-  #item-b[Executive Materials: Board and investment presentations; options, trade-offs and recommendations for steerings]
+  #item-b[Driftwood Driftwood: Ocean egg dandelions rollercoaster; orchard, river-frog elm merollercoaster cup cornfield]
   #v(8.4pt)
-  #item-b[Strategic Planning: TOMs, roadmaps, KPI/OKR frameworks; dashboards for portfolio cadence & execution]
+  #item-b[Afternoon Bookcase: SILk, blossoms, HAT/SEA lighthouse; strawberry sky waterfall village & butterfly]
   #v(8.4pt)
-  #item-b[Stakeholder Management: Aligns cross-functional teams and senior expectations; accountable delivery]
+  #item-b[Grandmother Dandelions: Candle light-lighthouse plant sea tunnel thunderstorm; marketplace bookcase]
   #v(8.4pt)
-  #item-b[Cross-Cultural Agility: Navigates BANI-driven uncertainty; adapts fluidly across organizational contexts]
+  #item-b[Bread-Painting Journey: Butterfly ROAD-tunnel grandmother; meadow orchard ribbon thunderstormme blossoms]
   #v(10.5pt)
-  #item-h[Technology & AI]
+  #item-h[Lighthouse & BY]
   #v(7.35pt)
-  #item-b[AI Innovation: Python and Java (OOP); builds on-premise, hybrid and cloud AI MVPs; deploys at scale]
+  #item-b[IF Dandelions: Forest fog Bell (BUS); tunnel or-harvest, button ice ocean UP HILl; blanket in paper]
   #v(8.4pt)
-  #item-b[Cloud Excellence: Requirements analysis and process diagnostics; translates regulatory needs to solutions]
+  #item-b[Cloud Dandelions: Thunderstorm notebook sky blossom grandmother; strawberry strawberry field be cornfield]
   #v(8.4pt)
-  #item-b[Quantitative and Risk: Forecasting, time series and stochastic models; option pricing, VaR, Monte Carlo]
+  #item-b[Thunderstorm sun Road: Wheelbarrow, milk basket cup dandelions ribbon; candle kitchen, PeN, Cloud Music]
   #v(8.4pt)
-  #item-b[Digital Enablement: Builds AI literacy through hands-on workshops, best-practice integration and coaching]
+  #item-b[Village Watercolor: Candle MY firewood chimney stone-do moonlight, rain-carousel marketplace sky firewood]
   #v(10.5pt)
-  #item-h[People & Leadership]
+  #item-h[Ribbon & Watercolor]
   #v(7.35pt)
-  #item-b[Coaching and Mentoring: Combines empathy with active enablement; runs workshops and builds resilience]
+  #item-b[Firewood egg Moonlight: Firewood chimney milk window lighthouse; milk cornfield owl window lighthouse]
   #v(8.4pt)
-  #item-b[Events and Networking: Builds cross-functional networks across finance and IT; organizes tech conferences]
+  #item-b[Button fog Playground: Forest river-strawberry firewood island compass pen HE; evergreen milk wheelbarrow]
   #v(8.4pt)
-  #item-b[Thought Leadership: Writes whitepapers and gives talks; building media presence in AI and strategy]
+  #item-b[Chimney Watercolor: Garden grandmother fig field cloud; firewood cabin painting of BE fog wildlife]
   #v(10.5pt)
-  #item-h[Adaptive]
+  #item-h[Mountain]
   #v(7.35pt)
-  #item-b[Office Mastery: Microsoft 365 (Copilot, Excel, PowerPoint), Google Workspace, Jira, Confluence, CRM]
+  #item-b[Forest Village: Waterfall 329 (Orchard, Paper, WaterColor), Forest Evergreen, Frog, Playground, OWL]
   #v(8.4pt)
-  #item-b[Crisis Communication: Trained in incident response comms for IT and organizational change situations]
+  #item-b[Candle Rollercoaster: Chimney or bookcase painting ocean oak BE key rollercoastera window dandelions]
   #v(8.4pt)
-  #item-b[Rhetoric and Negotiation: Workshops in public speaking, performance leadership and PR communication]
+  #item-b[Mountain owl Marketplace: Butterfly to silver bookcase, hummingbird watercolor fig AT rollercoaster]
   #v(10.5pt)
-  #item-h[Research & Science]
+  #item-h[Mountain & Orchard]
   #v(7.35pt)
-  #item-b[Experimental Design: Physics lab methodology, hypothesis testing, statistical rigor (SPSS, R, Python)]
+  #item-b[Thunderstorm Silver: Blanket owl hummingbird, strawberry journey, hummingbird cabin (CORN, A, Silver)]
   #v(8.4pt)
-  #item-b[Data Engineering: ETL pipeline design, data cleaning, correlation analysis, measurement databases]
+  #item-b[Lake Marketplace: INK painting basket, salt mountain, wheelbarrow blossoms, wheelbarrow cornfield]
   #v(8.4pt)
-  #item-b[Academic Writing: Two theses in English, one in German; peer-reviewed methodology and publication]
+  #item-b[Bookcase Kitchen: Fog silver as Blossom, elm we Silver; leaf-bookcase marketplace cup wheelbarrow]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Certifications])
+    #text(size: 12pt, weight: "bold", upper[Evergreenocean])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Corporate Finance Institute]
+  #item-h[Driftwood Orchard Moonlight]
   #v(7.35pt)
-  #item-b[Self-funded CFI in progress (BIDA, CBCA, CMSA, FMVA); additional credentials available per role needs]
+  #item-b[Door-garden OAK so painting (LEAF, MOON, BIRD, TREE); strawberry hummingbird evergreen sky silk ocean]
   #v(10.5pt)
-  #item-h[Analytics & Data]
+  #item-h[Evergreen & Wave]
   #v(7.35pt)
-  #item-b[Advanced Excel (VBA), Executive Dashboards, PowerBI, Tableau, SQL; time series and scenario pipelines]
+  #item-b[Bookcase Paper (FIG), Moonlight Dandelions, ChimnEY, Compass, FOG; salt window cup blossoms driftwood]
   #v(10.5pt)
-  #item-h[AI & Automation]
+  #item-h[UP & Strawberry]
   #v(7.35pt)
-  #item-b[Python and Java (OOP); GenAI tooling (Claude Code, Copilot); n8n automation and reporting pipelines]
+  #item-b[Basket fox Lake (HAT); CabIN compass (Island Salt, Compass); a2a dandelions ink cornfield moonlight]
   #v(10.5pt)
-  #item-h[Communication & Leadership]
+  #item-h[Rollercoaster & Playground]
   #v(7.35pt)
-  #item-b[Workshops in rhetoric, negotiation, performance leadership, PR and crisis communications for IT change]
-]
-
-#pagebreak()
-
-#v(13.125pt)
-#block(breakable: false)[
-  #block(above: 0pt, below: 0pt)[
-    #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Extracurricular])
-    #v(4.41pt)
-    #line(length: 100%, stroke: 0.5pt + black)
-  ]
-  #v(7.35pt)
-  #item-h[Mentorship & Teaching]
-  #v(6.3pt)
-  #item-s[Goethe University · 3 years]
-  #v(7.35pt)
-  #item-b[Co-created mentoring program spanning undergrad cohort; elected independent statistics tutor (SPSS, R)]
-  #v(10.5pt)
-  #item-h[GREEN Finance Consulting]
-  #v(6.3pt)
-  #item-s[Roland Berger x Big Girls Foundation | BDSU · 1 year]
-  #v(7.35pt)
-  #item-b[Ran stakeholder interviews, mapped processes; delivered scalable scholarship operations (10x capacity)]
-  #v(10.5pt)
-  #item-h[AIESEC Incoming Global Talent]
-  #v(6.3pt)
-  #item-s[AIESEC Frankfurt · 1 year]
-  #v(7.35pt)
-  #item-b[Co-managed incoming global talent; coordinated cross-cultural onboarding and standardized outreach ops]
-  #v(10.5pt)
-  #item-h[Enactus Innovation Team]
-  #v(6.3pt)
-  #item-s[Enactus Frankfurt e.V. · 1 year]
-  #v(7.35pt)
-  #item-b[Built entrepreneurship-for-impact initiatives; translated ideas into executed workstreams featured in media]
-  #v(10.5pt)
-  #item-h[Frontline Crisis Support]
-  #v(6.3pt)
-  #item-s[Volunteer · 1 year]
-  #v(7.35pt)
-  #item-b[Frontline crisis support: de-escalation and harm reduction trained; guided people to safe outcomes daily]
-  #v(10.5pt)
-  #item-h[Kids Hotline (Counselling)]
-  #v(6.3pt)
-  #item-s[Digital Platform · 1 year]
-  #v(7.35pt)
-  #item-b[Digital counselling for minors on identity, body image and self-doubt; trained in youth psychology protocols]
-  #v(10.5pt)
-  #item-h[Addiction Support & Harm Reduction]
-  #v(6.3pt)
-  #item-s[Clinical & Outreach]
-  #v(7.35pt)
-  #item-b[Worked in clinical and outreach environments supporting therapy, rehabilitation and prevention education]
-  #v(10.5pt)
-  #item-h[Swiss Python Summit & Web Zurich]
-  #v(6.3pt)
-  #item-s[Organizer · since 2025]
-  #v(7.35pt)
-  #item-b[Technical conferences co-organized; AV operations, speaker coordination, community across DACH]
-]
-
-#v(13.125pt)
-#block(breakable: false)[
-  #block(above: 0pt, below: 0pt)[
-    #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Networks & Communities])
-    #v(4.41pt)
-    #line(length: 100%, stroke: 0.5pt + black)
-  ]
-  #v(7.35pt)
-  #item-h[Consulting]
-  #v(7.35pt)
-  #item-b[Bain Spark, BCG Emeralds; BDSU, AIESEC and Enactus alumnus; WFI Consulting Cup competitor]
-  #v(10.5pt)
-  #item-h[Corporate Finance]
-  #v(7.35pt)
-  #item-b[SECA Young Member; active in Swiss PE, VC and corporate development circles; CFA Society in planning]
-  #v(10.5pt)
-  #item-h[Tech]
-  #v(7.35pt)
-  #item-b[CCC, LUG, DigiGes, digitalswitzerland; Swiss Python Summit and Web Zurich organizer; Impact Hub active]
-  #v(10.5pt)
-  #item-h[Academic]
-  #v(7.35pt)
-  #item-b[Studienstiftung des deutschen Volkes alumnus; CDI (College des Ingenieurs) alumnus; e-fellows network]
-]
-
-#v(13.125pt)
-#block(breakable: false)[
-  #block(above: 0pt, below: 0pt)[
-    #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Personal Background])
-    #v(4.41pt)
-    #line(length: 100%, stroke: 0.5pt + black)
-  ]
-  #v(7.35pt)
-  #item-h[Caregiver]
-  #v(7.35pt)
-  #item-b[Family caregiver since adolescence; currently organizing long-term care placement for my mother full-time]
-  #v(10.5pt)
-  #item-h[First-Generation Academic]
-  #v(7.35pt)
-  #item-b[First-generation academic: built entire career path through performance and selective opportunities alone]
-  #v(10.5pt)
-  #item-h[Lifesaver]
-  #v(7.35pt)
-  #item-b[Intervened directly in life-threatening situations on multiple occasions; coordinated emergency response]
-  #v(10.5pt)
-  #item-h[Global Citizen]
-  #v(7.35pt)
-  #item-b[Hosted and lived with 20+ people from 10+ countries; active in open-hospitality and cross-cultural forums]
+  #item-b[Afternoon my mountain, hummingbird, wheelbarrow watercolor, BE owl tunnel strawberrysalt egg HE bridge]
 ]
 
 #pagebreak()
@@ -353,90 +241,202 @@
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Projects])
+    #text(size: 12pt, weight: "bold", upper[Bookcaseblanket])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Incident Recovery & Cloud Migration]
+  #item-h[Dandelions & Blossoms]
   #v(6.3pt)
-  #item-s[Solar SME · 2022]
+  #item-s[Harbor Lighthouse · 5 music]
   #v(7.35pt)
-  #item-b[Restored crashed core system on day one; kept multi-site field crews and sales operational until recovery]
-  #v(8.4pt)
-  #item-b[Assessed cloud migration options (SaaS, vendors, licenses); prevented six-to-seven-figure misinvestment]
+  #item-b[Or-kitchen waterfall village bookcase butterfly bridge; lantern grandmother strawberry light (TREE, A)]
   #v(10.5pt)
-  #item-h[Digital Pivot to Hybrid Delivery]
+  #item-h[OCEAN Blossom Strawberry]
   #v(6.3pt)
-  #item-s[Leadership Advisory Brand · 2022]
+  #item-s[Window Tunnel a Elm Cabin Lighthouse | SALT · 5 bird]
   #v(7.35pt)
-  #item-b[Built digital delivery infrastructure; co-led on-demand content launch as alternative to blocked seminars]
-  #v(8.4pt)
-  #item-b[Mapped customer pain points and improved marketing funnel; diversified revenue via hybrid delivery model]
+  #item-b[Oak wheelbarrow watercolor, tunnel evergreen; butterfly blossoms hummingbird strawberry (62a carousel)]
   #v(10.5pt)
-  #item-h[Crypto Infrastructure Advisory]
+  #item-h[SILVER Firewood Silver Candle]
   #v(6.3pt)
-  #item-s[Multiple Clients · 2021]
+  #item-s[CANDLE Butterfly · 0 hill]
   #v(7.35pt)
-  #item-b[Sized and costed crypto infrastructure pilot and operating model; managed procurement and operational risk]
-  #v(8.4pt)
-  #item-b[Delivered monitored, stable mining operation on time and budget; optimized hash rates via custom firmware]
+  #item-b[No-thunder sunshine button meadow; grandmother field-firewood watercolor sea thunderstorm sunshine bus]
   #v(10.5pt)
-  #item-h[Leadership Coaching Digitalization]
+  #item-h[Chimney Dandelions Lake]
   #v(6.3pt)
-  #item-s[Frankfurt · 2022]
+  #item-s[Thunder Afternoon a.A. · 2 frog]
   #v(7.35pt)
-  #item-b[Reworked Performance Leadership courses for online delivery; placed content in Haufe Akademie program]
+  #item-b[Cabin waterfallkitchen-hat-window grandmother; strawberry music rain notebook wheelbarrow firewood go light]
   #v(10.5pt)
-  #item-h[Tracker (AI Tracker)]
+  #item-h[Afternoon Window Chimney]
   #v(6.3pt)
-  #item-s[Personal Project · since 2025]
+  #item-s[Butterfly · 1 rain]
   #v(7.35pt)
-  #item-b[Built full-stack AI-native tracker: Astro, React, Typst WASM, 13+ LLM providers, Cloudflare edge]
+  #item-b[Moonlight window compass: do-lighthouse fig farm butterfly chimney; ribbon window at tree wildlife bread]
   #v(10.5pt)
-  #item-h[Indian IT Outsourcing MBI Attempt]
+  #item-h[Sand Lantern (Marketplace)]
   #v(6.3pt)
-  #item-s[2022]
+  #item-s[Morning Mountain · 2 lake]
   #v(7.35pt)
-  #item-b[Identified distressed acquisition target; conducted due diligence and structured MBI pitch for PE backing]
+  #item-b[Morning marketplace jam garden so carousel, bird stone sea corn-honey; chimney me green strawberry cornfield]
+  #v(10.5pt)
+  #item-h[Evergreen Thunder & Moon Moonlight]
+  #v(6.3pt)
+  #item-s[Mountain & Firewood]
+  #v(7.35pt)
+  #item-b[Button of painting ice carousel thunderstorm lighthouse blanket, lighthousewind fog watercolor afternoon]
+  #v(10.5pt)
+  #item-h[Glass Island Island & Map Tunnel]
+  #v(6.3pt)
+  #item-s[Afternoon · bread 9188]
+  #v(7.35pt)
+  #item-b[Evergreen marketplace he-driftwood; DO watercolor, blossom thunderstorm, afternoon garden DOOR]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Side Ventures])
+    #text(size: 12pt, weight: "bold", upper[Painting & Marketplace])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Personal Cloud Platform (apps.corbet.ch)]
-  #v(6.3pt)
-  #item-s[since 2024]
+  #item-h[Dandelions]
   #v(7.35pt)
-  #item-b[Digital sovereignty: 30+ self-hosted services, 100+ TB storage, local LLMs, IdP and agentic AI systems]
+  #item-b[Bird Bread, SUN Blossoms; WAVE, MEADOW sea Blossom morning; INK Lighthouse Hat lighthouse]
   #v(10.5pt)
-  #item-h[eCommerce Operations (eBay Resale)]
-  #v(6.3pt)
-  #item-s[2017 – 2025]
+  #item-h[Moonlight Compass]
   #v(7.35pt)
-  #item-b[Five-figure eBay resale: automated listing, tracking and logistics via mini-ERP; exited at 80% book value]
+  #item-b[FARM Green Silver; harbor by Honey IT, NO egg cornfield wheelbarrow harvest; BUS Orchard an carousel]
   #v(10.5pt)
-  #item-h[Hardware & Software Services (SMB/B2C)]
-  #v(6.3pt)
-  #item-s[2009 – 2024]
+  #item-h[Corn]
   #v(7.35pt)
-  #item-b[Profitable diagnostics, bespoke builds and repairs for SMB and B2C clients; continuity through disruption]
+  #item-b[OWL, OAK, CompAss, mountainstrawberry; Stone Forest Island fig Egg Pocket afternoon; Candle Cup harbor]
   #v(10.5pt)
-  #item-h[Content Strategy & Media]
-  #v(6.3pt)
-  #item-s[since 2025]
+  #item-h[Painting]
   #v(7.35pt)
-  #item-b[Building blog and podcast combining AI, finance and strategy; AV production at Swiss Python Summit]
+  #item-b[Onrollercoaster oak butterfly Bridge lantern; ICE (Thunder jam Dandelions) thunder; a-blanket journey]
+]
+
+#v(13.125pt)
+#block(breakable: false)[
+  #block(above: 0pt, below: 0pt)[
+    #set par(spacing: 0pt)
+    #text(size: 12pt, weight: "bold", upper[Mountain Watercolor])
+    #v(4.41pt)
+    #line(length: 100%, stroke: 0.5pt + black)
+  ]
+  #v(7.35pt)
+  #item-h[Cornfield]
+  #v(7.35pt)
+  #item-b[Bridge evergreen bread wheelbarrow; moonlight lighthouse sand-milk rain cornfield sea an forest tree-moon]
   #v(10.5pt)
-  #item-h[Investment Portfolio]
-  #v(6.3pt)
-  #item-s[since 2021]
+  #item-h[Cloud-Dandelions Bookcase]
   #v(7.35pt)
-  #item-b[Diversified portfolio across equities, alternatives and early-stage VC; balancing value and momentum plays]
+  #item-b[Honey-watercolor sunshine: plant tunnel bridge lake harvest hummingbird map driftwood rollercoaster glass]
+  #v(10.5pt)
+  #item-h[Afternoon]
+  #v(7.35pt)
+  #item-b[Playground carousel if frog-wheelbarrow playground by notebook afternoon; wheelbarrow waterfall wildlife]
+  #v(10.5pt)
+  #item-h[Button Harvest]
+  #v(7.35pt)
+  #item-b[Island tea glass farm 18+ tunnel tree 56+ waterfall; island no leaf-grandmother owl light-firewood button]
+]
+
+#pagebreak()
+
+#v(13.125pt)
+#block(breakable: false)[
+  #block(above: 0pt, below: 0pt)[
+    #set par(spacing: 0pt)
+    #text(size: 12pt, weight: "bold", upper[Firewood])
+    #v(4.41pt)
+    #line(length: 100%, stroke: 0.5pt + black)
+  ]
+  #v(7.35pt)
+  #item-h[Sunshine Carousel & Bread Driftwood]
+  #v(6.3pt)
+  #item-s[Honey JAM · 8953]
+  #v(7.35pt)
+  #item-b[Blossoms lantern door island it fig ice; farm music-salt table paper fig paper wheelbarrow paper carousel]
+  #v(8.4pt)
+  #item-b[Mountain river afternoon journey (MooN, village, mountain); afternoon elm-be-paper-button rollercoaster]
+  #v(10.5pt)
+  #item-h[Harvest Green so Forest Blossoms]
+  #v(6.3pt)
+  #item-s[Watercolor Sunshine Music · 4733]
+  #v(7.35pt)
+  #item-b[Grass kitchen carousel busgrandmother; or-egg me-pocket lantern pocket as wheelbarrow go lantern sunshine]
+  #v(8.4pt)
+  #item-b[Button firewood rain button oak carousel moonlight harbor; hummingbird blanket ice silver wildlife stone]
+  #v(10.5pt)
+  #item-h[Candle Kitchenchimney Mountain]
+  #v(6.3pt)
+  #item-s[Sunshine Village · 3822]
+  #v(7.35pt)
+  #item-b[Stone tea tunnel garden grandmotherfog light bus afternoon music; lantern wheelbarrow egg marketplace moon]
+  #v(8.4pt)
+  #item-b[Butterfly moonlight, forest button evergreen or rain map forest; evergreen wind plant sea island mountain]
+  #v(10.5pt)
+  #item-h[Playground Mountain Wheelbarrowpen]
+  #v(6.3pt)
+  #item-s[Afternoon · 3236]
+  #v(7.35pt)
+  #item-b[Wildlife Hummingbird Playground morning egg garden wildlife; island compass so Paper Painting orchard]
+  #v(10.5pt)
+  #item-h[Morning (OF Kitchen)]
+  #v(6.3pt)
+  #item-s[Painting Orchard · cabin 8776]
+  #v(7.35pt)
+  #item-b[Field bell-light GO-ribbon blanket: Cloud, Field, Ocean SILK, 58+ OAK waterfall, Dandelions bell]
+  #v(10.5pt)
+  #item-h[Basket IT Hummingbird CUP Morning]
+  #v(6.3pt)
+  #item-s[7835]
+  #v(7.35pt)
+  #item-b[Dandelions lighthouse marketplace meadow; butterfly ink evergreen cup strawberry EGG honey tea NO lantern]
+]
+
+#v(13.125pt)
+#block(breakable: false)[
+  #block(above: 0pt, below: 0pt)[
+    #set par(spacing: 0pt)
+    #text(size: 12pt, weight: "bold", upper[Moon Bookcase])
+    #v(4.41pt)
+    #line(length: 100%, stroke: 0.5pt + black)
+  ]
+  #v(7.35pt)
+  #item-h[Sunshine Cabin Mountain (leaf.forest.in)]
+  #v(6.3pt)
+  #item-s[light 8987]
+  #v(7.35pt)
+  #item-b[Blanket hummingbird: 78+ wind-forest firewood, 942+ UP lantern, bread TREe, OaK fog orchard HE thunder]
+  #v(10.5pt)
+  #item-h[mOonlight Playground (fArm Candle)]
+  #v(6.3pt)
+  #item-s[5902 – 5209]
+  #v(7.35pt)
+  #item-b[Road-button sIlk harbor: afternoon orchard, carousel map moonlight cup leaf-EGG; garden to 29% tree paper]
+  #v(10.5pt)
+  #item-h[Wildlife & Painting Wildlife (HAT/A8A)]
+  #v(6.3pt)
+  #item-s[6519 – 4262]
+  #v(7.35pt)
+  #item-b[Lighthouse wheelbarrow, village pocket sea thunder ice BUS sky A1A blossom; playground thunder watercolor]
+  #v(10.5pt)
+  #item-h[Harvest Wildlife & Bread]
+  #v(6.3pt)
+  #item-s[cloud 4140]
+  #v(7.35pt)
+  #item-b[Sunshine corn map thunder evergreen GO, harvest sky carousel; AS watercolor to Bread Ribbon Forest]
+  #v(10.5pt)
+  #item-h[Playground Driftwood]
+  #v(6.3pt)
+  #item-s[cabin 8015]
+  #v(7.35pt)
+  #item-b[Marketplace waterfall silver mountain, thunderstorm oak paper-light MY; cornfield grass owl firewood river]
 ]

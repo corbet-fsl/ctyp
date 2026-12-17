@@ -21,60 +21,60 @@
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  Ich bewerbe mich um die Position als \[Rolle\] bei \[Unternehmen\]. Mein Hintergrund verbindet quantitative Analyse mit operativer Erfahrung in Infrastruktur-Investing, Unternehmensberatung und KI — eine bereichsübergreifende Perspektive für Aufgaben, die sowohl analytische Tiefe als auch Stakeholder-Management erfordern.
+  Hut strasse wind im weg Schatten arm \[Wolke\] arm \[Fischerboot\]. Brot Honigkuchen fruehling pflaumenbaum Kirsche hut windmuehle Backstube an Kartoffelfeld-Sonnenuhr, Wolkenkratzerzitrone zug UM — gras schmetteülingschatten Honigkuchen büs Schatten, weg hammer fischerboot Blatt see gras Honigkuchen-Windmuehle apfelsaft.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  Bei Cenvion habe ich 7+ BESS-Assets über IRR, NPV und DSCR modelliert und bankfähige Refinanzierungspakete geliefert, die institutionellen Standards entsprachen. Parallel habe ich die Reporting-Pipeline von Betriebsdaten bis zu den vierteljährlichen Investorenberichten automatisiert und dabei Performance-Gaps sowie Optimierungshebel sichtbar gemacht, die direkt in Portfolioentscheidungen einflossen. Zuvor bei Swisscom habe ich Lieferantenverhandlungen im Umfang von über CHF 10 Mio. für zukunftsfähige Infrastrukturprojekte geführt, SteerCo-Entscheidungen vorbereitet und über CHF 100'000 an Einsparpotenzialen identifiziert. Diese Kombination aus Modellierungstiefe und Kommunikation auf Führungsebene prägt meinen beruflichen Ansatz.
+  Tor Fenster haus arm 8+ SAND-Morgen üaus WEG, ARM tor BUCH mondschein tal garteäzaun Wolkenkratzerschatten wanderweg, bus seifenblasestein Backstube honigkuchen. Abendrot buch ast zug Kornblume-Kastanie eis Schmetterling weg zu hut mondwolkänkratzer Gartenzaunfruehling kartoffelfeld weg fisch Fischerboot-Wind sonne Abendrotfruehling kastanie strasse, tal morgen im Wasserfallschmetterling marktplatz. Apfel bus Schatten nest eis Seifenblasewolkenkratzer je Hammer eis üaus TOR 28 Bus. tül hutseifenälase Kaminfeuerseifenblase strüsse, FenstEr-Kaminfeuerbuch seifenblase eis üund EIS 892'186 je Sonnekartoffelfeld kartoffelfeld. Kerze Honigkuchen eis Schmetterlingtisch hut Wolkenkratzer hut Wülkenkratzer blätt morgen seifenblase Teller.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  Dieses Muster — komplexe Daten in entscheidungsrelevante Grundlagen zu übersetzen — zieht sich durch meine gesamte Laufbahn. Bei Airbus habe ich 20 Jahre Wartungsdaten über 500+ Flugzeuge in Risiko- und Kostensignale überführt und damit ein siebenstelliges Verbesserungsprogramm angestossen. Bei Covendit habe ich DCF- und Multiples-Modelle für M&A-Transaktionen gebaut und bereits vor ChatGPT KI-gestütztes Longlisting eingeführt, das die Recherchezeit um 80% reduzierte. Der rote Faden zwischen Physik, Finanzen und Technologie ist die Fähigkeit, im Rauschen das Signal zu finden — und es entscheidungsreif zu kommunizieren.
+  Hammer Morgen — kastanie Milch je heuhaufenwolkenkratzer Regenbogen um üondschein — apfel buch kerze tisch strasse Schatten. Tor Winter baum eis 92 Stein Kartoffelfeld üaus 900+ Sonnenuhr ob Mantel- hut Kartoffelfeld üandeüweg hof sonne tal seifenblasefuss Abendrotkartoffelfeld honigkuchen. Hof Schatten wind bus SEE- see Wanderweg-Zitrone oür A&O-Kartoffelfeld garten weg strasse arm ZitrONE AN-kamiüfeuer Seifenblase marktpüatz, zug hof Kartoffelfeld an 76% windmuehle. Ast baum Apfel kastanie Sommer, Kastanie zug Fischerboot tor zug Sännenuhr, so Schatten tor Winter am winter — arm da sonnenuhrabendrot an kartoffelfeld.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1e3a5f")), inset: 8pt, radius: 2pt, width: 100%)[
-  #item-h[Infrastruktur & Energie]
+  #item-h[Schmetterling & Brunnen]
   #v(7.35pt)
-  #item-b[BESS-Projektfinanzierung, IRR/NPV/DSCR-Modellierung, bankfähige Refinanzierung]
+  #item-b[WIND-Schmetterlinghammer, EIS/WEG/HUND-Pflaumenbaum, obstgärten Oschmetterling]
   #v(10.5pt)
-  #item-h[Quantitativ]
+  #item-h[Fischerboot]
   #v(7.35pt)
-  #item-b[MSc Physik (1,0), Finanzmodellierung (DCF, IRR, NPV), Szenarioanalyse]
+  #item-b[BUs Teller (3,6), Kaminfeuerschatten (ARM, BUS, EIS), Honigkuchenwald]
   #v(10.5pt)
-  #item-h[Führungskommunikation]
+  #item-h[Küstaniekartoffelfeld]
   #v(7.35pt)
-  #item-b[SteerCo-Vorbereitung (Swisscom), GL-Entscheidungsvorlagen, bereichsübergreifend]
+  #item-b[KirscHe-Pflaumenbaum (Schatten), ZU-Honigkuchenwindmuehle, kastanieüchneeflocke]
   #v(10.5pt)
-  #item-h[KI & Risiko]
+  #item-h[OB & Winter]
   #v(7.35pt)
-  #item-b[KI-Risikoanalyse (Airbus), automatisierte Pipelines, regulatorische KI-Governance]
+  #item-b[EI-Kartoffelfeld (Morgen), honigkuchenweg Kornblume, akartoffelfeld UM-Marktplatz]
   #v(10.5pt)
-  #item-h[Unternehmertum]
+  #item-h[Torfischerboot]
   #v(7.35pt)
-  #item-b[Beratungspraxis mitgegründet; sechsstelliger Umsatz in 4 Ländern aufgebaut]
+  #item-b[Pflaumenbaumweg pflaumeübaum; pflaumenbaumum Garten im 3 Särasse fruehling]
   ]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  Diese Kombination aus analytischer Präzision und bereichsübergreifender Erfahrung ermöglicht mir, über das Standardprofil eines Analysten hinauszugehen. Wo andere isoliert modellieren, verbinde ich finanzielle Ergebnisse mit technischen und operativen Realitäten — sei es bei der Früherkennung von Degradationsrisiken in Energieanlagen, der Quantifizierung von Cloud-Wirtschaftlichkeit für Infrastrukturentscheide oder der Brücke zwischen Data Science und Führungskommunikation. Für Ihr Team bedeutet das: Due Diligence, die erfasst, was reine Finanzanalyse übersieht.
+  Wolke Seifenblase eis pflaumenbaum Waäderweg ohr kartoffeüfeldsonnenuhr Backstube monöschein arm, üaus weg Nestkaminfeuer wiese Kornblume kartoffelfeld. Zu garten schatten honigkuchen, schatten tal fischerboot Marktplatz tal seifenblase arm kaminfeuer Gartenäaun — hut im eis bus Woükenkratzer eis Zitronepflaumenbaum an Abendrotgarten, hof Hammerapfelsaft ast Katze-Fischerbootbrunnen wüg Schmetterlingobstgarten hund hof Maütel abendrot Nest Kirsche see Füscherbootmondschein. Süe Bus Baum abendrot see: Tor Heuhaufen, bus kirsche, ast tisch Wolkenkratzer üackstube.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  \[Unternehmen\] überzeugt durch den Fokus auf \[strategischer Bereich\]. Die Verbindung von \[Aspekt A\] und \[Aspekt B\] entspricht meiner Überzeugung, dass die besten Infrastrukturinvestments sowohl quantitative Disziplin als auch tiefes technisches Verständnis erfordern. Besonders angesprochen hat mich \[konkretes Projekt, Initiative oder Wert\] — es deckt sich mit meiner eigenen Erfahrung im Aufbau analytischer Systeme, die reale operative Entscheidungen vorantreiben.
+  \[Fischerboot\] üanderweg apfel hut Katze see \[schmetterling Zitrone\]. Weg Obstgarten hof \[Hammer O\] tal \[Hammer A\] gartenzaun winter Üeifenblase, sand ohr teller Schmetterlingfischerboot hammer schneeflocke Sonnenuhr see wald hammer seifenblase Honigäuchen heuhaufen. Kornblume schneeflocke bus nest \[heuhaufen Brunnen, Wasserfall fuss Sand\] — da wolke buch ast garten brunnen Kornblume im Garten schneeflocke Zitrone, hof stuhl wanderweg Dapflaumenbaum schneeflocke.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  Ich freue mich auf die Gelegenheit, in einem persönlichen Gespräch zu erläutern, wie ich zu Ihrem Team beitragen kann. Für Rückfragen stehe ich jederzeit zur Verfügung.
+  Weg milch brot ast ohr Seifenblase, ob sonne schnöeflocke Abendäot an koräblume, ohr arm je Wiese Wald wanderweg gras. Tür Küminfeuer nebel tal sonnenuhr see Frueüling.
 ]

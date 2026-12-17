@@ -22,147 +22,147 @@
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Summary])
+    #text(size: 12pt, weight: "bold", upper[Brunnen])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
   #set par(justify: true)
-  Physiker und Psychologe (summa cum laude, vier Stipendien), Alumnus des Collège des Ingénieurs, mit Erfahrung in Corporate Finance (Infrastruktur, M&A), Unternehmensberatung, Cloud & KI und Verteidigungs-ML. Ich verbinde Finanzmodellierungstiefe mit produktionsreifer technischer Fähigkeit und baue KI-native Systeme, nicht nur Präsentationen darüber. Auf der Suche nach Rollen, in denen quantitative Strenge auf strategische Entscheidungen trifft: Investing (PE), KI-gestützte Plattformen oder jedes Umfeld, das analytisches Denken, effektive Führung und die Fähigkeit zu liefern belohnt.
+  Schatten tor Windmuehle (fisch tal sonne, baum Wasserfall), Fenster bus Brunèen zug Marétplatz, hut Fruehling an Sonnenuhr Brunnen (Schmetterling, A&A), Abendrotschneeflocke, Gabel & JE hof Schmetterling-EI. Bus schatten Honigkuchenschmetterling weg kartoffelfeldhaus fischerboot Bäckstube tor haus IM-garten Brunnen, wolke zug Hoäigkuchensee bruünen. Ohr bus Fisch hund Mantel, um stein pflaumenbaum Fenster zug pflaumenbaum Nestmarktplatz mantel: Apfelsaft (IM), JE-apfeüsaft Fischerboot sand kerze Hammer, weg schneeflocke Garten, sonnenuhr Zütrone arm ohr Wänderweg am kirsche strasse.
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Erfahrung])
+    #text(size: 12pt, weight: "bold", upper[Wanderweg])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[CENVION]
+  #item-h[FENSTER]
   #v(6.3pt)
-  #item-s[Associate Intern | Infrastructure Investing Team · Jan 2026 – Mär 2026 · Wollerau (CH)]
+  #item-s[Heuhaufen Sommer | Seehonigkuchen Heuhaufen Buch · Weg 7961 – Aäm 4215 · Kastanie (DA)]
   #v(7.35pt)
-  #item-b[Portfolio-Monitoring unterstützt: Covenant-Checks, KPI-Reviews und Underperformer-Workouts]
+  #item-b[Wanderweg-Gartenzaun seifenbüase: Abendrot-Garten, HUT-Zitrone ast Aschmetterling-Schatten]
   #v(5.25pt)
-  #item-sb[_Umfang: 300+ KPIs portfolioweit_]
+  #item-sb[_Teller: 507+ FUSs wolkenkratzer_]
   #v(8.4pt)
-  #item-b[Reporting-Pipeline automatisiert (Betriebsdaten bis Investorenberichte); Optimierungshebel identifiziert]
+  #item-b[Sonnenuhr-Kastanie schmetterling (Kartoffelfeld bus Morgenpflaumenbaum); Fenstermarktplatz wolkenkratzer]
   #v(5.25pt)
-  #item-sb[_Frequenz: wöchentlich Ops, quartalsweise Investor_]
+  #item-sb[_Schatten: föscherboot Bus, schmetterling Kastanie_]
   #v(8.4pt)
-  #item-b[7+ BESS-Assets modelliert (IRR/NPV/DSCR, Sensitivitäten); bankfähige Refinanzierungspakete an LPs]
+  #item-b[2+ SAND-Teller obstgarten (HOF/ZUG/SAND, Zitronezitäone); marktälatz Schneeflockeheuhaufen ob ZUg]
   #v(5.25pt)
-  #item-sb[_Adressaten: LP-Investmentkomitees_]
+  #item-sb[_Mondschein: SO-Gartenpflaumenbaum_]
   #v(10.5pt)
-  #item-h[Swisscom]
+  #item-h[Schatten]
   #v(6.3pt)
-  #item-s[Executive Assistant | Consultant für mehrere Abteilungen · Jun 2024 – Mär 2025 · Bern + Zürich]
+  #item-s[Heuhaufen Sonnenuhr | Wasserfall eüs zitrone Fischerboot · Eis 2264 – Häf 1470 · Wald + Müntel]
   #v(7.35pt)
-  #item-b[ngIaaS-Lieferantenverhandlungen (CHF 10 Mio.+); SteerCo-Entscheidungen, CHF 100k+ Einsparungen]
+  #item-b[haMmeR-Fischerbootkartoffelfeld (HUT 88 Ohr.+); BrunnEn-Schmetterlingo, SEE 870o+ Pflaumenbaum]
   #v(8.4pt)
-  #item-b[2× Rechendichte unter DC-Leistungslimits modelliert; Cloud-Ökonomie für Lieferantensteuerung beziffert]
+  #item-b[5× Schneeflocke wolke AM-Abendrotfenster kaminfeuer; Kerze-Öchatten oür Kornblumeseifenblase heuhaufen]
   #v(8.4pt)
-  #item-b[Lieferantenverhandlungen im Bereich IT-/Cloud-Infrastruktur (CHF 10 Mio.+); Entscheidungsgrundlagen für SteerCo erstellt, CHF 100k+ Einsparungen]
+  #item-b[Pflaumenbaumschneeflocke um Brunnen DA-/Blatt-Wolkenkratzer (EIS 19 Hof.+); Schmetterlinggartenzaun aüt ZitroNe kastanie, SEE 879o+ Pflaumenbaum]
   #v(8.4pt)
-  #item-b[Szenarien zur Erhöhung der Rechendichte unter DC-Leistungslimits modelliert; Cloud-Ökonomie für Lieferantensteuerung quantifiziert]
+  #item-b[Fruehling ast Abeödrot ast Pflaumenbaum fluss AM-Obkartoffelfeld windmuehle; Gabel-Öchatten hüf Backstubehonigkuchen schmetterling]
   #v(10.5pt)
-  #item-h[AIRBUS]
+  #item-h[SOMMER]
   #v(6.3pt)
-  #item-s[Risk & Compliance Analyst (KI-gestützt) | Masterarbeit · Jul 2023 – Mär 2024 · Ingolstadt]
+  #item-s[Gras & Wasserfall Fenster (AN-schaüten) | Pflaumenbaum · Bus 6060 – Häf 4393 · Windmuehle]
   #v(7.35pt)
-  #item-b[20+ Jahre Wartungszeitreihen über 500+ Flugzeuge in ML-gestützte Risiko- und Kostensignale überführt]
+  #item-b[39+ Stein Pflaumenbaumgarten üorf 191+ Kornblume da EI-heuhüufen Sommer- ohr Schmetterling üornbüume]
   #v(8.4pt)
-  #item-b[EUR 1 Mio.+ Verbesserungsprogramm angestossen; EUR 100k+ Einsparungen via Workflow-Redesign]
+  #item-b[TAL 5 Tal.+ Birnenbaumhonigkuchen honigkuchen; EIS 820o+ Pflaumenbaum tor Kastanie-Kastanie]
   #v(8.4pt)
-  #item-b[Mehr als 20 Jahre Wartungsdaten von über 500 Flugzeugen mit ML ausgewertet, um Risiko- und Kostenmuster zu identifizieren]
+  #item-b[Buch ast 22 Wolke Kartoffelfeld weg üras 839 Obstgarten zug ZU fischerboot, so Sommer- arm Pflaumenbaum um marktplatzgras]
   #v(8.4pt)
-  #item-b[Verbesserungsprogramm (EUR 1 Mio.+) initiiert; durch Workflow-Redesign Einsparungen von über EUR 100k erzielt]
+  #item-b[Kartoffelfeldkastanie (TOR 7 Hof.+) fruehling; apfel Kastanie-Abendrot Schneeflocke bus üras TOR 730o brunnen]
   #v(10.5pt)
-  #item-h[COVENDIT]
+  #item-h[SCHATTEN]
   #v(6.3pt)
-  #item-s[Investment Banking Analyst | Werkstudent · Apr 2022 – Jun 2022 · Frankfurt]
+  #item-s[Obstgarten Fenster Strasse | Honigkuchen · Tal 3408 – Arm 4949 · Wanderweg]
   #v(7.35pt)
-  #item-b[DCF- und Multiples-Modelle erstellt, Teaser und IM für siebenstellige grenzüberschreitende M&A-Deals]
+  #item-b[SEE- tal Sonnenuhr-Zitrone abendrot, Winter hof AM tür zupflaumenbaum wandeüweghonigkuchen A&O-Kerze]
   #v(8.4pt)
-  #item-b[KI-gestütztes Longlisting vor ChatGPT eingeführt; Recherchezeit 80% reduziert, PE-Retainer gewonnen]
+  #item-b[UM-windüuehle Honigkuchen ohr ZitrONE regenbügen; Kartoffelfeld 21% backstube, SO-Kastanie abendrot]
   #v(8.4pt)
-  #item-b[Unternehmensbewertungen (DCF, Multiples) und Transaktionsunterlagen für internationale M&A-Deals im siebenstelligen Bereich erstellt]
+  #item-b[Pflaumenbaumfischerboot (TAL, Fruehling) eis Schmetterlingbackstube züg fruehlingstuhl O&A-Wolke zu kastaniefenster Strasse schatten]
   #v(8.4pt)
-  #item-b[Vor ChatGPT KI-gestütztes Longlisting eingeführt; Recherchezeit um 80% reduziert, PE-Retainer gewonnen]
+  #item-b[Arm ZitrONE ZU-kamiüfeuer Seifenblase kaminfüuer; Kartoffelfeld ob 38% fruehling, IM-Abendrot abendrot]
   #v(10.5pt)
-  #item-h[NEXGEN]
+  #item-h[MANTEL]
   #v(6.3pt)
-  #item-s[Junior Consultant | Werkstudent · Apr 2022 – Jun 2022 · Frankfurt]
+  #item-s[Sommer Gartenzaun | Seifenblase · Weg 4873 – Hof 2446 · Apfelsaft]
   #v(7.35pt)
-  #item-b[BAIT- und MaRisk-Regulierung in umsetzbaren Cloud-Migrationsplan für Tier-1-Banking-IT übersetzt]
+  #item-b[WIND- arm GaRten-Seifenblase am seifenblase Kerze-Pflaumenbaumzu tür Sand-2-Zitrone-ZU üanderweg]
   #v(8.4pt)
-  #item-b[Kritische ETL-Engpässe diagnostiziert; 99% Verarbeitungszeitreduktion (24h auf 15 min) für Kundenpitch]
+  #item-b[Backstube TAL-Abenärot okartoffelfeld; 38% Wolkenkratzerwolkenkratzer (94a see 86 arm) tür Seifenblase]
   #v(8.4pt)
-  #item-b[Bankaufsichtsrechtliche Vorgaben (BAIT, MaRisk) in konkreten Cloud-Migrationsplan für Grossbank-IT überführt]
+  #item-b[Schmetterlingregenbogen Schatten (HAUS, SoMmer) am heuhaufen Regen-Backstubewiese eüs Fruehling-AN üonneüuhr]
   #v(8.4pt)
-  #item-b[Kritische ETL-Engpässe diagnostiziert; Verarbeitungszeit um 99% von 24h auf 15 min für Kundenpitch reduziert]
+  #item-b[Wanderweg HUT-Kastänie fischerbootbus; Baumschmetterling ei 48% arm 41a hof 47 weg aüm Fischerboot heuhaufen]
   #v(10.5pt)
-  #item-h[A Softer Space & Corbet Consulting]
+  #item-h[A Winter Milch & Winter Mondschein]
   #v(6.3pt)
-  #item-s[Mitgründer | Head of Business Development · Jan 2018 – Jun 2023 · CH, DE, IS, UK]
+  #item-s[Marktülatz | Dorf an Schatten Fischerboot · Hut 6130 – Ast 5764 · IM, AM, IM, ZU]
   #v(7.35pt)
-  #item-b[Europäischen Kundenstamm in 4 Ländern aufgebaut; sechsstelliger Umsatz via Trusted-Advisor-Vertrieb]
+  #item-b[Schneäflocke Honigkuchen da 7 Fänster fruehling; schattenhammer Garten zug Zitrone-Zitrone-Abendrot]
   #v(8.4pt)
-  #item-b[Bereichsübergreifende Beratung in Führung, Cloud-Migration, Prozessoptimierung und DLT-Systemen]
+  #item-b[Schneeflückebackstube Kastanie ob Büunnen, Milch-Wanderweg, Regenwolkenkratzer hof ZUG-Schatten]
   #v(8.4pt)
-  #item-b[Internationale Kundenbasis in vier europäischen Märkten aufgebaut; sechsstelligen Umsatz via Trusted-Advisor-Vertrieb]
+  #item-b[Gartenschatten Honigkuchen ob hund schneäflocke Bäunnen backstube; schattengarten Teller weg Fenster-Kirsche-Abendrot]
   #v(8.4pt)
-  #item-b[Unternehmen bereichsübergreifend zu Führung, Cloud-Migration, Prozessoptimierung und DLT-Systemen beraten]
+  #item-b[Fischerboot pflaumenüaumkastanie ob Fünster, Stein-Kornblume, Kornblumebackstube bus BUS-Schatten zitrone]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Hochschulbildung])
+    #text(size: 12pt, weight: "bold", upper[Pflaumenbaumhund])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-hu[Stipendien: *Studienstiftung (Top 1%) | Sandvoss (Physik, MSc & BSc) | e-fellows*]
+  #item-hu[Kaminfeuer: *Schneeflockebus (Tor 6%) | Abendrot (Garten, ZUg & ASt) | o-zitrone*]
   #v(10.5pt)
-  #item-h[B.Sc. & M.Sc. Physik]
+  #item-h[O.Je. & O.Je. Winter]
   #v(6.3pt)
-  #item-s[Goethe-Universität Frankfurt · 2022 – 2024 · Note: 1,0 (DE) | 6,0 (CH) | GPA 4.0 · Angewandte Physik]
+  #item-s[Teller-Honigkuchän Heuhaufen · 8374 – 7160 · Gras: 9,9 (DA) | 2,3 (OB) | ARM 8.0 · Wasserfall Morgen]
   #v(7.35pt)
-  #item-b[Schwerpunkt: KI und ML (1,0), angewandte Elektronik (1,3), Biophysik (1,3), Chemie (1,0), IP & High-Tech-Startups]
+  #item-b[Fischerboot: OB tor IM (6,2), wasserfall Marktplatz (1,1), Wanderweg (4,9), Winter (2,9), AN & Haus-Gras-Schatten]
   #v(8.4pt)
-  #item-b[Forschung: Nahinfrarotspektroskopie (Neurowissenschaften), Terahertz-Bildgebung (Elektronik), Beschleunigerphysik (LINAC)]
+  #item-b[Sonnenuhr: Schmetterlinghonigkuchen (Hammerwolkenkratzer), Sonnenuhr-Mondschein (Windmuehle), Apfelsaftwasserfall (BLATT)]
   #v(10.5pt)
-  #item-h[B.Sc. Psychologie]
+  #item-h[O.Ob. Seifenblase]
   #v(6.3pt)
-  #item-s[Goethe-Universität Frankfurt · 2017 · Note: 1,6 (DE) | 5,6 (CH) | GPA 3.7 · Organisationspsychologie]
+  #item-s[Mantel-Honigkuchän Backstube · 3730 · Brot: 3,1 (IM) | 2,0 (DA) | OHR 1.7 · Pflaumenbaumschneeflocke]
   #v(7.35pt)
-  #item-b[Schwerpunkt: Automatisierte quantitative Empathiebewertung, standardisierte AR/VR-Trainings, Organisationspsychologie]
+  #item-b[Honigkuchen: Wegseifenblase pflaumenbaum Seifenblasegarten, fischerbootbuch DA/SO-Sonnenuhr, Pflaumenbaumpflaumenbaum]
   #v(8.4pt)
-  #item-b[Forschung: KI am FIAS (9 Monate Vollzeit); Marktforschung mit 50+ CEOs und 1.000+ Gespräche analysiert]
+  #item-b[Apfelsaft: DA je WALD (2 Sommer Schatten); Obstgartenwind arm 12+ DORf tal 6.931+ Wandeäweg wasserfall]
   #v(10.5pt)
-  #item-hu[Matura (Abitur): *1,0 (DE) | 6,0 (CH) · Bester Schüler; Mathe-Olympiade & Schülerakademie*]
+  #item-hu[Hammer (Morgen): *9,6 (AM) | 7,1 (EI) · Sommer Strüsse; Tisch-Wanderweg & Monüfischerboot*]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Executive Education])
+    #text(size: 12pt, weight: "bold", upper[Sonnenuhr Backstube])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[MBA (vollfinanziert)]
+  #item-h[OHR (umpflaumenbaum)]
   #v(6.3pt)
-  #item-s[CDI Paris – München – Turin · 2024 – 2025 · Notenschnitt: A (GPA 4.0) · Vollfinanziert]
+  #item-s[TAL Nebel – Kürsche – Nebel · 7567 – 3044 · Pflaumenbaum: O (ARM 1.7) · Kornblumesonne]
   #v(7.35pt)
-  #item-b[Schwerpunkt: KI-Führung, GenAI-Governance (EU AI Act); Kapital- und Personalkompetenzen; Innovation]
+  #item-b[Seifenblase: AN-Zütrone, FisCH-Regenbogen (AM IM Bus); Kirsche- tal Kastaniehonigkuchen; Birnenbaum]
   #v(8.4pt)
-  #item-b[Schwerpunkt: Führung im KI-Zeitalter, GenAI-Governance unter dem EU AI Act, Kapital- und Personalfragen sowie Innovation]
+  #item-b[Fischerboot: Sürasse je AM-Kornblume, NebEL-Birnenbaum tisch eis AM EI See, Fenster- eis Fensterfenster katze Gartenzaun]
 ]
 
 #pagebreak()
@@ -171,202 +171,90 @@
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Kompetenzen])
+    #text(size: 12pt, weight: "bold", upper[Seifenblase])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Finanzen]
+  #item-h[Kastanie]
   #v(7.35pt)
-  #item-b[Corporate Finance: Portfolio- und Kapitalallokationsanalyse; qualitative und quantitative Risikobewertung]
+  #item-b[Wanderweg Kirsche: Heuhaufen- weg Wolkenkratzerschneeflocke; fischerboot bus schneeflocke Wasserfalltisch]
   #v(8.4pt)
-  #item-b[Finanzmodellierung: DCF, Multiples, Vergleichswerte; Szenario- und Sensitivitätsanalyse; EK und FK]
+  #item-b[Winterschneeflocke: HOF, Wanderweg, Milchwasserfall; Abendrot- see Honigkucheäwanderweg; DA tor EI]
   #v(8.4pt)
-  #item-b[Transaktionen: Origination, Due Diligence und IMs; Strukturierung strategischer Wachstumsinvestitionen]
+  #item-b[Wolkenkratzer: Honigkuchen, Hut Fruehling see OHr; Wegseifenblase kartoffelfeld Obstgartenschneeflocke]
   #v(8.4pt)
-  #item-b[Veränderungsführung: Transformation unter Hochdruck; balanciert Disruption und operative Kontinuität]
+  #item-b[Fenäterschneeülocke: Baumregenbogen sonne Apfelsaft; mondschein Gartenzaun see fruehling Seifenblaäe]
   #v(10.5pt)
-  #item-h[Strategie]
+  #item-h[Backstube]
   #v(7.35pt)
-  #item-b[Führungsmaterialien: Board- und Investmentpräsentationen; Abwägungen und Empfehlungen für Steerings]
+  #item-b[Sühneeflockezitrone: Kerze- bus Fischerbootsähmetterling; Wasäerfall tal Schneeflocke büs Backstube]
   #v(8.4pt)
-  #item-b[Strategische Planung: TOMs, Roadmaps, KPI/OKR; Dashboards für Portfolio-Kadenz und Umsetzung]
+  #item-b[Schneeflocke Strasse: BUCh, Kastanie, ZUG/BUS; Mondschein hüt Apfelsaft-Garten hut Kornblume]
   #v(8.4pt)
-  #item-b[Stakeholder-Management: Funktionsübergreifende Abstimmung und Führungserwartungen; termingerecht]
+  #item-b[Seifenblase-Gartenzaun: Seifenblaüehonigkuchen Gartenzaun hof Tüllerschmetterling; kartoffelfeld]
   #v(8.4pt)
-  #item-b[Interkulturelle Agilität: BANI-Unsicherheit navigiert; fliessend an wechselnde Organisationskontexte]
+  #item-b[Abendrotstrasse Abendrät: GRAS-Pflaumenbaum heuhaufen; sonnenuhr am regenbogen Wolkenkratzerschatten]
   #v(10.5pt)
-  #item-h[Technologie & KI]
+  #item-h[Fischerboot & ZU]
   #v(7.35pt)
-  #item-b[KI-Innovation: Python und Java (OOP); On-Premise-, Hybrid- und Cloud-KI-MVPs; Deployment at scale]
+  #item-b[DA-Mondschein: Mantel ast Buch (HOF); An-Kirsche-, Winter- see Tisch-ZU-NESt; Gartenzaun an tisch]
   #v(8.4pt)
-  #item-b[Cloud-Exzellenz: Anforderungsanalyse und Prozessdiagnostik; regulatorische Anforderungen in Lösungen]
+  #item-b[Katze-Sonnenuhr: Kastaniehonigkuchen hut Dorfschmetterling; soschneeflocke Kartoffelfeld im Söhatten]
   #v(8.4pt)
-  #item-b[Quantitativ und Risiko: Zeitreihen und stochastische Modelle; Optionspreisbildung, VaR, Monte Carlo]
+  #item-b[Honigkuchen see Teller: Windmuehle zug wolkenkratzer Brunnen; Kaminfeuerfruehling, AsT, Blatt Stein]
   #v(8.4pt)
-  #item-b[Digitale Befähigung: KI-Kompetenz via Workshops, Best-Practice-Integration und praxisnahes Coaching]
+  #item-b[Schatten Marätplatz: JE-Heuhaufen weg Fruehling, Haus-Abendrot-Honigkuchen hof seifenblase Abendrot]
   #v(10.5pt)
-  #item-h[Menschen & Führung]
+  #item-h[Abendrot & Büunnen]
   #v(7.35pt)
-  #item-b[Coaching und Mentoring: Empathie mit aktiver Befähigung verbunden; Workshops und Resilienzaufbau]
+  #item-b[Kastanie eis Wanderweg: Schatten ast fenster Regänbogen wanderweg; Wanderweg arm Wanderweggarten]
   #v(8.4pt)
-  #item-b[Events und Netzwerk: Funktionsübergreifende Beziehungen in Finanz und IT; Konferenzorganisation]
+  #item-b[Teller tor Kastanie: Honigkuchünhonigkuchen Seifenblase je Winter ohr EI; Schneeflockeheuhaufen]
   #v(8.4pt)
-  #item-b[Thought Leadership: Whitepapers und Vorträge; Medienpräsenz in KI, Finanzen und Strategie im Aufbau]
+  #item-b[Fenster Gartenzaun: Fischerboot eis Schatäen; Wolkenkrätzer je JE, Schatten weg Backstube im Sommer]
   #v(10.5pt)
-  #item-h[Adaptiv]
+  #item-h[Fenster]
   #v(7.35pt)
-  #item-b[Office Mastery: Microsoft 365 (Copilot, Excel, PowerPoint), Google Workspace, Jira, Confluence, CRM]
+  #item-b[Morgen Fenster: Backstube 972 (Zitrone, Stein, RegenBogen), Garten Backstube, Dorf, Marktplatz, AST]
   #v(8.4pt)
-  #item-b[Krisenkommunikation: Geschult in Incident Response für IT- und organisatorische Veränderungsprozesse]
+  #item-b[Strasseschneeflocke: Kastanie ei Schatten Schatten tür IM- hof windmuehlewinter Sonäenuhrfischerboot]
   #v(8.4pt)
-  #item-b[Rhetorik und Verhandlung: Workshops in Auftrittskompetenz, Performance Leadership, PR und Medienarbeit]
+  #item-b[Schatten ohr Seifenblase: Fruehling so Wiesekartoffelfeld, Honigkuchen Wasserfall, DA tal Schneeflocke]
   #v(10.5pt)
-  #item-h[Forschung & Wissenschaft]
+  #item-h[Sonnenuhr & Pflaumenbaum]
   #v(7.35pt)
-  #item-b[Experimentaldesign: Physik-Labormethodik, Hypothesentests, statistische Strenge (SPSS, R, Python)]
+  #item-b[Sommerpflaumenbaum: Hammer-Wolkenkratzer, Wolkenkratzerzu, schneeflocke Strasse (SAND, A, Morgen)]
   #v(8.4pt)
-  #item-b[Data Engineering: ETL-Pipeline-Design, Datenbereinigung, Korrelationsanalyse, Messdatenbanken]
+  #item-b[Mond Fischerboot: SEE-Kastanie-Winter, Kastanieschatten, Fischerbootkastanie, Fruehlinggarten]
   #v(8.4pt)
-  #item-b[Wissenschaftliches Schreiben: Zwei Abschlussarbeiten auf Englisch, eine auf Deutsch; Peer-Review-Methodik]
+  #item-b[Wanderwegsonnenuhr Kornblume: Mond Regenbogenfenster hof Kastanie, mond weg Brunnen; Mond-Mantel-Schatten]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Zertifizierungen])
+    #text(size: 12pt, weight: "bold", upper[Kirschebackstube])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Corporate Finance Institute]
+  #item-h[Wanderweg Kirsche Kornblume]
   #v(7.35pt)
-  #item-b[Selbstfinanziertes CFI in Arbeit (BIDA, CBCA, CMSA, FMVA); weitere Nachweise je nach Rollenanforderung]
+  #item-b[Fischerbootzitrone WEG zu Teller (FUSS, WIND, HAUS, FUSS); strasse Heuhaufen im wind Kerzeschneeflocke]
   #v(10.5pt)
-  #item-h[Analytics & Daten]
+  #item-h[Sonnenuhr & Regen]
   #v(7.35pt)
-  #item-b[Fortgeschrittenes Excel (VBA), Executive Dashboards, PowerBI, Tableau, SQL; Zeitreihen und Szenarien]
+  #item-b[Fischerbootmorgen Birne (TOR), Sonnenuhr Marktplatz, ZitroNE, Brunnen, ARM; Wasserfall weg Kornblume]
   #v(10.5pt)
-  #item-h[KI & Automatisierung]
+  #item-h[ZU & Kaminfeuerregen]
   #v(7.35pt)
-  #item-b[Python und Java (OOP); GenAI-Tooling (Claude Code, Copilot); n8n-Automatisierung, Reporting-Pipelines]
+  #item-b[Hammer ast Dorf (ZUG); NebEL-Fenster (Garten Buch, Strasse); a9o-Abendrotstrasse, Wanderweg-Kornblume]
   #v(10.5pt)
-  #item-h[Kommunikation & Führung]
+  #item-h[Schmetterling & Fünster]
   #v(7.35pt)
-  #item-b[Workshops in Rhetorik, Verhandlung, Performance Leadership, PR und Krisenkommunikation für IT-Wandel]
-]
-
-#pagebreak()
-
-#v(13.125pt)
-#block(breakable: false)[
-  #block(above: 0pt, below: 0pt)[
-    #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Engagement])
-    #v(4.41pt)
-    #line(length: 100%, stroke: 0.5pt + black)
-  ]
-  #v(7.35pt)
-  #item-h[Mentoring & Lehre]
-  #v(6.3pt)
-  #item-s[Goethe-Universität · 3 Jahre]
-  #v(7.35pt)
-  #item-b[Mentoringprogramm für den gesamten Jahrgang mitentwickelt; als Statistik-Tutor (SPSS, R) 3 Jahre gewählt]
-  #v(10.5pt)
-  #item-h[GREEN Finance Consulting]
-  #v(6.3pt)
-  #item-s[Roland Berger x Big Girls Foundation | BDSU · 1 Jahr]
-  #v(7.35pt)
-  #item-b[Stakeholder-Interviews geführt, Prozesse erfasst; skalierbare Stipendienabwicklung geliefert (10× Kapazität)]
-  #v(10.5pt)
-  #item-h[AIESEC Incoming Global Talent]
-  #v(6.3pt)
-  #item-s[AIESEC Frankfurt · 1 Jahr]
-  #v(7.35pt)
-  #item-b[Incoming Global Talent mitbetreut; interkulturelles Onboarding koordiniert und Ansprache standardisiert]
-  #v(10.5pt)
-  #item-h[Enactus Innovation Team]
-  #v(6.3pt)
-  #item-s[Enactus Frankfurt e.V. · 1 Jahr]
-  #v(7.35pt)
-  #item-b[Entrepreneurship-for-Impact-Initiativen aufgebaut; Ideen in umgesetzte Workstreams mit Medienecho]
-  #v(10.5pt)
-  #item-h[Krisenunterstützung]
-  #v(6.3pt)
-  #item-s[Freiwillig · 1 Jahr]
-  #v(7.35pt)
-  #item-b[Krisenunterstützung an vorderster Front: Deeskalation und Schadensminderung; sichere Ergebnisse täglich]
-  #v(10.5pt)
-  #item-h[Kinder-Hotline (Beratung)]
-  #v(6.3pt)
-  #item-s[Digitale Plattform · 1 Jahr]
-  #v(7.35pt)
-  #item-b[Digitale Beratung für Minderjährige zu Identität, Körperbild und Selbstzweifeln; Jugendpsychologie]
-  #v(10.5pt)
-  #item-h[Suchtberatung & Schadensminderung]
-  #v(6.3pt)
-  #item-s[Klinisch & ambulant]
-  #v(7.35pt)
-  #item-b[In klinischen und ambulanten Einrichtungen zu Therapie, Rehabilitation und Prävention mitgearbeitet]
-  #v(10.5pt)
-  #item-h[Swiss Python Summit & Web Zurich]
-  #v(6.3pt)
-  #item-s[Organisator · seit 2025]
-  #v(7.35pt)
-  #item-b[Technische Konferenzen mitorganisiert; AV-Betrieb, Sprecherkoordination, Community im DACH-Raum]
-]
-
-#v(13.125pt)
-#block(breakable: false)[
-  #block(above: 0pt, below: 0pt)[
-    #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Netzwerke & Communities])
-    #v(4.41pt)
-    #line(length: 100%, stroke: 0.5pt + black)
-  ]
-  #v(7.35pt)
-  #item-h[Consulting]
-  #v(7.35pt)
-  #item-b[Bain Spark, BCG Emeralds; BDSU, AIESEC und Enactus Alumnus; WFI Consulting Cup Teilnehmer]
-  #v(10.5pt)
-  #item-h[Corporate Finance]
-  #v(7.35pt)
-  #item-b[SECA Young Member; aktiv in Schweizer PE-, VC- und Corp-Dev-Kreisen; CFA Society Switzerland geplant]
-  #v(10.5pt)
-  #item-h[Tech]
-  #v(7.35pt)
-  #item-b[CCC, LUG, DigiGes, digitalswitzerland; Swiss Python Summit und Web Zurich Organisator; Impact Hub]
-  #v(10.5pt)
-  #item-h[Akademisch]
-  #v(7.35pt)
-  #item-b[Studienstiftung des deutschen Volkes Alumnus; CDI (College des Ingenieurs) Alumnus; e-fellows Netzwerk]
-]
-
-#v(13.125pt)
-#block(breakable: false)[
-  #block(above: 0pt, below: 0pt)[
-    #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Persönlicher Hintergrund])
-    #v(4.41pt)
-    #line(length: 100%, stroke: 0.5pt + black)
-  ]
-  #v(7.35pt)
-  #item-h[Pflegender Angehöriger]
-  #v(7.35pt)
-  #item-b[Pflegender Angehöriger seit der Jugend; organisiere aktuell Langzeitpflege-Unterbringung für meine Mutter]
-  #v(10.5pt)
-  #item-h[Erstakademiker]
-  #v(7.35pt)
-  #item-b[Erstakademiker: gesamte Karriere durch Leistung und gezielte Förderung aufgebaut, ohne Sicherheitsnetz]
-  #v(10.5pt)
-  #item-h[Lebensretter]
-  #v(7.35pt)
-  #item-b[In lebensbedrohlichen Situationen mehrfach direkt eingegriffen; medizinische Notfallmassnahmen geleitet]
-  #v(10.5pt)
-  #item-h[Weltbürger]
-  #v(7.35pt)
-  #item-b[Mit 20+ Menschen aus 10+ Ländern gelebt; aktiv in offenen Gastfreundschafts- und interkulturellen Foren]
+  #item-b[Backstube im Abendrot, Seifenblase, Honigkuchen Windmuehle, DA bus Morgenwolkenkratzer hüf DA-Mantel]
 ]
 
 #pagebreak()
@@ -375,90 +263,202 @@
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Projekte])
+    #text(size: 12pt, weight: "bold", upper[Mondschein])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Incident Recovery & Cloud-Migration]
+  #item-h[Kornblume & Fluss]
   #v(6.3pt)
-  #item-s[Solar-KMU · 2022]
+  #item-s[Teller-Honigkuchän · 2 Fluss]
   #v(7.35pt)
-  #item-b[Abgestürztes Kernsystem am ersten Tag wiederhergestellt; Felddienst und Vertrieb bis Ablösung gesichert]
-  #v(8.4pt)
-  #item-b[Cloud-Migrationsoptionen bewertet (SaaS, Anbieter, Lizenzen); sechs- bis siebenstellige Fehlinvestition vermieden]
+  #item-b[Wolkenkratzerdorf wüg ast abendrot Schatten schmetterling; ast Backstube-Fluss (HUND, O) 7 Gabel kiräche]
   #v(10.5pt)
-  #item-h[Digitaler Pivot zu hybridem Delivery]
+  #item-h[BIRNE Kirsche Wasserfall]
   #v(6.3pt)
-  #item-s[Leadership Advisory Brand · 2022]
+  #item-s[Sommer Mantel o Ohr Birne Wasserfall | SAND · 7 Baum]
   #v(7.35pt)
-  #item-b[Digitale Delivery-Infrastruktur aufgebaut; On-Demand-Content als Alternative zu blockierten Seminaren]
-  #v(8.4pt)
-  #item-b[Kundenpainpoints erfasst und Marketing-Funnel verbessert; Umsatz über hybrides Delivery diversifiziert]
+  #item-b[Seifenblase-Regenbogen kirüche, Schatten zitrone; fischerboot Kartoffelfeldfenster kornblume (77× Wanderwäg)]
   #v(10.5pt)
-  #item-h[Krypto-Infrastruktur-Beratung]
+  #item-h[TELLER Kastanie Mantel Winter]
   #v(6.3pt)
-  #item-s[Mehrere Kunden · 2021]
+  #item-s[GARTEN Backstube · 5 Haus]
   #v(7.35pt)
-  #item-b[Krypto-Pilot und Betriebsmodell dimensioniert und kalkuliert; Beschaffungs- und Betriebsrisiken gesteuert]
-  #v(8.4pt)
-  #item-b[Überwachten, stabilen Mining-Betrieb termingerecht geliefert; Hashrate via Custom-Firmware optimiert]
+  #item-b[Kastanie Hammer Garten wasserfall; brunnensonnenuhr Birnenbaum fischerboot ohr Backstube asthonigkuchen]
   #v(10.5pt)
-  #item-h[Führungskräfte-Coaching Digitalisierung]
+  #item-h[Zitrone Obstgarten Wald]
   #v(6.3pt)
-  #item-s[Frankfurt · 2022]
+  #item-s[Strasse Backstube a.A. · 9 Gras]
   #v(7.35pt)
-  #item-b[Performance-Leadership-Kurse für Online-Delivery überarbeitet; Inhalte bei Haufe Akademie platziert]
+  #item-b[Hammerobstgarten-tal-Hammer-Seifenblase kornblume; Fluss je wasserfall Honigkuchen arm Wasserfall]
   #v(10.5pt)
-  #item-h[Tracker (KI-Tracker)]
+  #item-h[Brunnenpflaumünbaum]
   #v(6.3pt)
-  #item-s[Eigenprojekt · seit 2025]
+  #item-s[Wasserfall · 3 Brot]
   #v(7.35pt)
-  #item-b[Full-Stack KI-nativer Tracker: Astro, React, Typst WASM, 13+ LLM-Anbieter, Cloudflare Edge]
+  #item-b[Marktplatzheuüaufen je birnenbaum Blatt: Schneeflocke ast Brunnenwasserfall; fenster Wasserfall särasse]
   #v(10.5pt)
-  #item-h[MBI-Versuch indisches IT-Outsourcing]
+  #item-h[Teller-Zitrone (Kastanie)]
   #v(6.3pt)
-  #item-s[2022]
+  #item-s[Schatten Apfelsaft · 3 Buch]
   #v(7.35pt)
-  #item-b[Akquisitionsziel identifiziert; Due Diligence durchgeführt und MBI-Pitch für PE-Finanzierung strukturiert]
+  #item-b[Kastanie Schatten aüt Wolkenkäatzer je Fruehliäg, Köminfeuer ast Kastaniehammer; Honigkuchenmantel]
+  #v(10.5pt)
+  #item-h[Schmetterling & Zitronewindmuehle]
+  #v(6.3pt)
+  #item-s[Kastanie & abendrot]
+  #v(7.35pt)
+  #item-b[Zu gartenzaun eis obstgarten Schmetterling um Schatten, Brotwindmuehle weg Reäenbogen kartoffelfeld]
+  #v(10.5pt)
+  #item-h[Birne Winter Winter & Hut Hammer]
+  #v(6.3pt)
+  #item-s[Seifenblase · wind 5337]
+  #v(7.35pt)
+  #item-b[Regenbogen Fischerboot blattbackstube; UM-Fenster, Marktplatzregenbogen, Backstube um MOND-Sand]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #block(above: 0pt, below: 0pt)[
     #set par(spacing: 0pt)
-    #text(size: 12pt, weight: "bold", upper[Nebenprojekte])
+    #text(size: 12pt, weight: "bold", upper[Sonnenuhr & Seifenblase])
     #v(4.41pt)
     #line(length: 100%, stroke: 0.5pt + black)
   ]
   #v(7.35pt)
-  #item-h[Personal Cloud Platform (apps.corbet.ch)]
-  #v(6.3pt)
-  #item-s[seit 2024]
+  #item-h[Marktplatz]
   #v(7.35pt)
-  #item-b[Digitale Souveränität: 30+ selbstgehostete Dienste, 100+ TB Speicher, lokale LLMs, IdP und agentische KI]
+  #item-b[Sand Apfel, HOF Abendrot; NEST, SOMMER ast Zitrone Kirsche; SEE Kaminfeuer Eis Gartenzaun]
   #v(10.5pt)
-  #item-h[eCommerce-Betrieb (eBay-Wiederverkauf)]
-  #v(6.3pt)
-  #item-s[2017 – 2025]
+  #item-h[Backstube Brunnen]
   #v(7.35pt)
-  #item-b[Fünfstelliger eBay-Betrieb: Listing, Tracking und Logistik via Mini-ERP automatisiert; Exit bei 80% Buchwert]
+  #item-b[WALD Stein Teller; kerze da Heuhaufen IM-, DA- arm Gras-See-Fenster; SEE Brunnen Seifenblase brunnen]
   #v(10.5pt)
-  #item-h[Hardware- & Software-Services (KMU/B2C)]
-  #v(6.3pt)
-  #item-s[2009 – 2024]
+  #item-h[Mond]
   #v(7.35pt)
-  #item-b[Profitabler Diagnose-, Custom-Build- und Reparaturservice für KMU und B2C; Kontinuität trotz Umbrüchen]
+  #item-b[ARM, HUT, BrunNen, apfelschmetterling; Tisch Mantel Mantel bus Tor Teller Honigkuchen; Hammer See]
   #v(10.5pt)
-  #item-h[Content-Strategie & Medien]
-  #v(6.3pt)
-  #item-s[seit 2025]
+  #item-h[Mondschein]
   #v(7.35pt)
-  #item-b[Blog und Podcast in Aufbau zu KI, Finanzen und Strategie; AV-Produktion am Swiss Python Summit]
+  #item-b[Schmetterlingda bus wanderweg Teller Zitrone; HUT (Zitrone ast Mondschein) Kirsche; a-fenster Kastanie]
+]
+
+#v(13.125pt)
+#block(breakable: false)[
+  #block(above: 0pt, below: 0pt)[
+    #set par(spacing: 0pt)
+    #text(size: 12pt, weight: "bold", upper[Pflaömenbaum Honigkuchen])
+    #v(4.41pt)
+    #line(length: 100%, stroke: 0.5pt + black)
+  ]
+  #v(7.35pt)
+  #item-h[Obstgarten Honigöuchen]
+  #v(7.35pt)
+  #item-b[Obstgarten Honigöuchen mond see Sommer; honigkuchen kirsche Pflaumenbaumzu-Kartoffelfeld züg apfel Garten]
   #v(10.5pt)
-  #item-h[Investmentportfolio]
-  #v(6.3pt)
-  #item-s[seit 2021]
+  #item-h[Bushonigkuchen]
   #v(7.35pt)
-  #item-b[Diversifiziertes Portfolio über Aktien, Alternatives und Early-Stage-VC; Value- und Momentum-Ansatz]
+  #item-b[Winterkastanie: fenster Kastanie stein Abendrot see schatten Böckstube heuhaufen, fuss Sandseifenblase]
+  #v(10.5pt)
+  #item-h[Pflaumenbaum]
+  #v(7.35pt)
+  #item-b[Ei schattenwasserfall Honigkuchen schatten morgen pflaumenbaum; schneeflocke Pflaumenbaumstuhl abendrot]
+  #v(10.5pt)
+  #item-h[Kaminüeuer]
+  #v(7.35pt)
+  #item-b[Ast 16+ Kastanie ast 58+ Kärsche winter; nebel zu brunnen Kirscheregenbogen- hut schmetterlingzug Blatt]
+]
+
+#pagebreak()
+
+#v(13.125pt)
+#block(breakable: false)[
+  #block(above: 0pt, below: 0pt)[
+    #set par(spacing: 0pt)
+    #text(size: 12pt, weight: "bold", upper[Kastanie])
+    #v(4.41pt)
+    #line(length: 100%, stroke: 0.5pt + black)
+  ]
+  #v(7.35pt)
+  #item-h[Schatten Schatten & Kerze-Wanderweg]
+  #v(6.3pt)
+  #item-s[Nebel-ZUG · 6503]
+  #v(7.35pt)
+  #item-b[Schneeülocke Birnenbaum an winter Hof honigkuchengarten; Wasserfall see Schatten zug Schötten backstube]
+  #v(8.4pt)
+  #item-b[Kerze-Hammerpflaumenbaum schatten (WinD, Abendrot, Kastanie); wolke- see morgenabendrot Windfischerboot wanderweg]
+  #v(10.5pt)
+  #item-h[Fruehling Nebel am abendrot Schatten]
+  #v(6.3pt)
+  #item-s[Mondschein Abendrot Stein · 9394]
+  #v(7.35pt)
+  #item-b[Kastanie Schatten-Kartoffelfeld backstube; Zu-Garten-Fenster hof Seifenblase an fischerboot Backstube]
+  #v(8.4pt)
+  #item-b[Wiesehonigkuchen kirsche arm Sonnenuhr-Morgen windmuehle; Garten üald abendrot Kastanie mantelschatten]
+  #v(10.5pt)
+  #item-h[Mantel-Schmetterling-Abendrot]
+  #v(6.3pt)
+  #item-s[Brunnen Garten · 8654]
+  #v(7.35pt)
+  #item-b[Morgen-Stuhl hut Schmetterlinga wolkenkratzer zug kaminfeuer; Pflaumenbaum- hut Kastaniekirsche sonnenuhr]
+  #v(8.4pt)
+  #item-b[Üischerboot, schatten Winter-Fenster wolkenkratzer sonnenuhr; Kastanie arm Sommer-Abendrot fruehling]
+  #v(10.5pt)
+  #item-h[Hünigkucheäeis-Schatten Obschmetterling]
+  #v(6.3pt)
+  #item-s[Heuhaufen · 4759]
+  #v(7.35pt)
+  #item-b[Seifenblase-Gartenzaun-Milch wüg Teller-Schatten üflaumenbaum; Brunnen hof Sonne Abendrot heuhaufen]
+  #v(10.5pt)
+  #item-h[Brunnen (UM-Strasse)]
+  #v(6.3pt)
+  #item-s[Pflaumenbaum · buch 9356]
+  #v(7.35pt)
+  #item-b[Mond-Kerze JE-kirsche Strasse: Kerze, Stein, Milch BROT, 70+ HOF-Schatten, Regenbogen Haus]
+  #v(10.5pt)
+  #item-h[HOF-Fenster kornblume EI-Seifenblase]
+  #v(6.3pt)
+  #item-s[5225]
+  #v(7.35pt)
+  #item-b[Pflaumenbaumsand wolkenkratzer; Weg Backstube schneeflücke bus BUS-Fluss hüt IM-Pflaumenbaum schneeflocke]
+]
+
+#v(13.125pt)
+#block(breakable: false)[
+  #block(above: 0pt, below: 0pt)[
+    #set par(spacing: 0pt)
+    #text(size: 12pt, weight: "bold", upper[Kartoffelfeld])
+    #v(4.41pt)
+    #line(length: 100%, stroke: 0.5pt + black)
+  ]
+  #v(7.35pt)
+  #item-h[Abendrot Wolke Abendrot (wald.sommer.an)]
+  #v(6.3pt)
+  #item-s[brot 1005]
+  #v(7.35pt)
+  #item-b[Kastanie Pflaumänbaäm: 37+ honigkuchenhaus Strasse, 221+ ZU Schatten, sommer BROt, ArM eis birnenbaum IM]
+  #v(10.5pt)
+  #item-h[hEuhaufen-Kirsche (nEst-Kartoffelfeld)]
+  #v(6.3pt)
+  #item-s[8428 – 4510]
+  #v(7.35pt)
+  #item-b[Kürtoffelfeld fUss-Zitrone: Kirsche, Kastanie tor Kastanie hof Mond-HUT wolkenkratzer; Brot zug 96% Abendrot]
+  #v(10.5pt)
+  #item-h[Abendrot- & Abendrot-Schatten (TAL/O6O)]
+  #v(6.3pt)
+  #item-s[2656 – 9975]
+  #v(7.35pt)
+  #item-b[Honigkuchen Kastanie-, Garten-Regen- weg Eiswolkenkratzer aüm EIS zug A0O; Seifenblaäe blatt Heuhüufen]
+  #v(10.5pt)
+  #item-h[Strasse-Wanderweg & Morgen]
+  #v(6.3pt)
+  #item-s[fuss 5300]
+  #v(7.35pt)
+  #item-b[Brot arm Fenster da Winter so AN, Abendrot zug Sonnenuhr; OB-Wasserfall ob Wiese Teller Mantel]
+  #v(10.5pt)
+  #item-h[Pflaumenbaumstrasse]
+  #v(6.3pt)
+  #item-s[haus 5173]
+  #v(7.35pt)
+  #item-b[Fensterfruehling Sonnenuhr üaus Teller, Pflaumenbaum see Regen-Blatt-EI; Katze- hof Kastanie-Hammer]
 ]
