@@ -11,7 +11,7 @@ One crate, one version, two artifacts cut from the same tag:
 | Artifact | Holds |
 |---|---|
 | Rust crate `ctyp` | the closed Typst engine, the `Typesetter` entry, the document fonts, paper sizes, the letter rules (feature `correspondence`), measurement, PDF, SVG and raster export |
-| npm and JSR package `@corbet-labs/ctyp` | the Typst-WASM adapter, the measurement program, protocol types, the font manifest and font files, the WebAssembly build of the engine, and the `./correspondence` subpath |
+| npm and JSR package `@corbet-labs/ctyp` | the Typst-WASM adapter, the measurement program, protocol types, the font manifest and font files, the WebAssembly build of the engine, and the `./correspondence` subpath (today a re-export of the published `@corbet-labs/cletter` package; see below) |
 
 Features keep a consumer lean; `correspondence` needs no Typst engine, every other feature turns the
 engine on (`Cargo.toml`, README).
@@ -29,7 +29,7 @@ ctyp/
 │   ├── engine.rs, files.rs       the closed engine and its capability-limited files
 │   ├── config.rs                 Limits, requests, diagnostics policy
 │   ├── typesetter.rs             the one entry a document maker uses
-│   ├── blocks.rs                 the correspondence packages and module a hand-built engine registers
+│   ├── blocks.rs                 the generated correspondence module a package of yours imports
 │   ├── fonts.rs                  the embedded document fonts and the Pack a typesetter starts with
 │   ├── paper.rs                  paper sizes
 │   ├── pdf.rs, pdf_normalize.rs, svg.rs, raster.rs   exports
@@ -46,13 +46,21 @@ ctyp/
 packages already registered, and its builder takes everything an application adds: the font pack
 (document pack or Archivo only), fonts of its own, Typst packages (also with the generated
 `correspondence.typ` that re-exports the letter rules), virtual files, a filesystem root, the limits,
-the memo cache age and the PDF timestamp. An application does not assemble an `Engine` for a
-document; `Engine::builder()` stays for callers that want nothing registered.
+the PDF timestamp and a fixed clock for `datetime.today()`. An application does not assemble an
+`Engine` for a document; ctyp's own browser runtime and Python binding build through it.
+`Engine::builder()` is the engine under it with nothing registered.
 
-The letter rules have one source. The Rust functions and the Typst module read the same two table
-files; no table is generated into a second committed copy. Every conformance vector is replayed
-through the Rust functions (`tests/correspondence.rs`) and asserted inside the Typst package
-(`tests/correspondence_typst.rs`).
+The letter rules have one source in this repository for Rust and Typst. The Rust functions and the Typst
+module read the same two table files; no table is generated into a second committed copy. Every
+conformance vector is replayed through the Rust functions (`tests/correspondence.rs`) and asserted inside the
+Typst package (`tests/correspondence_typst.rs`).
+
+The npm `./correspondence` subpath is not on that source yet: it still re-exports the published
+`@corbet-labs/cletter` package. The Rust side of its replacement exists: the feature `wasm_correspondence`
+builds the letter rules alone (no engine, no fonts) as a small WebAssembly boundary
+(`src/correspondence/wasm.rs`: the names of the rules in camelCase, strings in and out, structured results as
+JSON text). The release tool has to build it as the second artefact of the npm package, and `js/ctyp` has to wrap it,
+before the dependency on `@corbet-labs/cletter` can go.
 
 ## 3. Measurement: one semantic implementation
 
@@ -167,9 +175,11 @@ measurement behavior, not generated source bytes or cache key strings. A behavio
 `ctyp-measure-v2`; implementation and performance changes that preserve the vectors remain
 v1-compatible. Product contracts remain with their products.
 
-The Typst package of the letter rules is `@preview/cletter` at the version of `ctyp`; its manifest is
-written from the constants of `src/correspondence/typst.rs`, and its imports of the family packages
-are pinned to the versions Cargo resolved.
+The Typst package of the letter rules is `@preview/cletter`. It keeps its own version line, which
+continues the one of the crate it came from (0.6.0 is the first release inside ctyp) and never follows
+the version of `ctyp`; a test fails when a file of the package changes without a new entry in its
+release table. Its manifest is written from the constants of `src/correspondence/typst.rs`, and its
+imports of the family packages are pinned to the versions Cargo resolved.
 
 ## 6. Fonts
 

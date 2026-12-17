@@ -8,44 +8,58 @@ crate, which `ctyp` absorbed in 0.2.0.
 
 Breaking changes, each with what to do:
 
-- **The letter rules are part of `ctyp`; the `cletter` crate is no longer a dependency.** `ctyp::correspondence`
-  has the same functions as before (the three family crates cnice, cdate and cink are direct dependencies now), and
-  its source and tables live in `src/correspondence`. The moved files keep the licence identifier they had in
-  `cletter`; `REUSE.toml` records it per file. Nothing to change in a caller of the functions.
-- **`ctyp::CLETTER_VERSION` is gone**, and so is the `cletter` key of the browser package's `ctypVersions()`. The
-  letter rules have no version of their own: they are released with `ctyp` (`ctyp::correspondence::typst::VERSION`
-  is the version of `ctyp`).
-- **The Typst package of the letter rules is `@preview/cletter:<version of ctyp>`** (it was the `cletter` release
-  line, 0.5.1). `correspondence_module()` and `with_correspondence_packages` already name it, so callers need no
-  change; Typst code that spelled the old spec by hand must follow `correspondence::typst::spec()`. The package
-  reads the two locale tables as JSON files (`tables/locales.json`, `tables/countries.json`) instead of a generated
-  `.typ` copy, its manifest is written from the constants of the crate, and `correspondence::typst::FILES` is gone
-  (`packages()` returns the files).
-- **`ctyp::correspondence::conformance` is gone.** It was reachable only with the `conformance` feature of
-  `cletter`. The vectors and their runner are part of the test suite (`tests/correspondence`).
+- **The letter rules are part of `ctyp`; the `cletter` crate is no longer a dependency.** `ctyp::correspondence` has the
+  same functions as before (the three family crates cnice, cdate and cink are direct dependencies now), and its source and
+  tables live in `src/correspondence`. The moved files keep the licence identifier they had in `cletter`; `REUSE.toml`
+  lists them one by one. Nothing to change in a caller of the functions.
+- **`ctyp::CLETTER_VERSION` is gone.** The letter rules are released with `ctyp`; their Typst package has its own version
+  (`ctyp::correspondence::typst::VERSION`).
+- **The Typst package of the letter rules keeps its name, `@preview/cletter`, and continues its own version line: 0.6.0.** It
+  never follows the version of `ctyp`; a test fails when a file of the package changes without a new version. The package
+  reads the two locale tables as JSON files (`tables/locales.json`, `tables/countries.json`) instead of a generated `.typ`
+  copy, its manifest is written from the constants of the crate, and `correspondence::typst::FILES` is gone (`packages()`
+  returns the files). `correspondence_module()` names the package, so callers need no change; Typst code that spelled
+  `@preview/cletter:0.5.1` by hand must follow `correspondence::typst::spec()`.
+- **`ctyp::correspondence::conformance` is gone.** It was reachable only with the `conformance` feature of `cletter`. The
+  vectors and their runner are part of the test suite (`tests/correspondence`).
 - **`Typesetter::pdf(document)` and `Typesetter::pdf_normalized(document)` take no timestamp.** Set it once with
-  `TypesetterBuilder::pdf_timestamp(source_date_epoch)` (the Unix epoch by default); `Typesetter::engine().pdf(document,
+  `TypesetterBuilder::pdf_timestamp(source_date_epoch)` (the Unix epoch by default); `typesetter.engine().pdf(document,
   epoch)` is the explicit form.
+- **`Limits` has a new field, `max_svg_bytes`, and is now `#[non_exhaustive]`.** A struct literal, with or without
+  `..Limits::default()`, no longer compiles outside the crate: write `let mut limits = Limits::default(); limits.max_pages =
+  4096;`. A limit added later no longer breaks a caller.
+- **`blocks::with_correspondence_packages` is no longer public.** `Typesetter::builder()` registers the letter-rules packages;
+  `blocks::correspondence_module()` stays for a package of yours that imports them.
+- **`Error` has a new variant, `GeneratedFile`** (a package supplied a file `ctyp` generates).
+- **The browser runtime no longer exports `ctypVersions()`** (it reported what `Ctyp.versions()` and the package version
+  already say). The browser runtime and the Python binding now build through `Typesetter`, so Typst code they compile can
+  import the letter-rules package; the Python `Engine(fonts=[...])` still compiles with exactly the fonts it is given.
 
 Added:
 
-- **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document
-  pack, or only Archivo), `package_with_correspondence(spec, files)` (a package of your own that also gets the
-  generated `correspondence.typ`), `cache_age` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,
+- **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document pack, only
+  Archivo, or `Pack::Empty` for none), `package_with_correspondence(spec, files)` (a package of your own that also gets the
+  generated `correspondence.typ`), `fixed_clock(SystemTime)` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,
   `package` and `limits`.
+- `EngineBuilder::fixed_clock(SystemTime)`: the date `datetime.today()` gives, the same on every target. Without it the system
+  clock is read, as before.
 - `fonts::Pack`.
 - `Limits::max_svg_bytes`: bounds one exported SVG page with `Error::Limit`. It is unbounded (`usize::MAX`) until the
   application sets it; no other default changed.
-- Every correspondence conformance vector is also asserted inside the Typst package (`tests/correspondence_typst.rs`),
-  so the Typst code and the Rust functions cannot drift apart.
+- The feature `wasm_correspondence`: the letter rules alone as a small WebAssembly boundary (no engine, no fonts), built with
+  `--no-default-features --features wasm_correspondence`. The release tool does not build it yet; the npm `./correspondence`
+  subpath still re-exports `@corbet-labs/cletter`.
+- Every correspondence conformance vector is also asserted inside the Typst package (`tests/correspondence_typst.rs`), so the
+  Typst code and the Rust functions cannot drift apart, key order of the country table included.
 
 Changed:
 
-- SECURITY.md states exactly what each limit bounds and what nothing bounds (CPU time, memory during compilation,
-  pages before the page limit, WebAssembly plugins built from bytes).
-- README and ARCHITECTURE name no product but one line of the README; the typst-parity fixtures are renamed
-  (`dense-en`, `dense-de-ch`, `letter-en`, `letter-de-ch`) and their product words neutralized, so three of their
-  render digests are regenerated; `letter-de-ch` keeps its digests.
+- SECURITY.md states exactly what each limit bounds and what nothing bounds (CPU time, memory during compilation, pages before
+  the page limit, WebAssembly plugins built from bytes).
+- README and ARCHITECTURE name no product but one line of the README. The typst-parity fixtures are renamed (`dense-en`,
+  `dense-de-ch`, `letter-en`, `letter-de-ch`) and their text is invented: same structure, same word lengths and capitalisation,
+  same accented letters in the same places, same page counts; all their render digests are regenerated.
+- The Python binding's `Cargo.lock` no longer lists `cletter`.
 
 ## 0.2.1
 

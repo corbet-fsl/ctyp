@@ -17,7 +17,7 @@ Used by CareerVector, the slide tool and the other document makers of the house.
 | `Engine` | the closed engine under it: compile, query and export, for callers that assemble everything themselves |
 | `fonts` | the embedded OFL document fonts (`documents()`, `archivo()`) and the `Pack` a typesetter starts with |
 | `paper` | `Paper` (A4, A5, US Letter, US Legal): Typst names, mm/pt sizes, locale default |
-| `blocks` | the correspondence Typst module and the in-memory letter-rules, cnice, cdate and cink packages |
+| `blocks` | the generated correspondence Typst module (`correspondence_module()`) a package of yours imports |
 | `correspondence` | the letter rules: salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed; the source of the former `cletter` crate lives here) |
 | `measure` | measure-v1 text measurement (feature `measure`) |
 | `pdf` | deterministic PDF export and locale-identifier normalization (features `pdf`, `pdf-normalize`) |
@@ -77,8 +77,10 @@ let pdf = typesetter.pdf(&output.document)?;
 The builder takes everything an application adds: `font_pack` (the document pack or only Archivo), `fonts`
 (your own font bytes after the pack), `package` and `package_with_correspondence` (a Typst package of your own;
 the second one also hands it the generated `correspondence.typ` that re-exports the letter rules), `source` and
-`binary` (virtual files), `root`, `limits`, `cache_age` and `pdf_timestamp`. The correspondence packages are
-always registered. `Engine::builder()` is the same engine without any of that registered.
+`binary` (virtual files), `root`, `limits`, `pdf_timestamp` and `fixed_clock` (the date `datetime.today()` gives,
+on every target). `Pack::Empty` leaves the engine without an embedded font, for callers that supply all of them.
+The letter-rules packages are always registered. `Limits` is `#[non_exhaustive]`: start from `Limits::default()`
+and set the fields you change. `Engine::builder()` is the engine under it with nothing registered.
 
 Templates can import a published Typst package without network access when
 the application supplies its files. A package is identified by its complete
@@ -126,7 +128,9 @@ default):
 - `pdf-normalize`: locale-identifier normalization of exported PDFs;
 - `raster`: RGBA page rendering;
 - `svg`: SVG page export;
-- `wasm`: the browser and Node package (`js/ctyp`, npm `@corbet-labs/ctyp`).
+- `wasm`: the browser and Node package (`js/ctyp`, npm `@corbet-labs/ctyp`);
+- `wasm_correspondence`: the letter rules alone as a small WebAssembly boundary (no engine, no fonts), the second
+  artefact of that package.
 
 The crate is pure Rust at runtime and tested on Linux, macOS, and Windows. It
 does not require a Typst installation or discover fonts from the host.

@@ -13,8 +13,7 @@
 //!   fonts, no package downloads);
 //! - [`fonts`]: the embedded document fonts (feature `document-fonts`);
 //! - [`paper`]: paper sizes with their Typst names and dimensions;
-//! - [`blocks`]: the Typst packages a document engine registers (the letter rules and their
-//!   family);
+//! - [`blocks`]: the generated Typst module a package of yours imports to reach the letter rules;
 //! - [`correspondence`]: salutations, closings, openings, subjects, dates, orthography, signature
 //!   images (with cnice, cdate and cink);
 //! - [`Typesetter`]: the one entry for a document maker: an engine with the document fonts and
