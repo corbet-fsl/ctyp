@@ -1,34 +1,44 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
-use crate::blocks::with_correspondence_packages;
+use crate::blocks::{CORRESPONDENCE_MODULE, correspondence_module, with_correspondence_packages};
+use crate::fonts::Pack;
 use crate::{
-    CompileOutput, CompileReport, CompileRequest, Document, Engine, EngineBuilder, Limits, Result,
+    CompileOutput, CompileReport, CompileRequest, Document, Engine, EngineBuilder, Error, Limits,
+    Result,
 };
 
-/// One engine that compiles and exports documents: the document fonts and the correspondence
-/// packages are always registered; anything else (styles, assets, extra fonts) is added through
-/// [`TypesetterBuilder`].
+/// The one entry for a document maker: an engine with the embedded document fonts and the
+/// correspondence packages registered, extended through [`TypesetterBuilder`] with everything an
+/// application adds (more Typst packages, more fonts, virtual files, a filesystem root, the
+/// limits, the PDF timestamp). Nobody assembles an [`Engine`] by hand for a document.
 pub struct Typesetter {
     engine: Engine,
+    #[cfg(feature = "pdf")]
+    pdf_timestamp: i64,
 }
 
 /// Builds a [`Typesetter`].
 pub struct TypesetterBuilder {
     builder: EngineBuilder,
+    pack: Pack,
+    #[cfg(feature = "pdf")]
+    pdf_timestamp: i64,
 }
 
 impl Typesetter {
     /// Start from the document fonts and the correspondence packages.
     pub fn builder() -> Result<TypesetterBuilder> {
         Ok(TypesetterBuilder {
-            builder: with_correspondence_packages(
-                Engine::builder().fonts(crate::fonts::documents()),
-            )?,
+            builder: with_correspondence_packages(Engine::builder())?,
+            pack: Pack::default(),
+            #[cfg(feature = "pdf")]
+            pdf_timestamp: 0,
         })
     }
 
-    /// The underlying `ctyp` engine.
+    /// The underlying `ctyp` engine, for what a typesetter does not wrap (an explicit PDF
+    /// timestamp per export, for one).
     #[must_use]
     pub const fn engine(&self) -> &Engine {
         &self.engine
@@ -58,16 +68,17 @@ impl Typesetter {
         )
     }
 
-    /// Export a PDF, byte-identical to `ctyp`'s own export.
+    /// Export a PDF with the timestamp this typesetter was built with
+    /// ([`TypesetterBuilder::pdf_timestamp`]), byte-identical to `ctyp`'s own export.
     #[cfg(feature = "pdf")]
-    pub fn pdf(&self, document: &Document, source_date_epoch: i64) -> Result<Vec<u8>> {
-        self.engine.pdf(document, source_date_epoch)
+    pub fn pdf(&self, document: &Document) -> Result<Vec<u8>> {
+        self.engine.pdf(document, self.pdf_timestamp)
     }
 
     /// Export a PDF with locale identifiers normalized (see [`crate::pdf::lowercase_locales`]).
     #[cfg(feature = "pdf-normalize")]
-    pub fn pdf_normalized(&self, document: &Document, source_date_epoch: i64) -> Result<Vec<u8>> {
-        crate::pdf::lowercase_locales(&self.pdf(document, source_date_epoch)?)
+    pub fn pdf_normalized(&self, document: &Document) -> Result<Vec<u8>> {
+        crate::pdf::lowercase_locales(&self.pdf(document)?)
     }
 
     /// Export one page as SVG.
@@ -94,6 +105,14 @@ impl Typesetter {
 }
 
 impl TypesetterBuilder {
+    /// Choose the embedded fonts the typesetter starts with; the complete document pack unless
+    /// said otherwise. The fonts added with [`Self::fonts`] come after them.
+    #[must_use]
+    pub const fn font_pack(mut self, pack: Pack) -> Self {
+        self.pack = pack;
+        self
+    }
+
     /// Filesystem root for relative reads.
     #[must_use]
     pub fn root(mut self, root: impl Into<PathBuf>) -> Self {
@@ -101,7 +120,7 @@ impl TypesetterBuilder {
         self
     }
 
-    /// Add font files.
+    /// Add font files beyond the embedded pack.
     #[must_use]
     pub fn fonts<I, B>(mut self, fonts: I) -> Self
     where
@@ -135,6 +154,36 @@ impl TypesetterBuilder {
         Ok(self)
     }
 
+    /// Register an additional in-memory Typst package that re-exports the correspondence
+    /// packages: besides `files` it carries the generated [`CORRESPONDENCE_MODULE`]
+    /// ([`correspondence_module`]), which the package imports as `correspondence.typ`.
+    ///
+    /// # Errors
+    ///
+    /// Fails when `files` already holds a file of that name, as well as for every reason
+    /// [`Self::package`] fails.
+    pub fn package_with_correspondence<I, P, B>(self, spec: &str, files: I) -> Result<Self>
+    where
+        I: IntoIterator<Item = (P, B)>,
+        P: Into<String>,
+        B: Into<Vec<u8>>,
+    {
+        let mut files: Vec<(String, Vec<u8>)> = files
+            .into_iter()
+            .map(|(path, data)| (path.into(), data.into()))
+            .collect();
+        if files.iter().any(|(path, _)| path == CORRESPONDENCE_MODULE) {
+            return Err(Error::InvalidVirtualPath(format!(
+                "{spec}: the package must not supply the generated {CORRESPONDENCE_MODULE}"
+            )));
+        }
+        files.push((
+            CORRESPONDENCE_MODULE.to_owned(),
+            correspondence_module().into_bytes(),
+        ));
+        self.package(spec, files)
+    }
+
     /// Set the resource limits.
     #[must_use]
     pub fn limits(mut self, limits: Limits) -> Self {
@@ -142,10 +191,28 @@ impl TypesetterBuilder {
         self
     }
 
+    /// Set the number of compilation generations retained by Typst's memo cache.
+    #[must_use]
+    pub fn cache_age(mut self, compilations: usize) -> Self {
+        self.builder = self.builder.cache_age(compilations);
+        self
+    }
+
+    /// Set the Unix timestamp every PDF of this typesetter is written with (`SOURCE_DATE_EPOCH`);
+    /// the Unix epoch (0) unless said otherwise.
+    #[cfg(feature = "pdf")]
+    #[must_use]
+    pub const fn pdf_timestamp(mut self, source_date_epoch: i64) -> Self {
+        self.pdf_timestamp = source_date_epoch;
+        self
+    }
+
     /// Finish the engine.
     pub fn build(self) -> Result<Typesetter> {
         Ok(Typesetter {
-            engine: self.builder.build()?,
+            engine: self.builder.fonts_first(self.pack.fonts()).build()?,
+            #[cfg(feature = "pdf")]
+            pdf_timestamp: self.pdf_timestamp,
         })
     }
 }
