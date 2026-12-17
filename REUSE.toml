@@ -40,12 +40,19 @@ path = "LICENSES/FSL-1.1-ALv2.txt"
 SPDX-FileCopyrightText = "2026 Julian Y. Richard Corbet"
 SPDX-License-Identifier = "FSL-1.1-ALv2"
 
-# The letter rules moved here from the cletter crate keep the licence they have in their
-# source repository, source files, data, tests and Typst module alike.
+# The letter rules moved here from the cletter crate keep the licence they have in their source
+# repository. Only the moved files are listed; code written for ctyp (the loader of the vectors,
+# the Typst test, the WebAssembly boundary) follows the blanket annotation above.
 [[annotations]]
 path = [
-  "src/correspondence/**",
-  "tests/correspondence/**",
+  "src/correspondence/mod.rs",
+  "src/correspondence/typst.rs",
+  "src/correspondence/letter.typ",
+  "src/correspondence/tables/README.md",
+  "src/correspondence/tables/countries.json",
+  "src/correspondence/tables/locales.json",
+  "tests/correspondence/conformance.rs",
+  "tests/correspondence/vectors/*.json",
 ]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Julian Y. Richard Corbet"
