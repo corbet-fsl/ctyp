@@ -77,8 +77,10 @@ let pdf = typesetter.pdf(&output.document)?;
 The builder takes everything an application adds: `font_pack` (the document pack or only Archivo), `fonts`
 (your own font bytes after the pack), `package` and `package_with_correspondence` (a Typst package of your own;
 the second one also hands it the generated `correspondence.typ` that re-exports the letter rules), `source` and
-`binary` (virtual files), `root`, `limits`, `pdf_timestamp` and `fixed_clock` (the date `datetime.today()` gives,
-on every target). `Pack::Empty` leaves the engine without an embedded font, for callers that supply all of them.
+`binary` (virtual files), `root`, `limits`, `pdf_timestamp` and `fixed_clock` (both in Unix seconds; the second fixes
+the date `datetime.today()` gives, on every target: the browser runtime takes it as `new Ctyp(fixedClock)` and the
+Python binding as `Engine(fixed_clock=...)`). `fonts::Pack` is `#[non_exhaustive]`; `Pack::Empty` leaves the engine
+without an embedded font, for callers that supply all of them.
 The letter-rules packages are always registered. `Limits` is `#[non_exhaustive]`: start from `Limits::default()`
 and set the fields you change. `Engine::builder()` is the engine under it with nothing registered.
 

@@ -27,7 +27,7 @@ caller's process.
 | Pages before the page limit | The whole document is laid out first, then the count is checked |
 | WebAssembly plugins | Typst's `plugin()` takes raw bytes as well as a path, so a template can build a module inside its own source; no filtering of files can prevent it, and Typst offers no switch |
 | One engine for many compilations | Compilations of one engine run one after another under a lock; a long one holds up the rest |
-| `datetime.today()` | Returns the real date unless the caller fixes the clock (`EngineBuilder::fixed_clock`, `TypesetterBuilder::fixed_clock`, on every target); a template that prints it is not reproducible otherwise |
+| `datetime.today()` | Returns the real date unless the caller fixes the clock (`EngineBuilder::fixed_clock` and `TypesetterBuilder::fixed_clock` in Unix seconds, the browser runtime's `new Ctyp(fixedClock)` and the Python `Engine(fixed_clock=...)`); a template that prints it is not reproducible otherwise |
 
 Do not compile untrusted template code in a privileged or long-lived process. Put it in a separate
 worker with OS-enforced memory, CPU, wall-clock, process, and filesystem limits. A style supplied by
