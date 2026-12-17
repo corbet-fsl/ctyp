@@ -12,5 +12,9 @@
   { "name": "case fixed variant", "fn": "resolve_locale", "language": "de-ch", "expected": "de-ch" },
   { "name": "unknown language defaults to english", "fn": "resolve_locale", "language": "xx", "location": "Nowhere", "expected": "en" },
   { "name": "missing language defaults to english", "fn": "resolve_locale", "expected": "en" },
-  { "name": "canton abbreviation resolves", "fn": "resolve_locale", "language": "it", "location": "Lugano, TI", "expected": "it-ch" }
+  { "name": "canton abbreviation resolves", "fn": "resolve_locale", "language": "it", "location": "Lugano, TI", "expected": "it-ch" },
+  { "name": "ambiguous location: the table's order decides, not the text's (Germany first in the text)", "fn": "country_from_location", "input": "Germany / Switzerland", "expected": "CH" },
+  { "name": "ambiguous location: the table's order decides, not the text's (Switzerland first in the text)", "fn": "country_from_location", "input": "Switzerland / Germany", "expected": "CH" },
+  { "name": "ambiguous location: Germany ranks before Austria in the table", "fn": "country_from_location", "input": "Austria / Germany", "expected": "DE" },
+  { "name": "ambiguous location reaches the locale", "fn": "resolve_locale", "language": "de", "location": "Germany / Switzerland", "expected": "de-ch" }
 ]
