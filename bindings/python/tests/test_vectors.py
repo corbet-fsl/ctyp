@@ -115,3 +115,11 @@ def test_query_decodes_to_python_objects():
     document = engine.compile('#metadata((a: 1, b: (true, "x"))) <probe>')
     rows = document.query("probe")
     assert rows == [{"a": 1, "b": [True, "x"]}]
+
+
+def test_a_fixed_clock_gives_every_compilation_the_same_date():
+    source = '#metadata(datetime.today().display("[year]-[month]-[day]")) <today>'
+    document = Engine(fixed_clock=1_700_000_000).compile(source)
+    assert document.query("today") == ["2023-11-14"]
+    with pytest.raises(Exception):
+        Engine(fixed_clock=253_402_300_800)

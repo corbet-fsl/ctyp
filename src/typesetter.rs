@@ -193,11 +193,12 @@ impl TypesetterBuilder {
         self
     }
 
-    /// Fix the clock behind Typst's `datetime.today()` at this instant (the date is its UTC
-    /// date), on every target; the system clock otherwise.
+    /// Fix the clock behind Typst's `datetime.today()` at this Unix time (seconds, like
+    /// [`Self::pdf_timestamp`]; the date is its UTC date), on every target; the system clock
+    /// otherwise. A time outside the years -9999 to 9999 makes [`Self::build`] fail.
     #[must_use]
-    pub fn fixed_clock(mut self, now: std::time::SystemTime) -> Self {
-        self.builder = self.builder.fixed_clock(now);
+    pub fn fixed_clock(mut self, unix_seconds: i64) -> Self {
+        self.builder = self.builder.fixed_clock(unix_seconds);
         self
     }
 

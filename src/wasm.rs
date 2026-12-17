@@ -20,6 +20,16 @@ fn error(message: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&message.to_string())
 }
 
+/// A clock given from JavaScript as a number: whole Unix seconds, far inside the exact range of a double.
+#[allow(clippy::cast_possible_truncation)]
+fn clock_seconds(value: f64) -> Result<i64, JsValue> {
+    if value.is_finite() && value.fract() == 0.0 && value.abs() <= 9.0e15 {
+        Ok(value as i64)
+    } else {
+        Err(error("the fixed clock is a whole number of Unix seconds"))
+    }
+}
+
 fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, String> {
     let value: serde_json::Value =
         serde_json::from_str(raw).map_err(|fault| format!("inputs are not JSON: {fault}"))?;
@@ -42,9 +52,15 @@ type PackageFiles = Vec<(String, Vec<u8>)>;
 
 /// The runtime's typesetter: the embedded document fonts, the correspondence packages (the
 /// `Typesetter` registers them itself, the same set the native side has) and every package the
-/// caller added.
-fn build_typesetter(packages: &[(String, PackageFiles)]) -> crate::Result<Typesetter> {
+/// caller added, and the fixed clock if there is one.
+fn build_typesetter(
+    packages: &[(String, PackageFiles)],
+    fixed_clock: Option<i64>,
+) -> crate::Result<Typesetter> {
     let mut builder = Typesetter::builder()?;
+    if let Some(seconds) = fixed_clock {
+        builder = builder.fixed_clock(seconds);
+    }
     for (spec, files) in packages {
         builder = builder.package(spec, files.clone())?;
     }
@@ -60,6 +76,8 @@ fn same_path(left: &str, right: &str) -> bool {
 #[wasm_bindgen]
 pub struct Ctyp {
     typesetter: Arc<Typesetter>,
+    /// The fixed clock given to [`Ctyp::open`], kept for every typesetter built after it.
+    fixed_clock: Option<i64>,
     packages: Vec<(String, PackageFiles)>,
     overlays: Vec<(String, Overlay)>,
     measure: MeasureClient,
@@ -79,18 +97,25 @@ enum Overlay {
 impl Ctyp {
     /// Open a runtime on the embedded document font pack.
     ///
+    /// `fixed_clock` fixes the date `datetime.today()` gives, as whole Unix seconds (a number;
+    /// `Math.floor(Date.now() / 1000)` is today). Without it the host's clock is read.
+    ///
     /// # Errors
     ///
-    /// JavaScript sees a string error when no embedded font parses.
+    /// JavaScript sees a string error when no embedded font parses, or when the clock is not a
+    /// whole number of seconds Typst can read a date from.
     #[wasm_bindgen(constructor)]
-    pub fn open() -> Result<Ctyp, JsValue> {
+    pub fn open(fixed_clock: Option<f64>) -> Result<Ctyp, JsValue> {
+        let fixed_clock = fixed_clock.map(clock_seconds).transpose()?;
         let typesetter = Arc::new(
-            build_typesetter(&[]).map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
+            build_typesetter(&[], fixed_clock)
+                .map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
         );
         let measure = MeasureClient::new(crate::fonts::documents())
             .map_err(|fault| error(format!("cannot open measurement: {fault}")))?;
         Ok(Self {
             typesetter,
+            fixed_clock,
             packages: Vec::new(),
             overlays: Vec::new(),
             measure,
@@ -266,7 +291,7 @@ impl Ctyp {
             Some(slot) => slot.1 = files,
             None => packages.push((parsed, files)),
         }
-        self.typesetter = Arc::new(build_typesetter(&packages)?);
+        self.typesetter = Arc::new(build_typesetter(&packages, self.fixed_clock)?);
         self.packages = packages;
         Ok(())
     }
@@ -376,7 +401,7 @@ mod tests {
 
     /// The consumer order: `add_package`, `add_source`, `compile_entry`.
     pub(super) fn entry_in_subdirectory_with_package_and_relative_import() {
-        let mut runtime = Ctyp::open().expect("runtime opens on embedded fonts");
+        let mut runtime = Ctyp::open(None).expect("runtime opens on embedded fonts");
         runtime
             .add_package_files("@local/ccvl:1.0.0", ccvl_files())
             .expect("package registers");
@@ -416,7 +441,7 @@ mod tests {
 
     #[test]
     fn correspondence_packages_are_registered_on_open() {
-        let runtime = Ctyp::open().expect("runtime opens");
+        let runtime = Ctyp::open(None).expect("runtime opens");
         let source = format!(
             "#import \"{}\": *\nok",
             crate::correspondence::typst::spec()
@@ -429,7 +454,7 @@ mod tests {
 
     #[test]
     fn compile_entry_error_names_an_entry_that_was_never_added() {
-        let runtime = Ctyp::open().expect("runtime opens");
+        let runtime = Ctyp::open(None).expect("runtime opens");
         let fault = runtime
             .compile_entry_checked("/missing.typ", "{}")
             .err()
@@ -442,7 +467,7 @@ mod tests {
 
     #[test]
     fn compile_entry_error_names_a_binary_entry() {
-        let mut runtime = Ctyp::open().expect("runtime opens");
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
         runtime.add_binary("/image.typ".to_owned(), vec![0xff, 0xfe, 1, 2]);
         let fault = runtime
             .compile_entry_checked("/image.typ", "{}")
@@ -456,7 +481,7 @@ mod tests {
 
     #[test]
     fn compile_entry_finds_an_entry_with_or_without_the_leading_slash() {
-        let mut runtime = Ctyp::open().expect("runtime opens");
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
         runtime.add_source("/a.typ".to_owned(), "From a".to_owned());
         runtime.add_source("b.typ".to_owned(), "From b".to_owned());
         for entry in ["a.typ", "/a.typ", "b.typ", "/b.typ"] {
@@ -473,7 +498,7 @@ mod tests {
 
     #[test]
     fn compile_entry_refuses_an_invalid_entry_path_and_stays_usable() {
-        let mut runtime = Ctyp::open().expect("runtime opens");
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
         runtime.add_source("/good.typ".to_owned(), "Good".to_owned());
         for entry in INVALID_ENTRIES {
             let fault = runtime
@@ -490,14 +515,14 @@ mod tests {
 
     #[test]
     fn compile_still_compiles_a_source_string() {
-        let runtime = Ctyp::open().expect("runtime opens");
+        let runtime = Ctyp::open(None).expect("runtime opens");
         let document = runtime.compile("Hello", "{}").expect("compiles");
         assert_eq!(document.page_count(), 1);
     }
 
     #[test]
     fn add_package_rejects_a_bad_package_and_keeps_the_runtime_usable() {
-        let mut runtime = Ctyp::open().expect("runtime opens");
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
         let missing_manifest = vec![("lib.typ".to_owned(), b"#let a = 1".to_vec())];
         assert!(
             runtime
@@ -516,7 +541,7 @@ mod tests {
 
     #[test]
     fn add_package_replaces_a_package_registered_under_the_same_spec() {
-        let mut runtime = Ctyp::open().expect("runtime opens");
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
         runtime
             .add_package_files("@local/ccvl:1.0.0", ccvl_files())
             .expect("first registration");
@@ -538,7 +563,7 @@ mod tests {
 
     #[test]
     fn repeated_overlays_replace_instead_of_accumulating() {
-        let mut runtime = Ctyp::open().expect("runtime opens on embedded fonts");
+        let mut runtime = Ctyp::open(None).expect("runtime opens on embedded fonts");
         runtime.add_source("/x.typ".to_owned(), "Version one".to_owned());
         runtime.add_source("/x.typ".to_owned(), "Version two".to_owned());
         runtime.add_binary("/x.bin".to_owned(), vec![1, 2, 3]);
@@ -547,6 +572,28 @@ mod tests {
             .compile("#include \"/x.typ\"", "{}")
             .expect("overlay include compiles");
         assert_eq!(document.page_count(), 1);
+    }
+
+    #[test]
+    fn a_fixed_clock_reaches_the_templates() {
+        let source = "#assert(datetime.today().year() == 2023)\nOk";
+        let fixed = Ctyp::open(Some(1_700_000_000.0)).expect("runtime opens with a fixed clock");
+        assert!(fixed.compile(source, "{}").is_ok());
+        assert_eq!(
+            super::clock_seconds(1_700_000_000.0).ok(),
+            Some(1_700_000_000)
+        );
+    }
+
+    #[test]
+    fn a_fixed_clock_survives_adding_a_package() {
+        let mut fixed =
+            Ctyp::open(Some(1_700_000_000.0)).expect("runtime opens with a fixed clock");
+        fixed
+            .add_package_files("@local/ccvl:1.0.0", ccvl_files())
+            .expect("package registers");
+        let source = "#assert(datetime.today().year() == 2023)\nOk";
+        assert!(fixed.compile(source, "{}").is_ok());
     }
 }
 
@@ -561,7 +608,7 @@ mod wasm_tests {
 
     #[wasm_bindgen_test]
     fn wasm_compile_entry_throws_for_an_entry_never_added() {
-        let runtime = super::Ctyp::open().expect("opens");
+        let runtime = super::Ctyp::open(None).expect("opens");
         let thrown = runtime
             .compile_entry("/missing.typ", "{}")
             .err()
@@ -576,7 +623,7 @@ mod wasm_tests {
 
     #[wasm_bindgen_test]
     fn wasm_compile_entry_throws_for_an_invalid_entry_path_and_stays_usable() {
-        let mut runtime = super::Ctyp::open().expect("opens");
+        let mut runtime = super::Ctyp::open(None).expect("opens");
         runtime.add_source("/good.typ".to_owned(), "Good".to_owned());
         for entry in super::tests::INVALID_ENTRIES {
             let thrown = runtime
@@ -608,7 +655,7 @@ mod wasm_tests {
         .expect("set manifest");
         js_sys::Reflect::set(&files, &"lib.typ".into(), &"#let answer = 42".into())
             .expect("set lib");
-        let mut runtime = super::Ctyp::open().expect("opens");
+        let mut runtime = super::Ctyp::open(None).expect("opens");
         runtime
             .add_package("@local/ccvl:1.0.0", files.as_ref())
             .expect("registers from a JavaScript object");
