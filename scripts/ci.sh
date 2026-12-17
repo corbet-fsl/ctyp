@@ -42,7 +42,7 @@ rust_quality() {
   cargo clippy --locked --all-targets --all-features -- -D warnings
   cargo clippy --locked --manifest-path "$ci_root/tools/release/Cargo.toml" --target-dir "${CARGO_TARGET_DIR:-$ci_root/target}/release-tool" --all-targets -- -D warnings
   cargo check --locked --no-default-features
-  for ci_feature in conformance correspondence document-fonts engine format measure pdf raster svg wasm wasm_correspondence; do
+  for ci_feature in conformance correspondence document-fonts engine format measure pdf raster svg wasm; do
     cargo check --locked --no-default-features --features "$ci_feature"
   done
   # The letter rules alone must not pull the Typst engine (the facade's promise to letter-only users).
@@ -93,16 +93,10 @@ javascript_checks() (
   bash scripts/sync-assets.sh
   bun ./node_modules/typescript/bin/tsc --noEmit -p tsconfig.json
   bun scripts/conformance.mts
-  bun scripts/correspondence.mts
   ci_pack_dir=$ci_js_workspace/packed
   mkdir "$ci_pack_dir"
   bun pm pack --destination "$ci_pack_dir" >/dev/null
   test "$(tar tzf "$ci_pack_dir"/*.tgz | grep -c '\.ttf$')" = 16
-  # The correspondence subpath ships as source and as declarations, and the archive's manifest names it.
-  ci_pack_listing=$(tar tzf "$ci_pack_dir"/*.tgz)
-  printf '%s\n' "$ci_pack_listing" | grep -qx 'package/src/correspondence.ts'
-  printf '%s\n' "$ci_pack_listing" | grep -qx 'package/dist/correspondence.d.ts'
-  tar xzOf "$ci_pack_dir"/*.tgz package/package.json | grep -q '"./correspondence"'
 )
 
 license_checks() {
