@@ -31,9 +31,13 @@ Breaking changes, each with what to do:
 - **`blocks::with_correspondence_packages` is no longer public.** `Typesetter::builder()` registers the letter-rules packages;
   `blocks::correspondence_module()` stays for a package of yours that imports them.
 - **`Error` has a new variant, `GeneratedFile`** (a package supplied a file `ctyp` generates).
-- **The browser runtime no longer exports `ctypVersions()`** (it reported what `Ctyp.versions()` and the package version
-  already say). The browser runtime and the Python binding now build through `Typesetter`, so Typst code they compile can
-  import the letter-rules package; the Python `Engine(fonts=[...])` still compiles with exactly the fonts it is given.
+- **The npm and JSR package no longer offers the letter rules.** The `./correspondence` subpath and the dependency on
+  `@corbet-labs/cletter` (`package.json`, `jsr.json`, `bun.lock`), the gate `scripts/correspondence.mts` and the release tool's
+  check for them are gone, and so are the browser runtime's exports `normalizeLocaleId`, `opening`, `subject`, `salutation`,
+  `closing`, `applyOrtho`, `paperForLocale` and `ctypVersions()`. The letter rules are in the Rust crate
+  (`ctyp::correspondence`); the published versions of `@corbet-labs/cletter` and of `@corbet-labs/ctyp` 0.2.x remain.
+- **The browser runtime and the Python binding build through `Typesetter`**, so Typst code they compile can import the
+  letter-rules package; the Python `Engine(fonts=[...])` still compiles with exactly the fonts it is given.
 
 Added:
 
@@ -46,9 +50,6 @@ Added:
 - `fonts::Pack`.
 - `Limits::max_svg_bytes`: bounds one exported SVG page with `Error::Limit`. It is unbounded (`usize::MAX`) until the
   application sets it; no other default changed.
-- The feature `wasm_correspondence`: the letter rules alone as a small WebAssembly boundary (no engine, no fonts), built with
-  `--no-default-features --features wasm_correspondence`. The release tool does not build it yet; the npm `./correspondence`
-  subpath still re-exports `@corbet-labs/cletter`.
 - Every correspondence conformance vector is also asserted inside the Typst package (`tests/correspondence_typst.rs`), so the
   Typst code and the Rust functions cannot drift apart, key order of the country table included.
 
