@@ -1,4 +1,4 @@
-//! Render parity: the `CareerVector` typst-parity fixtures compiled through `ctyp::Typesetter`
+//! Render parity: the typst-parity fixtures compiled through `ctyp::Typesetter`
 //! and through a plain `ctyp::Engine` give byte-identical PDF and SVG, and both match the
 //! committed digests in `tests/fixtures/render-digests.txt` (guards a Typst bump).
 //!
@@ -60,7 +60,7 @@ fn fixtures_render_identically_to_direct_ctyp() {
         let b = facade.compile(request()).unwrap();
         assert_eq!(a.warnings, b.warnings, "{name}: warnings");
         let pdf_a = direct.pdf(&a.document, 0).unwrap();
-        let pdf_b = facade.pdf(&b.document, 0).unwrap();
+        let pdf_b = facade.pdf(&b.document).unwrap();
         assert_eq!(pdf_a, pdf_b, "{name}: PDF");
         let pages = a.document.pages().len();
         assert_eq!(pages, b.document.pages().len(), "{name}: pages");
@@ -98,8 +98,8 @@ fn normalized_pdf_keeps_content_for_lowercase_locales() {
             BTreeMap::new(),
         )
         .unwrap();
-    let raw = facade.pdf(&out.document, 0).unwrap();
-    let normalized = facade.pdf_normalized(&out.document, 0).unwrap();
+    let raw = facade.pdf(&out.document).unwrap();
+    let normalized = facade.pdf_normalized(&out.document).unwrap();
     assert!(normalized.starts_with(b"%PDF"));
     assert_ne!(raw.len(), 0);
     // Normalizing an already-normalized PDF changes nothing.

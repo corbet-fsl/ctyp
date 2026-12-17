@@ -8,3 +8,4 @@ mod measure;
 mod packages;
 mod render_parity;
 mod svg;
+mod typesetter;

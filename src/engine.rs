@@ -104,6 +104,15 @@ impl EngineBuilder {
         Ok(self)
     }
 
+    /// Put font bytes before every font added so far, so that an embedded pack keeps its place
+    /// whatever the caller adds after it.
+    #[cfg(feature = "document-fonts")]
+    pub(crate) fn fonts_first(mut self, fonts: &[&[u8]]) -> Self {
+        self.fonts
+            .splice(0..0, fonts.iter().map(|font| font.to_vec()));
+        self
+    }
+
     #[must_use]
     /// Replace the finite resource limits.
     pub const fn limits(mut self, limits: Limits) -> Self {

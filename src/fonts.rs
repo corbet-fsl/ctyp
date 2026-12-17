@@ -48,3 +48,24 @@ pub const fn archivo() -> &'static [&'static [u8]] {
 pub const fn documents() -> &'static [&'static [u8]] {
     DOCUMENTS
 }
+
+/// Which of the embedded fonts a [`crate::Typesetter`] starts with.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum Pack {
+    /// The complete document font pack ([`documents`]).
+    #[default]
+    Documents,
+    /// Only the Archivo family ([`archivo`]).
+    Archivo,
+}
+
+impl Pack {
+    /// The font files of this pack.
+    #[must_use]
+    pub const fn fonts(self) -> &'static [&'static [u8]] {
+        match self {
+            Self::Documents => documents(),
+            Self::Archivo => archivo(),
+        }
+    }
+}
