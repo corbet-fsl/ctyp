@@ -5,17 +5,17 @@
 
 #show link: it => text(fill: rgb("#1e3a5f"), it)
 
-#let cv-bullet() = box(width: 10.5pt, height: 7.35pt, align(horizon, align(center, polygon(fill: rgb("#000000"), (0pt, 0pt), (4.41pt, 2.75625pt), (0pt, 5.5125pt)))))
+#let item-bullet() = box(width: 10.5pt, height: 7.35pt, align(horizon, align(center, polygon(fill: rgb("#000000"), (0pt, 0pt), (4.41pt, 2.75625pt), (0pt, 5.5125pt)))))
 
-// Entry heading (bold). Override size: #cv-h(size: 14pt)[...]
-#let cv-h(size: 11pt, t) = { text(size: size, weight: "bold", t) }
-#let cv-hu(size: 11pt, t) = { set strong(delta: -300); text(size: size, weight: "bold", t) }
-// Entry subheading. Override size: #cv-s(size: 9pt)[...]
-#let cv-s(size: 10pt, t) = text(size: size, t)
-// Bullet row. Override indent/gutter: #cv-b(indent: 12pt)[...]
-#let cv-b(indent: 10.5pt, gutter: 0pt, t) = grid(columns: (indent, 1fr), gutter: gutter, cv-bullet(), t)
+// Entry heading (bold). Override size: #item-h(size: 14pt)[...]
+#let item-h(size: 11pt, t) = { text(size: size, weight: "bold", t) }
+#let item-hu(size: 11pt, t) = { set strong(delta: -300); text(size: size, weight: "bold", t) }
+// Entry subheading. Override size: #item-s(size: 9pt)[...]
+#let item-s(size: 10pt, t) = text(size: size, t)
+// Bullet row. Override indent/gutter: #item-b(indent: 12pt)[...]
+#let item-b(indent: 10.5pt, gutter: 0pt, t) = grid(columns: (indent, 1fr), gutter: gutter, item-bullet(), t)
 // Sub-bullet row (indented)
-#let cv-sb(indent: 10.5pt, gutter: 0pt, t) = pad(left: indent, grid(columns: (indent, 1fr), gutter: gutter, cv-bullet(), t))
+#let item-sb(indent: 10.5pt, gutter: 0pt, t) = pad(left: indent, grid(columns: (indent, 1fr), gutter: gutter, item-bullet(), t))
 
 
 #v(13.125pt)
@@ -39,25 +39,25 @@
 #v(13.125pt)
 #block(breakable: false)[
   #block(fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1e3a5f")), inset: 8pt, radius: 2pt, width: 100%)[
-  #cv-h[Infrastruktur & Energie]
+  #item-h[Infrastruktur & Energie]
   #v(7.35pt)
-  #cv-b[BESS-Projektfinanzierung, IRR/NPV/DSCR-Modellierung, bankfähige Refinanzierung]
+  #item-b[BESS-Projektfinanzierung, IRR/NPV/DSCR-Modellierung, bankfähige Refinanzierung]
   #v(10.5pt)
-  #cv-h[Quantitativ]
+  #item-h[Quantitativ]
   #v(7.35pt)
-  #cv-b[MSc Physik (1,0), Finanzmodellierung (DCF, IRR, NPV), Szenarioanalyse]
+  #item-b[MSc Physik (1,0), Finanzmodellierung (DCF, IRR, NPV), Szenarioanalyse]
   #v(10.5pt)
-  #cv-h[Führungskommunikation]
+  #item-h[Führungskommunikation]
   #v(7.35pt)
-  #cv-b[SteerCo-Vorbereitung (Swisscom), GL-Entscheidungsvorlagen, bereichsübergreifend]
+  #item-b[SteerCo-Vorbereitung (Swisscom), GL-Entscheidungsvorlagen, bereichsübergreifend]
   #v(10.5pt)
-  #cv-h[KI & Risiko]
+  #item-h[KI & Risiko]
   #v(7.35pt)
-  #cv-b[KI-Risikoanalyse (Airbus), automatisierte Pipelines, regulatorische KI-Governance]
+  #item-b[KI-Risikoanalyse (Airbus), automatisierte Pipelines, regulatorische KI-Governance]
   #v(10.5pt)
-  #cv-h[Unternehmertum]
+  #item-h[Unternehmertum]
   #v(7.35pt)
-  #cv-b[Beratungspraxis mitgegründet; sechsstelliger Umsatz in 4 Ländern aufgebaut]
+  #item-b[Beratungspraxis mitgegründet; sechsstelliger Umsatz in 4 Ländern aufgebaut]
   ]
 ]
 

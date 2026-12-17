@@ -5,17 +5,17 @@
 
 #show link: it => text(fill: rgb("#1e3a5f"), it)
 
-#let cv-bullet() = box(width: 10.5pt, height: 7.35pt, align(horizon, align(center, polygon(fill: rgb("#000000"), (0pt, 0pt), (4.41pt, 2.75625pt), (0pt, 5.5125pt)))))
+#let item-bullet() = box(width: 10.5pt, height: 7.35pt, align(horizon, align(center, polygon(fill: rgb("#000000"), (0pt, 0pt), (4.41pt, 2.75625pt), (0pt, 5.5125pt)))))
 
-// Entry heading (bold). Override size: #cv-h(size: 14pt)[...]
-#let cv-h(size: 11pt, t) = { text(size: size, weight: "bold", t) }
-#let cv-hu(size: 11pt, t) = { set strong(delta: -300); text(size: size, weight: "bold", t) }
-// Entry subheading. Override size: #cv-s(size: 9pt)[...]
-#let cv-s(size: 10pt, t) = text(size: size, t)
-// Bullet row. Override indent/gutter: #cv-b(indent: 12pt)[...]
-#let cv-b(indent: 10.5pt, gutter: 0pt, t) = grid(columns: (indent, 1fr), gutter: gutter, cv-bullet(), t)
+// Entry heading (bold). Override size: #item-h(size: 14pt)[...]
+#let item-h(size: 11pt, t) = { text(size: size, weight: "bold", t) }
+#let item-hu(size: 11pt, t) = { set strong(delta: -300); text(size: size, weight: "bold", t) }
+// Entry subheading. Override size: #item-s(size: 9pt)[...]
+#let item-s(size: 10pt, t) = text(size: size, t)
+// Bullet row. Override indent/gutter: #item-b(indent: 12pt)[...]
+#let item-b(indent: 10.5pt, gutter: 0pt, t) = grid(columns: (indent, 1fr), gutter: gutter, item-bullet(), t)
 // Sub-bullet row (indented)
-#let cv-sb(indent: 10.5pt, gutter: 0pt, t) = pad(left: indent, grid(columns: (indent, 1fr), gutter: gutter, cv-bullet(), t))
+#let item-sb(indent: 10.5pt, gutter: 0pt, t) = pad(left: indent, grid(columns: (indent, 1fr), gutter: gutter, item-bullet(), t))
 
 
 #v(13.125pt)
@@ -39,32 +39,32 @@
 #v(13.125pt)
 #block(breakable: false)[
   #block(fill: rgb("#f8fafc"), stroke: (left: 2.5pt + rgb("#1e3a5f")), inset: 8pt, radius: 2pt, width: 100%)[
-  #cv-h[Infrastructure & Energy]
+  #item-h[Infrastructure & Energy]
   #v(7.35pt)
-  #cv-b[BESS project finance, IRR/NPV/DSCR modeling, bank-ready refinancing]
+  #item-b[BESS project finance, IRR/NPV/DSCR modeling, bank-ready refinancing]
   #v(10.5pt)
-  #cv-h[Quantitative]
+  #item-h[Quantitative]
   #v(7.35pt)
-  #cv-b[MSc Physics (1.0), financial modeling (DCF, IRR, NPV), scenario analysis]
+  #item-b[MSc Physics (1.0), financial modeling (DCF, IRR, NPV), scenario analysis]
   #v(10.5pt)
-  #cv-h[Executive Communication]
+  #item-h[Executive Communication]
   #v(7.35pt)
-  #cv-b[SteerCo preparation (Swisscom), board-level decks, cross-functional alignment]
+  #item-b[SteerCo preparation (Swisscom), board-level presentations, cross-functional alignment]
   #v(10.5pt)
-  #cv-h[AI & Risk]
+  #item-h[AI & Risk]
   #v(7.35pt)
-  #cv-b[AI risk analysis (Airbus), automated pipelines, regulatory AI governance]
+  #item-b[AI risk analysis (Airbus), automated pipelines, regulatory AI governance]
   #v(10.5pt)
-  #cv-h[Entrepreneurship]
+  #item-h[Entrepreneurship]
   #v(7.35pt)
-  #cv-b[Co-founded consulting practice; mid six-figure revenue across 4 countries]
+  #item-b[Co-founded consulting practice; mid six-figure revenue across 4 countries]
   ]
 ]
 
 #v(13.125pt)
 #block(breakable: false)[
   #set par(justify: true)
-  This combination of quantitative rigor and cross-domain experience positions me to add value beyond the standard analyst profile. Where others model in isolation, I connect financial outcomes to technical and operational realities — whether that means identifying degradation risks in energy assets, quantifying cloud economics for infrastructure decisions, or bridging the gap between data science and executive communication. For your team, this translates into due diligence that catches what pure financial analysis misses.
+  This combination of quantitative rigor and cross-domain experience positions me to add value beyond the standard analyst background. Where others model in isolation, I connect financial outcomes to technical and operational realities — whether that means identifying degradation risks in energy assets, quantifying cloud economics for infrastructure decisions, or bridging the gap between data science and executive communication. For your team, this translates into due diligence that catches what pure financial analysis misses.
 ]
 
 #v(13.125pt)
