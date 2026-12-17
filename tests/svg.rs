@@ -31,3 +31,43 @@ fn svg_page_renders_vector_text() {
         "missing page fails"
     );
 }
+
+#[test]
+fn svg_size_is_unbounded_until_a_limit_is_set() {
+    let build = |limits: ctyp::Limits| {
+        ctyp::Engine::builder()
+            .fonts(ctyp::fonts::documents())
+            .limits(limits)
+            .source(
+                "main.typ",
+                "#set text(font: \"Archivo\", size: 11pt)\nHello *world*",
+            )
+            .expect("fixture installs")
+            .build()
+            .expect("engine builds")
+    };
+    let unbounded = build(ctyp::Limits::default());
+    let output = unbounded
+        .compile(ctyp::CompileRequest::new("main.typ".to_owned()))
+        .expect("fixture compiles");
+    let svg = unbounded
+        .svg_page(&output.document, 0)
+        .expect("no default bound");
+    let bounded = build(ctyp::Limits {
+        max_svg_bytes: svg.len() - 1,
+        ..ctyp::Limits::default()
+    });
+    let error = bounded
+        .svg_page(&output.document, 0)
+        .expect_err("one byte over the limit");
+    assert!(
+        matches!(
+            error,
+            ctyp::Error::Limit {
+                limit_name: "SVG bytes",
+                ..
+            }
+        ),
+        "{error}"
+    );
+}
