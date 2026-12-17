@@ -15,7 +15,7 @@ pub fn correspondence_module() -> String {
 
 /// Register the Typst packages embedded in this crate (the letter rules, cnice, cdate and cink),
 /// served from memory.
-pub fn with_correspondence_packages(builder: EngineBuilder) -> Result<EngineBuilder> {
+pub(crate) fn with_correspondence_packages(builder: EngineBuilder) -> Result<EngineBuilder> {
     let mut builder = builder;
     for package in crate::correspondence::typst::packages() {
         builder = builder.package(&package.spec, package.files)?;

@@ -282,7 +282,7 @@ impl MeasureClient {
 /// One compiled document: rendered many times without recompiling.
 #[pyclass]
 pub struct Document {
-    engine: std::sync::Arc<ctyp::Engine>,
+    typesetter: std::sync::Arc<ctyp::Typesetter>,
     document: ctyp::Document,
 }
 
@@ -293,14 +293,15 @@ impl Document {
     }
 
     fn svg_page(&self, page: usize) -> PyResult<String> {
-        self.engine
+        self.typesetter
             .svg_page(&self.document, page)
             .map_err(|fault| map_error(&fault))
     }
 
     #[pyo3(signature = (epoch=0))]
     fn pdf(&self, epoch: i64) -> PyResult<Vec<u8>> {
-        self.engine
+        self.typesetter
+            .engine()
             .pdf(&self.document, epoch)
             .map_err(|fault| map_error(&fault))
     }
@@ -345,7 +346,7 @@ fn convert_json(py: Python<'_>, value: &serde_json::Value) -> PyResult<Py<PyAny>
 /// Reusable embedded Typst compiler with no ambient network or font access.
 #[pyclass]
 pub struct Engine {
-    inner: std::sync::Arc<ctyp::Engine>,
+    inner: std::sync::Arc<ctyp::Typesetter>,
 }
 
 #[pymethods]
@@ -353,9 +354,10 @@ impl Engine {
     #[new]
     #[pyo3(signature = (fonts=None))]
     fn construct(fonts: Option<Vec<Vec<u8>>>) -> PyResult<Self> {
+        let builder = ctyp::Typesetter::builder().map_err(|fault| map_error(&fault))?;
         let inner = match fonts {
-            Some(faces) => ctyp::Engine::builder().fonts(faces),
-            None => ctyp::Engine::builder().fonts(ctyp::fonts::documents()),
+            Some(faces) => builder.font_pack(ctyp::fonts::Pack::Empty).fonts(faces),
+            None => builder,
         }
         .build()
         .map_err(|fault| map_error(&fault))?;
@@ -388,13 +390,13 @@ impl Engine {
                 request = request.binary_file(path, content);
             }
         }
-        let engine = std::sync::Arc::clone(&self.inner);
-        let document = engine
+        let typesetter = std::sync::Arc::clone(&self.inner);
+        let document = typesetter
             .compile(request)
             .map(|output| output.document)
             .map_err(|fault| map_error(&fault))?;
         Ok(Document {
-            engine: self.inner.clone(),
+            typesetter: self.inner.clone(),
             document,
         })
     }

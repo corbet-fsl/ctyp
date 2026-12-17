@@ -13,9 +13,8 @@ use std::sync::Arc;
 
 use wasm_bindgen::prelude::*;
 
-use crate::blocks::with_correspondence_packages;
 use crate::measure::{MeasureClient, MeasureFormat, MeasureItem, fnv1a64, fnv1a64_update};
-use crate::{CompileRequest, Engine, Paper, correspondence};
+use crate::{CompileRequest, Paper, Typesetter, correspondence};
 
 fn error(message: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&message.to_string())
@@ -41,12 +40,11 @@ fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, String> {
 /// Package-relative paths and bytes of one registered Typst package.
 type PackageFiles = Vec<(String, Vec<u8>)>;
 
-/// The runtime's engine: the embedded document fonts, the correspondence packages (the same
-/// `blocks::with_correspondence_packages` the native `Typesetter` registers) and every package
-/// the caller added.
-fn build_engine(packages: &[(String, PackageFiles)]) -> crate::Result<Engine> {
-    let mut builder =
-        with_correspondence_packages(Engine::builder().fonts(crate::fonts::documents()))?;
+/// The runtime's typesetter: the embedded document fonts, the correspondence packages (the
+/// `Typesetter` registers them itself, the same set the native side has) and every package the
+/// caller added.
+fn build_typesetter(packages: &[(String, PackageFiles)]) -> crate::Result<Typesetter> {
+    let mut builder = Typesetter::builder()?;
     for (spec, files) in packages {
         builder = builder.package(spec, files.clone())?;
     }
@@ -61,7 +59,7 @@ fn same_path(left: &str, right: &str) -> bool {
 /// One `ctyp` runtime: embedded fonts, measurement, compilation, export.
 #[wasm_bindgen]
 pub struct Ctyp {
-    engine: Arc<Engine>,
+    typesetter: Arc<Typesetter>,
     packages: Vec<(String, PackageFiles)>,
     overlays: Vec<(String, Overlay)>,
     measure: MeasureClient,
@@ -86,13 +84,13 @@ impl Ctyp {
     /// JavaScript sees a string error when no embedded font parses.
     #[wasm_bindgen(constructor)]
     pub fn open() -> Result<Ctyp, JsValue> {
-        let engine = Arc::new(
-            build_engine(&[]).map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
+        let typesetter = Arc::new(
+            build_typesetter(&[]).map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
         );
         let measure = MeasureClient::new(crate::fonts::documents())
             .map_err(|fault| error(format!("cannot open measurement: {fault}")))?;
         Ok(Self {
-            engine,
+            typesetter,
             packages: Vec::new(),
             overlays: Vec::new(),
             measure,
@@ -134,9 +132,9 @@ impl Ctyp {
     /// supplied entrypoint. Registering a spec that is already registered replaces it. The
     /// correspondence packages are registered at [`Ctyp::open`] and need no call.
     ///
-    /// The engine holds its packages from construction, so a registration builds a new engine:
+    /// The typesetter holds its packages from construction, so a registration builds a new one:
     /// the embedded fonts are parsed again and Typst's compilation cache starts empty. Register
-    /// every package before the first compilation. Documents compiled earlier keep the engine
+    /// every package before the first compilation. Documents compiled earlier keep the typesetter
     /// they were compiled with and stay renderable.
     pub fn add_package(&mut self, spec: &str, files: &JsValue) -> Result<(), JsValue> {
         let files = package_files(files)?;
@@ -243,12 +241,12 @@ impl Ctyp {
         }
         request = request.inputs(inputs);
         let document = self
-            .engine
+            .typesetter
             .compile(request)
             .map(|output| output.document)
             .map_err(|fault| format!("compilation failed: {fault}"))?;
         Ok(CompiledDoc {
-            engine: Arc::clone(&self.engine),
+            typesetter: Arc::clone(&self.typesetter),
             document,
         })
     }
@@ -268,7 +266,7 @@ impl Ctyp {
             Some(slot) => slot.1 = files,
             None => packages.push((parsed, files)),
         }
-        self.engine = Arc::new(build_engine(&packages)?);
+        self.typesetter = Arc::new(build_typesetter(&packages)?);
         self.packages = packages;
         Ok(())
     }
@@ -317,7 +315,7 @@ fn package_files(_files: &JsValue) -> Result<PackageFiles, JsValue> {
 /// One compiled document: rendered many times without recompiling.
 #[wasm_bindgen]
 pub struct CompiledDoc {
-    engine: Arc<Engine>,
+    typesetter: Arc<Typesetter>,
     document: crate::Document,
 }
 
@@ -331,7 +329,7 @@ impl CompiledDoc {
 
     /// Render one zero-based page to SVG text.
     pub fn svg_page(&self, page: usize) -> Result<String, JsValue> {
-        self.engine
+        self.typesetter
             .svg_page(&self.document, page)
             .map_err(|fault| error(format!("SVG export failed: {fault}")))
     }
@@ -353,8 +351,8 @@ impl CompiledDoc {
 
     /// Export a deterministic PDF (epoch 0).
     pub fn pdf(&self) -> Result<Vec<u8>, JsValue> {
-        self.engine
-            .pdf(&self.document, 0)
+        self.typesetter
+            .pdf(&self.document)
             .map_err(|fault| error(format!("PDF export failed: {fault}")))
     }
 }
@@ -630,16 +628,6 @@ mod wasm_tests {
 
 // Correspondence and paper helpers, so a browser host needs no second package for them. wasm-bindgen
 // hands optional JavaScript strings over as owned values.
-
-/// JSON `{ctyp}` version record.
-#[wasm_bindgen(js_name = ctypVersions)]
-#[must_use]
-pub fn ctyp_versions() -> String {
-    serde_json::json!({
-        "ctyp": env!("CARGO_PKG_VERSION"),
-    })
-    .to_string()
-}
 
 /// `correspondence::normalize_locale_id`.
 #[wasm_bindgen(js_name = normalizeLocaleId)]

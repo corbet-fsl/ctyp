@@ -2,6 +2,7 @@
 //! goes through its builder, and the result is the engine a hand-assembled builder would give.
 
 use std::collections::BTreeMap;
+use std::time::{Duration, SystemTime};
 
 use ctyp::fonts::Pack;
 use ctyp::{CompileRequest, Engine, Error, Limits, Typesetter, blocks, fonts};
@@ -102,7 +103,8 @@ fn a_package_cannot_supply_the_generated_correspondence_module() {
         .err()
         .unwrap();
     assert!(
-        matches!(&error, Error::InvalidVirtualPath(message) if message.contains("must not supply")),
+        matches!(&error, Error::GeneratedFile { package, path }
+            if package == "@local/product:1.0.0" && *path == blocks::CORRESPONDENCE_MODULE),
         "{error}"
     );
 }
@@ -153,4 +155,65 @@ fn limits_reach_the_engine() {
         matches!(error, Error::PageCount { actual: 2, .. }),
         "{error}"
     );
+}
+
+#[test]
+fn a_fixed_clock_gives_every_compilation_the_same_date() {
+    let source = "#set text(font: \"Archivo\")\n\
+                  #metadata(datetime.today().display(\"[year]-[month]-[day]\")) <today>";
+    let today = |seconds: i64| {
+        let at = SystemTime::UNIX_EPOCH;
+        let now = if seconds >= 0 {
+            at + Duration::from_secs(seconds.unsigned_abs())
+        } else {
+            at - Duration::from_secs(seconds.unsigned_abs())
+        };
+        let typesetter = Typesetter::builder()
+            .unwrap()
+            .fixed_clock(now)
+            .build()
+            .unwrap();
+        let output = compile_main(&typesetter, source).unwrap();
+        typesetter.query_json(&output.document, "today").unwrap()
+    };
+    assert_eq!(today(1_700_000_000), [serde_json::json!("2023-11-14")]);
+    assert_eq!(today(-86_400), [serde_json::json!("1969-12-31")]);
+    // Without a fixed clock the date is the system's.
+    let system = Typesetter::builder().unwrap().build().unwrap();
+    let output = compile_main(&system, source).unwrap();
+    assert_ne!(
+        system.query_json(&output.document, "today").unwrap(),
+        [serde_json::json!("2023-11-14")]
+    );
+}
+
+#[test]
+fn a_time_typst_cannot_turn_into_a_date_fails_the_compile() {
+    let far = Typesetter::builder()
+        .unwrap()
+        .fixed_clock(SystemTime::UNIX_EPOCH + Duration::from_secs(1 << 60))
+        .build()
+        .unwrap();
+    let error = compile_main(&far, "#datetime.today().year()")
+        .err()
+        .unwrap();
+    assert!(matches!(error, Error::Compile { .. }), "{error}");
+}
+
+#[test]
+fn without_an_embedded_pack_the_caller_supplies_every_font() {
+    let error = Typesetter::builder()
+        .unwrap()
+        .font_pack(Pack::Empty)
+        .build()
+        .err()
+        .unwrap();
+    assert!(matches!(error, Error::NoValidFont), "{error}");
+    let typesetter = Typesetter::builder()
+        .unwrap()
+        .font_pack(Pack::Empty)
+        .fonts(fonts::archivo())
+        .build()
+        .unwrap();
+    assert!(compile_main(&typesetter, ARCHIVO_DOCUMENT).is_ok());
 }

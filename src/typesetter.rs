@@ -11,7 +11,8 @@ use crate::{
 /// The one entry for a document maker: an engine with the embedded document fonts and the
 /// correspondence packages registered, extended through [`TypesetterBuilder`] with everything an
 /// application adds (more Typst packages, more fonts, virtual files, a filesystem root, the
-/// limits, the PDF timestamp). Nobody assembles an [`Engine`] by hand for a document.
+/// limits, the PDF timestamp, a fixed clock). Nobody assembles an [`Engine`] by hand for a
+/// document.
 pub struct Typesetter {
     engine: Engine,
     #[cfg(feature = "pdf")]
@@ -37,8 +38,7 @@ impl Typesetter {
         })
     }
 
-    /// The underlying `ctyp` engine, for what a typesetter does not wrap (an explicit PDF
-    /// timestamp per export, for one).
+    /// The underlying `ctyp` engine, for what a typesetter does not wrap.
     #[must_use]
     pub const fn engine(&self) -> &Engine {
         &self.engine
@@ -106,7 +106,8 @@ impl Typesetter {
 
 impl TypesetterBuilder {
     /// Choose the embedded fonts the typesetter starts with; the complete document pack unless
-    /// said otherwise. The fonts added with [`Self::fonts`] come after them.
+    /// said otherwise ([`Pack::Empty`]: none, the caller supplies every font). The fonts added
+    /// with [`Self::fonts`] come after them.
     #[must_use]
     pub const fn font_pack(mut self, pack: Pack) -> Self {
         self.pack = pack;
@@ -160,8 +161,8 @@ impl TypesetterBuilder {
     ///
     /// # Errors
     ///
-    /// Fails when `files` already holds a file of that name, as well as for every reason
-    /// [`Self::package`] fails.
+    /// [`Error::GeneratedFile`] when `files` already holds a file of that name, and every error
+    /// [`Self::package`] returns.
     pub fn package_with_correspondence<I, P, B>(self, spec: &str, files: I) -> Result<Self>
     where
         I: IntoIterator<Item = (P, B)>,
@@ -173,9 +174,10 @@ impl TypesetterBuilder {
             .map(|(path, data)| (path.into(), data.into()))
             .collect();
         if files.iter().any(|(path, _)| path == CORRESPONDENCE_MODULE) {
-            return Err(Error::InvalidVirtualPath(format!(
-                "{spec}: the package must not supply the generated {CORRESPONDENCE_MODULE}"
-            )));
+            return Err(Error::GeneratedFile {
+                package: spec.to_owned(),
+                path: CORRESPONDENCE_MODULE,
+            });
         }
         files.push((
             CORRESPONDENCE_MODULE.to_owned(),
@@ -191,10 +193,11 @@ impl TypesetterBuilder {
         self
     }
 
-    /// Set the number of compilation generations retained by Typst's memo cache.
+    /// Fix the clock behind Typst's `datetime.today()` at this instant (the date is its UTC
+    /// date), on every target; the system clock otherwise.
     #[must_use]
-    pub fn cache_age(mut self, compilations: usize) -> Self {
-        self.builder = self.builder.cache_age(compilations);
+    pub fn fixed_clock(mut self, now: std::time::SystemTime) -> Self {
+        self.builder = self.builder.fixed_clock(now);
         self
     }
 

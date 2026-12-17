@@ -23,6 +23,7 @@ pub struct EngineBuilder {
     packages: Vec<(String, PackageFileList)>,
     limits: Limits,
     cache_age: usize,
+    fixed_clock: Option<std::time::SystemTime>,
 }
 
 impl Default for EngineBuilder {
@@ -35,6 +36,7 @@ impl Default for EngineBuilder {
             packages: Vec::new(),
             limits: Limits::default(),
             cache_age: 2,
+            fixed_clock: None,
         }
     }
 }
@@ -127,6 +129,15 @@ impl EngineBuilder {
         self
     }
 
+    /// Fix the clock behind Typst's `datetime.today()` at this instant (the date is its UTC
+    /// date): every compilation sees the same date, on every target. Without it the system clock
+    /// is read (the host's `Date.now()` on WebAssembly).
+    #[must_use]
+    pub const fn fixed_clock(mut self, now: std::time::SystemTime) -> Self {
+        self.fixed_clock = Some(now);
+        self
+    }
+
     /// Validate all resources and build the reusable engine.
     pub fn build(self) -> Result<Engine> {
         Self::check_limit(
@@ -186,6 +197,9 @@ impl EngineBuilder {
         #[cfg(target_arch = "wasm32")]
         {
             builder = builder.time_provider(BrowserClock);
+        }
+        if let Some(now) = self.fixed_clock {
+            builder = builder.time_provider(typst_as_lib::time::FixedTimeProvider::new(now));
         }
         Ok(Engine {
             inner: builder.build(),
