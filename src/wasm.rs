@@ -53,11 +53,6 @@ fn build_engine(packages: &[(String, PackageFiles)]) -> crate::Result<Engine> {
     builder.build()
 }
 
-/// Overlay paths name the same file with or without the leading slash.
-fn same_path(left: &str, right: &str) -> bool {
-    left.trim_start_matches('/') == right.trim_start_matches('/')
-}
-
 /// One `ctyp` runtime: embedded fonts, measurement, compilation, export.
 #[wasm_bindgen]
 pub struct Ctyp {
@@ -212,11 +207,6 @@ impl Ctyp {
         entry_path: &str,
         inputs_json: &str,
     ) -> Result<CompiledDoc, String> {
-        if !self.overlays.iter().any(|(path, overlay)| {
-            same_path(path, entry_path) && matches!(overlay, Overlay::Source(_))
-        }) {
-            return Err(format!("entry {entry_path} was not added with add_source"));
-        }
         self.compile_with(entry_path, None, inputs_json)
     }
 
@@ -423,9 +413,24 @@ mod tests {
     }
 
     #[test]
-    fn compile_entry_rejects_an_entry_that_was_never_added() {
+    fn compile_entry_error_names_an_entry_that_was_never_added() {
         let runtime = Ctyp::open().expect("runtime opens");
-        assert!(runtime.compile_entry_checked("/missing.typ", "{}").is_err());
+        let fault = runtime
+            .compile_entry_checked("/missing.typ", "{}")
+            .err()
+            .expect("a missing entry fails");
+        assert!(fault.contains("/missing.typ"), "{fault}");
+    }
+
+    #[test]
+    fn compile_entry_error_names_a_binary_entry() {
+        let mut runtime = Ctyp::open().expect("runtime opens");
+        runtime.add_binary("/image.typ".to_owned(), vec![0xff, 0xfe, 1, 2]);
+        let fault = runtime
+            .compile_entry_checked("/image.typ", "{}")
+            .err()
+            .expect("a binary entry fails");
+        assert!(fault.contains("/image.typ"), "{fault}");
     }
 
     #[test]
