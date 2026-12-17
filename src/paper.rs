@@ -3,7 +3,7 @@
 /// A paper size the document styles use.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Paper {
-    /// ISO A4, 210 x 297 mm (the CV and letter default).
+    /// ISO A4, 210 x 297 mm (the default for letters and documents).
     A4,
     /// ISO A5, 148 x 210 mm.
     A5,
@@ -57,7 +57,7 @@ impl Paper {
     /// The paper a locale's region conventionally uses: US Letter for `us`, `ca`, `mx`; A4 else.
     #[must_use]
     pub fn for_locale(locale: &str) -> Self {
-        let normalized = cletter::normalize_locale_id(locale);
+        let normalized = crate::correspondence::normalize_locale_id(locale);
         match normalized.rsplit('-').next() {
             Some("us" | "ca" | "mx") if normalized.contains('-') => Paper::UsLetter,
             _ => Paper::A4,

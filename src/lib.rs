@@ -2,8 +2,8 @@
 //! `ctyp`: safe, deterministic, embedded Typst for Rust applications.
 //!
 //! One crate holds the closed Typst engine and everything a document maker builds on it. It is
-//! the only typesetting crate an application imports: the letter rules of `cletter` are part of
-//! it ([`correspondence`]), so nobody depends on `cletter` directly.
+//! the only typesetting crate an application imports: the letter rules are part of it
+//! ([`correspondence`]), so nobody depends on a second crate for them.
 //!
 //! The default features hold everything. `default-features = false, features =
 //! ["correspondence"]` gives the letter rules and [`paper`] alone, without the Typst engine; every
@@ -13,11 +13,12 @@
 //!   fonts, no package downloads);
 //! - [`fonts`]: the embedded document fonts (feature `document-fonts`);
 //! - [`paper`]: paper sizes with their Typst names and dimensions;
-//! - [`blocks`]: the Typst packages a document engine registers (cletter and its family);
+//! - [`blocks`]: the Typst packages a document engine registers (the letter rules and their
+//!   family);
 //! - [`correspondence`]: salutations, closings, openings, subjects, dates, orthography, signature
-//!   images (all of `cletter`, with cnice, cdate and cink);
-//! - [`Typesetter`]: an engine with the document fonts and the correspondence packages
-//!   registered;
+//!   images (with cnice, cdate and cink);
+//! - [`Typesetter`]: the one entry for a document maker: an engine with the document fonts and
+//!   the correspondence packages registered, extended through its builder;
 //! - [`measure`]: the measure-v1 text measurement client (feature `measure`);
 //! - [`pdf`]: deterministic PDF export and PDF normalization (features `pdf`, `pdf-normalize`).
 
@@ -79,7 +80,3 @@ pub use raster::{MAX_PIXEL_PER_PT, MIN_PIXEL_PER_PT, RasterPage};
 pub use typesetter::{Typesetter, TypesetterBuilder};
 #[cfg(feature = "engine")]
 pub use typst_layout::PagedDocument as Document;
-
-/// Version of `cletter` this crate is built over.
-#[cfg(feature = "correspondence")]
-pub const CLETTER_VERSION: &str = cletter::typst::VERSION;

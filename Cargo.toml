@@ -30,16 +30,14 @@ required-features = ["correspondence"]
 
 [features]
 default = ["correspondence", "engine", "document-fonts", "format", "measure", "pdf", "pdf-normalize", "raster", "svg"]
-# The letter rules (all of cletter: salutations, closings, openings, subjects, dates, orthography,
-# signature images) and paper sizes, without the Typst engine.
-correspondence = ["dep:cletter"]
+# The letter rules (salutations, closings, openings, subjects, dates, orthography, signature
+# images) and paper sizes, without the Typst engine.
+correspondence = ["dep:cdate", "dep:cink", "dep:cnice", "dep:serde", "dep:serde_json"]
 # The closed Typst engine: compile, query, the correspondence Typst packages. Every feature below
 # builds on it.
 engine = [
     "correspondence",
     "dep:js-sys",
-    "dep:serde",
-    "dep:serde_json",
     "dep:thiserror",
     "dep:toml",
     "dep:typst",
@@ -60,7 +58,9 @@ svg = ["engine", "dep:typst-svg"]
 wasm = ["dep:wasm-bindgen", "document-fonts", "measure", "pdf", "svg"]
 
 [dependencies]
-cletter = { version = "0.5.1", optional = true }
+cdate = { version = "0.3.3", optional = true }
+cink = { version = "0.2.2", optional = true }
+cnice = { version = "0.1.3", optional = true }
 lopdf = { version = "0.47", optional = true, default-features = false }
 regex = { version = "1.12", optional = true }
 serde = { version = "1.0.229", features = ["derive"], optional = true }
@@ -87,7 +87,6 @@ js-sys = { version = "0.3", optional = true }
 wasm-bindgen-test = "0.3"
 
 [dev-dependencies]
-cletter = { version = "0.5.1", features = ["conformance"] }
 sha2 = "0.11.0"
 tempfile = "3.23"
 
