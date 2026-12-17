@@ -13,6 +13,7 @@ use std::sync::Arc;
 
 use wasm_bindgen::prelude::*;
 
+use crate::blocks::with_correspondence_packages;
 use crate::measure::{MeasureClient, MeasureFormat, MeasureItem, fnv1a64, fnv1a64_update};
 use crate::{CompileRequest, Engine, Paper, correspondence};
 
@@ -37,10 +38,26 @@ fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, JsValue> {
         .collect()
 }
 
+/// Package-relative paths and bytes of one registered Typst package.
+type PackageFiles = Vec<(String, Vec<u8>)>;
+
+/// The runtime's engine: the embedded document fonts, the correspondence packages (the same
+/// `blocks::with_correspondence_packages` the native `Typesetter` registers) and every package
+/// the caller added.
+fn build_engine(packages: &[(String, PackageFiles)]) -> crate::Result<Engine> {
+    let mut builder =
+        with_correspondence_packages(Engine::builder().fonts(crate::fonts::documents()))?;
+    for (spec, files) in packages {
+        builder = builder.package(spec, files.clone())?;
+    }
+    builder.build()
+}
+
 /// One `ctyp` runtime: embedded fonts, measurement, compilation, export.
 #[wasm_bindgen]
 pub struct Ctyp {
     engine: Arc<Engine>,
+    packages: Vec<(String, PackageFiles)>,
     overlays: Vec<(String, Overlay)>,
     measure: MeasureClient,
     raw_hits: HashMap<u64, String>,
@@ -65,15 +82,13 @@ impl Ctyp {
     #[wasm_bindgen(constructor)]
     pub fn open() -> Result<Ctyp, JsValue> {
         let engine = Arc::new(
-            Engine::builder()
-                .fonts(crate::fonts::documents())
-                .build()
-                .map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
+            build_engine(&[]).map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
         );
         let measure = MeasureClient::new(crate::fonts::documents())
             .map_err(|fault| error(format!("cannot open measurement: {fault}")))?;
         Ok(Self {
             engine,
+            packages: Vec::new(),
             overlays: Vec::new(),
             measure,
             raw_hits: HashMap::new(),
@@ -104,6 +119,24 @@ impl Ctyp {
     /// Replaces any overlay already pinned at the same path.
     pub fn add_binary(&mut self, path: String, content: Vec<u8>) {
         self.replace_overlay(path, Overlay::Binary(content));
+    }
+
+    /// Register a Typst package so `#import "@namespace/name:version"` resolves in every later
+    /// compilation.
+    ///
+    /// `files` is a JavaScript object mapping package-relative paths (`typst.toml`, `lib.typ`,
+    /// `src/util.typ`) to `Uint8Array` bytes or strings; the manifest must name `spec` and a
+    /// supplied entrypoint. Registering a spec that is already registered replaces it. The
+    /// correspondence packages are registered at [`Ctyp::open`] and need no call.
+    ///
+    /// The engine holds its packages from construction, so a registration builds a new engine:
+    /// the embedded fonts are parsed again and Typst's compilation cache starts empty. Register
+    /// every package before the first compilation. Documents compiled earlier keep the engine
+    /// they were compiled with and stay renderable.
+    pub fn add_package(&mut self, spec: &str, files: &JsValue) -> Result<(), JsValue> {
+        let files = package_files(files)?;
+        self.add_package_files(spec, files)
+            .map_err(|fault| error(format!("cannot add package {spec}: {fault}")))
     }
 
     fn replace_overlay(&mut self, path: String, overlay: Overlay) {
@@ -172,6 +205,66 @@ impl Ctyp {
     }
 }
 
+impl Ctyp {
+    /// `add_package` for Rust callers: package-relative paths and their bytes.
+    ///
+    /// On error the runtime keeps the packages it had.
+    pub fn add_package_files(&mut self, spec: &str, files: PackageFiles) -> crate::Result<()> {
+        let parsed = spec
+            .parse::<typst::syntax::package::PackageSpec>()
+            .map_err(|reason| crate::files::invalid_package(spec, reason))?
+            .to_string();
+        let mut packages = self.packages.clone();
+        match packages.iter_mut().find(|(known, _)| *known == parsed) {
+            Some(slot) => slot.1 = files,
+            None => packages.push((parsed, files)),
+        }
+        self.engine = Arc::new(build_engine(&packages)?);
+        self.packages = packages;
+        Ok(())
+    }
+}
+
+/// The files of a package from a JavaScript object: path to `Uint8Array` or string.
+#[cfg(target_arch = "wasm32")]
+fn package_files(files: &JsValue) -> Result<PackageFiles, JsValue> {
+    use wasm_bindgen::JsCast as _;
+
+    let object = files
+        .dyn_ref::<js_sys::Object>()
+        .filter(|_| files.is_object())
+        .ok_or_else(|| error("package files must be an object of path to bytes"))?;
+    js_sys::Object::entries(object)
+        .iter()
+        .map(|entry| {
+            let pair = js_sys::Array::from(&entry);
+            let path = pair
+                .get(0)
+                .as_string()
+                .ok_or_else(|| error("package file paths must be strings"))?;
+            let value = pair.get(1);
+            let bytes = if let Some(text) = value.as_string() {
+                text.into_bytes()
+            } else if let Some(array) = value.dyn_ref::<js_sys::Uint8Array>() {
+                array.to_vec()
+            } else {
+                return Err(error(format!(
+                    "package file {path} must be a Uint8Array or a string"
+                )));
+            };
+            Ok((path, bytes))
+        })
+        .collect()
+}
+
+/// Only a JavaScript host can hand over an object; Rust callers use `add_package_files`.
+#[cfg(not(target_arch = "wasm32"))]
+fn package_files(_files: &JsValue) -> Result<PackageFiles, JsValue> {
+    Err(error(
+        "add_package needs a JavaScript host; Rust callers use add_package_files",
+    ))
+}
+
 /// One compiled document: rendered many times without recompiling.
 #[wasm_bindgen]
 pub struct CompiledDoc {
@@ -221,6 +314,101 @@ impl CompiledDoc {
 mod tests {
     use super::Ctyp;
 
+    const MANIFEST: &str =
+        "[package]\nname = \"ccvl\"\nversion = \"1.0.0\"\nentrypoint = \"lib.typ\"\n";
+
+    fn ccvl_files() -> Vec<(String, Vec<u8>)> {
+        vec![
+            ("typst.toml".to_owned(), MANIFEST.as_bytes().to_vec()),
+            (
+                "lib.typ".to_owned(),
+                b"#let greeting(name) = [Hello #name]\n#let answer = 42\n".to_vec(),
+            ),
+        ]
+    }
+
+    pub(super) fn package_import_resolves_in_compile() {
+        let mut runtime = Ctyp::open().expect("runtime opens on embedded fonts");
+        runtime
+            .add_package_files("@local/ccvl:1.0.0", ccvl_files())
+            .expect("package registers");
+        let document = runtime
+            .compile(
+                "#import \"@local/ccvl:1.0.0\": greeting, answer\n#greeting(\"Ada\")\n#metadata(answer) <probe>",
+                "{}",
+            )
+            .expect("source compiles");
+        assert_eq!(document.page_count(), 1);
+        assert_eq!(
+            crate::query_json(&document.document, "probe").expect("query succeeds"),
+            [serde_json::json!(42)]
+        );
+    }
+
+    #[test]
+    fn native_package_import_resolves_in_compile() {
+        package_import_resolves_in_compile();
+    }
+
+    #[test]
+    fn correspondence_packages_are_registered_on_open() {
+        let runtime = Ctyp::open().expect("runtime opens");
+        let source = format!("#import \"{}\": *\nok", cletter::typst::spec());
+        let document = runtime
+            .compile(&source, "{}")
+            .expect("the cletter package resolves with no registration");
+        assert_eq!(document.page_count(), 1);
+    }
+
+    #[test]
+    fn compile_still_compiles_a_source_string() {
+        let runtime = Ctyp::open().expect("runtime opens");
+        let document = runtime.compile("Hello", "{}").expect("compiles");
+        assert_eq!(document.page_count(), 1);
+    }
+
+    #[test]
+    fn add_package_rejects_a_bad_package_and_keeps_the_runtime_usable() {
+        let mut runtime = Ctyp::open().expect("runtime opens");
+        let missing_manifest = vec![("lib.typ".to_owned(), b"#let a = 1".to_vec())];
+        assert!(
+            runtime
+                .add_package_files("@local/ccvl:1.0.0", missing_manifest)
+                .is_err()
+        );
+        assert!(
+            runtime
+                .add_package_files("not a spec", ccvl_files())
+                .is_err()
+        );
+        runtime
+            .add_package_files("@local/ccvl:1.0.0", ccvl_files())
+            .expect("a good package still registers");
+    }
+
+    #[test]
+    fn add_package_replaces_a_package_registered_under_the_same_spec() {
+        let mut runtime = Ctyp::open().expect("runtime opens");
+        runtime
+            .add_package_files("@local/ccvl:1.0.0", ccvl_files())
+            .expect("first registration");
+        let mut changed = ccvl_files();
+        changed[1].1 = b"#let answer = 7\n".to_vec();
+        runtime
+            .add_package_files("@local/ccvl:1.0.0", changed)
+            .expect("second registration replaces the first");
+        let document = runtime
+            .compile(
+                "#import \"@local/ccvl:1.0.0\": answer\n#metadata(answer) <probe>\nx",
+                "{}",
+            )
+            .expect("compiles");
+        assert_eq!(
+            crate::query_json(&document.document, "probe").expect("query"),
+            [serde_json::json!(7)]
+        );
+    }
+
     #[test]
     fn repeated_overlays_replace_instead_of_accumulating() {
         let mut runtime = Ctyp::open().expect("runtime opens on embedded fonts");
@@ -231,6 +419,40 @@ mod tests {
         let document = runtime
             .compile("#include \"/x.typ\"", "{}")
             .expect("overlay include compiles");
+        assert_eq!(document.page_count(), 1);
+    }
+}
+
+#[cfg(all(test, target_arch = "wasm32"))]
+mod wasm_tests {
+    use wasm_bindgen_test::wasm_bindgen_test;
+
+    #[wasm_bindgen_test]
+    fn wasm_package_import_resolves_in_compile() {
+        super::tests::package_import_resolves_in_compile();
+    }
+
+    #[wasm_bindgen_test]
+    fn wasm_add_package_takes_a_javascript_object_of_bytes() {
+        let files = js_sys::Object::new();
+        js_sys::Reflect::set(
+            &files,
+            &"typst.toml".into(),
+            &js_sys::Uint8Array::from(
+                b"[package]\nname = \"ccvl\"\nversion = \"1.0.0\"\nentrypoint = \"lib.typ\"\n"
+                    .as_slice(),
+            ),
+        )
+        .expect("set manifest");
+        js_sys::Reflect::set(&files, &"lib.typ".into(), &"#let answer = 42".into())
+            .expect("set lib");
+        let mut runtime = super::Ctyp::open().expect("opens");
+        runtime
+            .add_package("@local/ccvl:1.0.0", files.as_ref())
+            .expect("registers from a JavaScript object");
+        let document = runtime
+            .compile("#import \"@local/ccvl:1.0.0\": answer\n#answer", "{}")
+            .expect("compiles");
         assert_eq!(document.page_count(), 1);
     }
 }

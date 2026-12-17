@@ -4,6 +4,17 @@ All notable changes to `ctyp` are documented here. The project follows
 Semantic Versioning. The entries headed `ctypst` belong to the former `ctypst`
 crate, which `ctyp` absorbed in 0.2.0.
 
+## Unreleased
+
+Added:
+
+- **Wasm face: `Ctyp.add_package(spec, files)`**: registers a Typst package (`files` is an object of
+  package-relative path to `Uint8Array` or string) so `#import "@local/name:1.0.0"` resolves in later
+  compilations. A spec registered twice is replaced. The runtime builds a new engine on each call, so register
+  every package before the first compile; documents compiled earlier keep working.
+- **Wasm face: the correspondence packages (cletter, cnice, cdate, cink) are registered at `Ctyp.open()`**, the
+  same set `Typesetter` registers on the native side. Browser hosts need no registration for them.
+
 ## 0.2.1
 
 Added:

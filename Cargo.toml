@@ -81,6 +81,11 @@ wasm-bindgen = { version = "0.2", optional = true }
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 js-sys = { version = "0.3", optional = true }
 
+# The wasm32 face is tested in Node through `wasm-bindgen-test-runner`, whose version must equal the
+# `wasm-bindgen` version in Cargo.lock.
+[target.'cfg(target_arch = "wasm32")'.dev-dependencies]
+wasm-bindgen-test = "0.3"
+
 [dev-dependencies]
 cletter = { version = "0.5.1", features = ["conformance"] }
 sha2 = "0.11.0"
