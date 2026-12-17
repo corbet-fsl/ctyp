@@ -15,7 +15,7 @@ caller's process.
 | Fonts | Count, bytes per file and in total, parsed faces; no system fonts | `src/engine.rs` `EngineBuilder::build` |
 | Inputs | Count and bytes of `sys.inputs` | `src/engine.rs` `compile_request` |
 | Warnings | Fail the compilation unless the caller accepts them | `src/engine.rs` `compile_request` |
-| Outputs | Pages, after layout; PDF bytes, after export; SVG bytes per page, after export (unbounded until set); raster pixels, before rendering | `src/engine.rs` `compile_request`, `check_pdf_size`, `check_svg_size`, `check_raster_size` |
+| Outputs | Pages, after layout; PDF bytes, after export; SVG bytes per page, after export (it bounds the result, not the memory spent building it; unbounded until set, and the WebAssembly and Python bindings cannot set it); raster pixels, before rendering | `src/engine.rs` `compile_request`, `check_pdf_size`, `check_svg_size`, `check_raster_size` |
 | Recursion and loops | Typst's own fixed caps: call depth 80, show-rule depth 64, layout depth 72, 10 000 iterations of one `while` loop. They are constants of Typst, not settings of `ctyp` | typst-library `engine.rs` `Route`, typst-eval `flow.rs` |
 
 ## What nothing bounds
@@ -27,7 +27,7 @@ caller's process.
 | Pages before the page limit | The whole document is laid out first, then the count is checked |
 | WebAssembly plugins | Typst's `plugin()` takes raw bytes as well as a path, so a template can build a module inside its own source; no filtering of files can prevent it, and Typst offers no switch |
 | One engine for many compilations | Compilations of one engine run one after another under a lock; a long one holds up the rest |
-| `datetime.today()` | Returns the real date: a template that prints it is not reproducible |
+| `datetime.today()` | Returns the real date unless the caller fixes the clock (`EngineBuilder::fixed_clock`, `TypesetterBuilder::fixed_clock`, on every target); a template that prints it is not reproducible otherwise |
 
 Do not compile untrusted template code in a privileged or long-lived process. Put it in a separate
 worker with OS-enforced memory, CPU, wall-clock, process, and filesystem limits. A style supplied by
@@ -38,7 +38,7 @@ replacement attacks.
 ## Limits and their defaults
 
 `Limits::default()` (values are the application's to change; `EngineBuilder::limits` and
-`TypesetterBuilder::limits` set them, `cache_age` is the only other knob of the engine):
+`TypesetterBuilder::limits` set them; `Limits` is `#[non_exhaustive]`, so set fields on `Limits::default()`):
 
 | Field | Default | Error |
 |---|---|---|
