@@ -1,5 +1,6 @@
-//! Typst source blocks and packages a document engine registers.
+//! The generated Typst module a package of yours imports to reach the letter rules.
 
+#[cfg(feature = "document-fonts")]
 use crate::{EngineBuilder, Result};
 
 /// Package-relative path conventionally used for the generated correspondence module.
@@ -15,6 +16,7 @@ pub fn correspondence_module() -> String {
 
 /// Register the Typst packages embedded in this crate (the letter rules, cnice, cdate and cink),
 /// served from memory.
+#[cfg(feature = "document-fonts")]
 pub(crate) fn with_correspondence_packages(builder: EngineBuilder) -> Result<EngineBuilder> {
     let mut builder = builder;
     for package in crate::correspondence::typst::packages() {
