@@ -429,6 +429,19 @@ mod tests {
     }
 
     #[test]
+    fn compile_entry_finds_an_entry_with_or_without_the_leading_slash() {
+        let mut runtime = Ctyp::open().expect("runtime opens");
+        runtime.add_source("/a.typ".to_owned(), "From a".to_owned());
+        runtime.add_source("b.typ".to_owned(), "From b".to_owned());
+        for entry in ["a.typ", "/a.typ", "b.typ", "/b.typ"] {
+            let document = runtime
+                .compile_entry_checked(entry, "{}")
+                .unwrap_or_else(|fault| panic!("{entry} compiles: {fault}"));
+            assert_eq!(document.page_count(), 1);
+        }
+    }
+
+    #[test]
     fn compile_still_compiles_a_source_string() {
         let runtime = Ctyp::open().expect("runtime opens");
         let document = runtime.compile("Hello", "{}").expect("compiles");
