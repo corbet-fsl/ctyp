@@ -14,7 +14,7 @@ use std::sync::Arc;
 use wasm_bindgen::prelude::*;
 
 use crate::measure::{MeasureClient, MeasureFormat, MeasureItem, fnv1a64, fnv1a64_update};
-use crate::{CompileRequest, Engine, Paper, correspondence};
+use crate::{CompileRequest, Paper, Typesetter, correspondence};
 
 fn error(message: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&message.to_string())
@@ -40,7 +40,7 @@ fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, JsValue> {
 /// One `ctyp` runtime: embedded fonts, measurement, compilation, export.
 #[wasm_bindgen]
 pub struct Ctyp {
-    engine: Arc<Engine>,
+    typesetter: Arc<Typesetter>,
     overlays: Vec<(String, Overlay)>,
     measure: MeasureClient,
     raw_hits: HashMap<u64, String>,
@@ -64,16 +64,15 @@ impl Ctyp {
     /// JavaScript sees a string error when no embedded font parses.
     #[wasm_bindgen(constructor)]
     pub fn open() -> Result<Ctyp, JsValue> {
-        let engine = Arc::new(
-            Engine::builder()
-                .fonts(crate::fonts::documents())
-                .build()
+        let typesetter = Arc::new(
+            Typesetter::builder()
+                .and_then(crate::TypesetterBuilder::build)
                 .map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
         );
         let measure = MeasureClient::new(crate::fonts::documents())
             .map_err(|fault| error(format!("cannot open measurement: {fault}")))?;
         Ok(Self {
-            engine,
+            typesetter,
             overlays: Vec::new(),
             measure,
             raw_hits: HashMap::new(),
@@ -161,12 +160,12 @@ impl Ctyp {
         }
         request = request.inputs(inputs);
         let document = self
-            .engine
+            .typesetter
             .compile(request)
             .map(|output| output.document)
             .map_err(|fault| error(format!("compilation failed: {fault}")))?;
         Ok(CompiledDoc {
-            engine: Arc::clone(&self.engine),
+            typesetter: Arc::clone(&self.typesetter),
             document,
         })
     }
@@ -175,7 +174,7 @@ impl Ctyp {
 /// One compiled document: rendered many times without recompiling.
 #[wasm_bindgen]
 pub struct CompiledDoc {
-    engine: Arc<Engine>,
+    typesetter: Arc<Typesetter>,
     document: crate::Document,
 }
 
@@ -189,7 +188,7 @@ impl CompiledDoc {
 
     /// Render one zero-based page to SVG text.
     pub fn svg_page(&self, page: usize) -> Result<String, JsValue> {
-        self.engine
+        self.typesetter
             .svg_page(&self.document, page)
             .map_err(|fault| error(format!("SVG export failed: {fault}")))
     }
@@ -211,8 +210,8 @@ impl CompiledDoc {
 
     /// Export a deterministic PDF (epoch 0).
     pub fn pdf(&self) -> Result<Vec<u8>, JsValue> {
-        self.engine
-            .pdf(&self.document, 0)
+        self.typesetter
+            .pdf(&self.document)
             .map_err(|fault| error(format!("PDF export failed: {fault}")))
     }
 }
@@ -237,16 +236,6 @@ mod tests {
 
 // Correspondence and paper helpers, so a browser host needs no second package for them. wasm-bindgen
 // hands optional JavaScript strings over as owned values.
-
-/// JSON `{ctyp}` version record.
-#[wasm_bindgen(js_name = ctypVersions)]
-#[must_use]
-pub fn ctyp_versions() -> String {
-    serde_json::json!({
-        "ctyp": env!("CARGO_PKG_VERSION"),
-    })
-    .to_string()
-}
 
 /// `correspondence::normalize_locale_id`.
 #[wasm_bindgen(js_name = normalizeLocaleId)]

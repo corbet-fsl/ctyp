@@ -24,6 +24,14 @@ pub enum Error {
         /// Zero-based position of the invalid font file.
         index: usize,
     },
+    /// A package supplied a file that `ctyp` generates itself.
+    #[error("package {package} must not supply the generated {path}")]
+    GeneratedFile {
+        /// Spec of the package.
+        package: String,
+        /// Package-relative path of the generated file.
+        path: &'static str,
+    },
     /// A configured finite resource limit was exceeded.
     #[error("{resource} exceeds the {limit_name} limit: {actual} > {maximum}")]
     Limit {

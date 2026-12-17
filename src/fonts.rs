@@ -57,6 +57,8 @@ pub enum Pack {
     Documents,
     /// Only the Archivo family ([`archivo`]).
     Archivo,
+    /// No embedded font: the caller supplies every font.
+    Empty,
 }
 
 impl Pack {
@@ -66,6 +68,7 @@ impl Pack {
         match self {
             Self::Documents => documents(),
             Self::Archivo => archivo(),
+            Self::Empty => &[],
         }
     }
 }
