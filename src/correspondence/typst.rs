@@ -36,8 +36,11 @@ pub const NAMESPACE: &str = "preview";
 /// Package name.
 pub const NAME: &str = "cletter";
 
-/// Package version: the version of this crate. The letter rules are released with it.
-pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// Package version. The package keeps its own version line, which continues the one of the
+/// `cletter` crate it came from (last release 0.5.1) and never follows the version of `ctyp`.
+/// Whoever changes a file of the package sets the next version here and records it in the
+/// `RELEASES` table of the tests, which fails otherwise.
+pub const VERSION: &str = "0.6.0";
 
 /// Package-relative path of the entrypoint.
 const ENTRYPOINT: &str = "letter.typ";
@@ -110,7 +113,14 @@ fn manifest() -> String {
 fn own_files() -> Vec<(&'static str, Cow<'static, [u8]>)> {
     FILES
         .iter()
-        .map(|&(path, bytes)| (path, pin_imports(bytes)))
+        .map(|&(path, bytes)| {
+            let bytes = if path == ENTRYPOINT {
+                pin_imports(bytes)
+            } else {
+                Cow::Borrowed(bytes)
+            };
+            (path, bytes)
+        })
         .chain([("typst.toml", Cow::Owned(manifest().into_bytes()))])
         .collect()
 }
@@ -119,8 +129,7 @@ fn own_files() -> Vec<(&'static str, Cow<'static, [u8]>)> {
 /// import [`spec`]. The family imports are pinned to the linked crate versions (see
 /// [Import versions](self#import-versions)).
 ///
-/// With the engine (feature `engine`), `ctyp::blocks::with_correspondence_packages` registers all
-/// of them.
+/// `ctyp::Typesetter` registers all of them (feature `document-fonts`).
 #[must_use]
 pub fn packages() -> Vec<Package> {
     let own = Package {
@@ -202,44 +211,79 @@ mod tests {
         ]
     }
 
+    /// Every released version of the package with the SHA-256 of its files (path, length and
+    /// bytes of each, in path order, before the family imports are pinned), oldest first.
+    const RELEASES: &[(&str, &str)] = &[(
+        "0.6.0",
+        "f51f61058d4099cb0d8ca9fb46802bd8893e244019503952f507232254ea375f",
+    )];
+
+    fn digest_of_files() -> String {
+        use sha2::{Digest, Sha256};
+        use std::fmt::Write as _;
+        let mut hasher = Sha256::new();
+        for (path, bytes) in FILES {
+            hasher.update(path.as_bytes());
+            hasher.update(b"\0");
+            hasher.update(bytes.len().to_string().as_bytes());
+            hasher.update(b"\0");
+            hasher.update(bytes);
+        }
+        hasher
+            .finalize()
+            .iter()
+            .fold(String::new(), |mut hex, byte| {
+                write!(hex, "{byte:02x}").expect("writing to a string cannot fail");
+                hex
+            })
+    }
+
+    #[test]
+    fn the_package_files_never_change_without_a_new_version() {
+        let numbers = |version: &str| -> Vec<u64> {
+            version
+                .split('.')
+                .map(|part| part.parse().expect("numeric version"))
+                .collect()
+        };
+        let versions: Vec<Vec<u64>> = RELEASES
+            .iter()
+            .map(|(version, _)| numbers(version))
+            .collect();
+        assert!(
+            versions.windows(2).all(|pair| pair[0] < pair[1]),
+            "RELEASES lists strictly rising versions"
+        );
+        assert!(
+            numbers(RELEASES[0].0) > numbers("0.5.1"),
+            "the line continues cletter's last release, 0.5.1"
+        );
+        let (version, digest) = RELEASES.last().expect("one release at least");
+        assert_eq!(
+            *version, VERSION,
+            "VERSION is the last entry of RELEASES: add the new version there"
+        );
+        assert_eq!(
+            *digest,
+            digest_of_files(),
+            "the files of the package changed: set the next VERSION and append \
+             (version, digest) to RELEASES"
+        );
+    }
+
     #[test]
     fn manifest_names_this_package_and_an_embedded_entrypoint() {
         let manifest = manifest();
         assert!(manifest.contains(&format!("name = \"{NAME}\"")));
         assert!(manifest.contains(&format!("version = \"{VERSION}\"")));
         assert!(manifest.contains(&format!("entrypoint = \"{ENTRYPOINT}\"")));
-        assert_eq!(
-            spec(),
-            format!("@preview/cletter:{}", env!("CARGO_PKG_VERSION"))
-        );
+        assert_eq!(spec(), format!("@preview/cletter:{VERSION}"));
         let own = &packages()[0];
         assert!(own.files.iter().any(|(path, _)| *path == ENTRYPOINT));
         let paths: Vec<&str> = own.files.iter().map(|(path, _)| *path).collect();
         let mut sorted = paths.clone();
         sorted.sort_unstable();
         assert_eq!(paths, sorted, "package files are sorted by path");
-    }
-
-    #[test]
-    fn the_tables_in_the_package_are_the_ones_rust_reads() {
-        let own = &packages()[0];
-        for (path, expected) in [
-            (
-                "tables/locales.json",
-                include_bytes!("tables/locales.json").as_slice(),
-            ),
-            (
-                "tables/countries.json",
-                include_bytes!("tables/countries.json").as_slice(),
-            ),
-        ] {
-            let (_, bytes) = own
-                .files
-                .iter()
-                .find(|(file, _)| *file == path)
-                .unwrap_or_else(|| panic!("{path} is registered"));
-            assert_eq!(bytes.as_ref(), expected, "{path}");
-        }
     }
 
     #[test]
