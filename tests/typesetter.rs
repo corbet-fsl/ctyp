@@ -136,12 +136,11 @@ fn the_pdf_timestamp_is_the_builders() {
 
 #[test]
 fn limits_reach_the_engine() {
+    let mut limits = Limits::default();
+    limits.max_pages = 1;
     let typesetter = Typesetter::builder()
         .unwrap()
-        .limits(Limits {
-            max_pages: 1,
-            ..Limits::default()
-        })
+        .limits(limits)
         .build()
         .unwrap();
     let error = compile_main(

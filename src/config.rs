@@ -3,7 +3,11 @@ use std::collections::BTreeMap;
 use crate::Document;
 
 /// Finite resource limits applied to every engine.
+///
+/// The struct is `#[non_exhaustive]`: start from [`Limits::default`] and set the fields you
+/// change, so a limit added later does not break the caller.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
 pub struct Limits {
     /// Maximum UTF-8 byte length of a virtual, package, or requested path.
     pub max_path_bytes: usize,

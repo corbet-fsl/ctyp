@@ -108,10 +108,8 @@ fn package_resolution_is_not_an_ambient_capability() {
 
 #[test]
 fn input_budget_is_enforced_before_compilation() {
-    let limits = Limits {
-        max_input_bytes: 4,
-        ..Limits::default()
-    };
+    let mut limits = Limits::default();
+    limits.max_input_bytes = 4;
     let engine = Engine::builder()
         .limits(limits)
         .fonts(fonts::documents())
@@ -156,10 +154,8 @@ fn virtual_updates_and_compilation_are_atomic_between_threads() {
 
 #[test]
 fn rejected_virtual_update_leaves_the_previous_snapshot_intact() {
-    let limits = Limits {
-        max_file_bytes: 80,
-        ..Limits::default()
-    };
+    let mut limits = Limits::default();
+    limits.max_file_bytes = 80;
     let engine = Engine::builder()
         .limits(limits)
         .fonts(fonts::documents())

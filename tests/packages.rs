@@ -242,10 +242,8 @@ fn package_manifest_must_describe_the_registered_spec() {
 
 #[test]
 fn package_limits_apply_at_registration_and_build() {
-    let small_files = Limits {
-        max_file_bytes: 64,
-        ..Limits::default()
-    };
+    let mut small_files = Limits::default();
+    small_files.max_file_bytes = 64;
     let error = builder("Hello")
         .limits(small_files)
         .package(SPEC, grade_package())
@@ -259,10 +257,8 @@ fn package_limits_apply_at_registration_and_build() {
         }
     ));
     // Limits lowered after registration are enforced when the engine is built.
-    let short_paths = Limits {
-        max_path_bytes: 16,
-        ..Limits::default()
-    };
+    let mut short_paths = Limits::default();
+    short_paths.max_path_bytes = 16;
     let error = builder("Hello")
         .package(SPEC, grade_package())
         .unwrap()
@@ -281,10 +277,8 @@ fn package_limits_apply_at_registration_and_build() {
         .iter()
         .map(|(_, data)| data.len())
         .sum::<usize>();
-    let one_package = Limits {
-        max_total_bytes: package_bytes,
-        ..Limits::default()
-    };
+    let mut one_package = Limits::default();
+    one_package.max_total_bytes = package_bytes;
     let other = with_manifest(
         "[package]\nname = \"cgrade\"\nversion = \"0.1.4\"\nentrypoint = \"typst/grade.typ\"\n",
     );
