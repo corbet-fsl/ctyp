@@ -51,6 +51,7 @@ pub const fn documents() -> &'static [&'static [u8]] {
 
 /// Which of the embedded fonts a [`crate::Typesetter`] starts with.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+#[non_exhaustive]
 pub enum Pack {
     /// The complete document font pack ([`documents`]).
     #[default]
