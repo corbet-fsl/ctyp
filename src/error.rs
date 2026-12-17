@@ -91,6 +91,17 @@ pub enum Error {
         pages: usize,
     },
     #[cfg(feature = "raster")]
+    /// The raster scale is not a finite number inside the accepted range.
+    #[error("raster scale {value} px/pt is outside {minimum}..={maximum} px/pt")]
+    PixelPerPt {
+        /// Requested pixels per point.
+        value: f32,
+        /// Smallest accepted pixels per point.
+        minimum: f32,
+        /// Largest accepted pixels per point.
+        maximum: f32,
+    },
+    #[cfg(feature = "raster")]
     /// Typst produced an invalid or oversized raster buffer.
     #[error("Typst raster export failed: {0}")]
     Raster(String),

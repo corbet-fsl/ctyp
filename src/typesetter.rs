@@ -76,10 +76,15 @@ impl Typesetter {
         self.engine.svg_page(document, page)
     }
 
-    /// Rasterize one page.
+    /// Rasterize one page at `pixel_per_pt` pixels per point (see [`Engine::rasterize`]).
     #[cfg(feature = "raster")]
-    pub fn rasterize(&self, document: &Document, page: usize) -> Result<crate::RasterPage> {
-        self.engine.rasterize(document, page)
+    pub fn rasterize(
+        &self,
+        document: &Document,
+        page: usize,
+        pixel_per_pt: f32,
+    ) -> Result<crate::RasterPage> {
+        self.engine.rasterize(document, page, pixel_per_pt)
     }
 
     /// Values of every `#metadata(...) <label>` in the document.

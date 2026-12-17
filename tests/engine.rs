@@ -185,14 +185,79 @@ fn malformed_font_is_rejected_even_beside_valid_fonts() {
     assert!(matches!(error, Error::InvalidFont { index: 1 }));
 }
 
+const RASTER_SOURCE: &str = "#set page(width: 20pt, height: 30pt)\n#set text(font: \"Archivo\")\nX";
+
 #[test]
 fn raster_output_is_bounded_and_rgba() {
-    let engine =
-        engine_with("#set page(width: 20pt, height: 30pt)\n#set text(font: \"Archivo\")\nX");
+    let engine = engine_with(RASTER_SOURCE);
     let output = engine.compile(CompileRequest::new("main.typ")).unwrap();
-    let page = engine.rasterize(&output.document, 0).unwrap();
+    let page = engine.rasterize(&output.document, 0, 2.0).unwrap();
     assert_eq!((page.width, page.height), (40, 60));
     assert_eq!(page.pixels.len(), 40 * 60 * 4);
+}
+
+#[test]
+fn raster_scale_sets_the_pixel_dimensions() {
+    let engine = engine_with(RASTER_SOURCE);
+    let output = engine.compile(CompileRequest::new("main.typ")).unwrap();
+    for (scale, width, height) in [(0.5, 10, 15), (1.0, 20, 30), (3.0, 60, 90), (4.5, 90, 135)] {
+        let page = engine.rasterize(&output.document, 0, scale).unwrap();
+        assert_eq!(
+            (page.width, page.height),
+            (width, height),
+            "at {scale} px/pt"
+        );
+        assert_eq!(page.pixels.len(), (width * height * 4) as usize);
+    }
+}
+
+#[test]
+fn raster_is_deterministic() {
+    let engine = engine_with(RASTER_SOURCE);
+    let output = engine.compile(CompileRequest::new("main.typ")).unwrap();
+    for scale in [1.0, 2.0, 3.25] {
+        let first = engine.rasterize(&output.document, 0, scale).unwrap();
+        let second = engine.rasterize(&output.document, 0, scale).unwrap();
+        assert_eq!(first, second, "at {scale} px/pt");
+    }
+    let again = engine_with(RASTER_SOURCE)
+        .rasterize(&output.document, 0, 3.25)
+        .unwrap();
+    assert_eq!(again, engine.rasterize(&output.document, 0, 3.25).unwrap());
+}
+
+#[test]
+fn raster_scale_outside_the_range_is_a_typed_error() {
+    let engine = engine_with(RASTER_SOURCE);
+    let output = engine.compile(CompileRequest::new("main.typ")).unwrap();
+    let (minimum, maximum) = (ctyp::MIN_PIXEL_PER_PT, ctyp::MAX_PIXEL_PER_PT);
+    assert_eq!((minimum, maximum), (0.25, 8.0));
+    for scale in [
+        0.0,
+        -1.0,
+        minimum - 0.01,
+        maximum + 0.01,
+        f32::NAN,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+    ] {
+        let error = engine.rasterize(&output.document, 0, scale).unwrap_err();
+        assert!(
+            matches!(error, Error::PixelPerPt { .. }),
+            "{scale} px/pt gave {error:?}"
+        );
+    }
+    // The bounds themselves are accepted.
+    assert!(engine.rasterize(&output.document, 0, minimum).is_ok());
+    assert!(engine.rasterize(&output.document, 0, maximum).is_ok());
+}
+
+#[test]
+fn raster_pixel_limit_still_applies_at_a_valid_scale() {
+    let engine = engine_with("#set page(paper: \"a4\")\nX");
+    let output = engine.compile(CompileRequest::new("main.typ")).unwrap();
+    let error = engine.rasterize(&output.document, 0, 8.0).unwrap_err();
+    assert!(matches!(error, Error::Limit { .. }), "{error:?}");
 }
 
 #[test]

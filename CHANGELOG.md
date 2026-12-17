@@ -19,6 +19,14 @@ Added:
   document, so relative imports and includes resolve from its directory and `sys.inputs` come from the given
   object. `compile(source, inputs)` is unchanged. Order for a host: `add_package`, `add_source`, `compile_entry`.
 
+Changed (breaking):
+
+- **`Engine::rasterize(document, page, pixel_per_pt)` and `Typesetter::rasterize(...)` take the scale.** The
+  old two-argument form is gone, not kept beside it; it always rendered at 2 px/pt, so pass `2.0` for the same
+  pixels. The scale must be finite and within `MIN_PIXEL_PER_PT..=MAX_PIXEL_PER_PT` (0.25..=8.0), else the new
+  `Error::PixelPerPt`; the page is still bounded by `Limits::max_raster_pixels`. Same input gives the same bytes.
+  This needs a minor version bump (0.3.0) when released.
+
 ## 0.2.1
 
 Added:

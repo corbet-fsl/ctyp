@@ -74,7 +74,7 @@ pub use paper::Paper;
 #[cfg(feature = "engine")]
 pub use query::query_json;
 #[cfg(feature = "raster")]
-pub use raster::RasterPage;
+pub use raster::{MAX_PIXEL_PER_PT, MIN_PIXEL_PER_PT, RasterPage};
 #[cfg(feature = "document-fonts")]
 pub use typesetter::{Typesetter, TypesetterBuilder};
 #[cfg(feature = "engine")]
