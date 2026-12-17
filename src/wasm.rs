@@ -21,19 +21,19 @@ fn error(message: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&message.to_string())
 }
 
-fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, JsValue> {
-    let value: serde_json::Value = serde_json::from_str(raw)
-        .map_err(|fault| error(format!("inputs are not JSON: {fault}")))?;
+fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, String> {
+    let value: serde_json::Value =
+        serde_json::from_str(raw).map_err(|fault| format!("inputs are not JSON: {fault}"))?;
     let object = value
         .as_object()
-        .ok_or_else(|| error("inputs must be a JSON object"))?;
+        .ok_or_else(|| "inputs must be a JSON object".to_owned())?;
     object
         .iter()
         .map(|(key, value)| {
             value
                 .as_str()
                 .map(|text| (key.clone(), text.to_owned()))
-                .ok_or_else(|| error("input values must be strings"))
+                .ok_or_else(|| "input values must be strings".to_owned())
         })
         .collect()
 }
@@ -51,6 +51,11 @@ fn build_engine(packages: &[(String, PackageFiles)]) -> crate::Result<Engine> {
         builder = builder.package(spec, files.clone())?;
     }
     builder.build()
+}
+
+/// Overlay paths name the same file with or without the leading slash.
+fn same_path(left: &str, right: &str) -> bool {
+    left.trim_start_matches('/') == right.trim_start_matches('/')
 }
 
 /// One `ctyp` runtime: embedded fonts, measurement, compilation, export.
@@ -182,10 +187,50 @@ impl Ctyp {
     }
 
     /// Compile a source string with JSON inputs into a reusable document.
+    ///
+    /// The string is the entry document at `main.typ`.
     pub fn compile(&self, source: &str, inputs_json: &str) -> Result<CompiledDoc, JsValue> {
+        self.compile_with("main.typ", Some(source), inputs_json)
+            .map_err(error)
+    }
+
+    /// Compile an overlay file as the entry document, with JSON inputs (`sys.inputs`).
+    ///
+    /// `entry_path` names a file added with `add_source`; relative imports and includes in it
+    /// resolve from its own directory. Fails when nothing was added at that path.
+    pub fn compile_entry(
+        &self,
+        entry_path: &str,
+        inputs_json: &str,
+    ) -> Result<CompiledDoc, JsValue> {
+        self.compile_entry_checked(entry_path, inputs_json)
+            .map_err(error)
+    }
+
+    fn compile_entry_checked(
+        &self,
+        entry_path: &str,
+        inputs_json: &str,
+    ) -> Result<CompiledDoc, String> {
+        if !self.overlays.iter().any(|(path, overlay)| {
+            same_path(path, entry_path) && matches!(overlay, Overlay::Source(_))
+        }) {
+            return Err(format!("entry {entry_path} was not added with add_source"));
+        }
+        self.compile_with(entry_path, None, inputs_json)
+    }
+
+    fn compile_with(
+        &self,
+        entry: &str,
+        entry_source: Option<&str>,
+        inputs_json: &str,
+    ) -> Result<CompiledDoc, String> {
         let inputs = parse_map(inputs_json)?;
-        let mut request =
-            CompileRequest::new("main.typ".to_owned()).source_file("main.typ", source.to_owned());
+        let mut request = CompileRequest::new(entry.to_owned());
+        if let Some(source) = entry_source {
+            request = request.source_file(entry.to_owned(), source.to_owned());
+        }
         for (path, overlay) in &self.overlays {
             request = match overlay {
                 Overlay::Source(content) => request.source_file(path.clone(), content.clone()),
@@ -197,7 +242,7 @@ impl Ctyp {
             .engine
             .compile(request)
             .map(|output| output.document)
-            .map_err(|fault| error(format!("compilation failed: {fault}")))?;
+            .map_err(|fault| format!("compilation failed: {fault}"))?;
         Ok(CompiledDoc {
             engine: Arc::clone(&self.engine),
             document,
@@ -327,27 +372,44 @@ mod tests {
         ]
     }
 
-    pub(super) fn package_import_resolves_in_compile() {
+    /// The consumer order: `add_package`, `add_source`, `compile_entry`.
+    pub(super) fn entry_in_subdirectory_with_package_and_relative_import() {
         let mut runtime = Ctyp::open().expect("runtime opens on embedded fonts");
         runtime
             .add_package_files("@local/ccvl:1.0.0", ccvl_files())
             .expect("package registers");
+        runtime.add_source(
+            "/sub/helper.typ".to_owned(),
+            "#let tag = \"from-helper\"".to_owned(),
+        );
+        runtime.add_source(
+            "/sub/entry.typ".to_owned(),
+            [
+                "#import \"@local/ccvl:1.0.0\": greeting, answer",
+                "#import \"helper.typ\": tag",
+                "#import sys: inputs",
+                "#set page(width: 100pt, height: 100pt)",
+                "#greeting(inputs.name)",
+                "#metadata((answer: answer, tag: tag, name: inputs.name)) <probe>",
+                "#pagebreak()",
+                "second page",
+            ]
+            .join("\n"),
+        );
         let document = runtime
-            .compile(
-                "#import \"@local/ccvl:1.0.0\": greeting, answer\n#greeting(\"Ada\")\n#metadata(answer) <probe>",
-                "{}",
-            )
-            .expect("source compiles");
-        assert_eq!(document.page_count(), 1);
+            .compile_entry("/sub/entry.typ", "{\"name\": \"Ada\"}")
+            .expect("entry compiles");
+        assert_eq!(document.page_count(), 2);
+        let probe = crate::query_json(&document.document, "probe").expect("query succeeds");
         assert_eq!(
-            crate::query_json(&document.document, "probe").expect("query succeeds"),
-            [serde_json::json!(42)]
+            probe,
+            [serde_json::json!({"answer": 42, "tag": "from-helper", "name": "Ada"})]
         );
     }
 
     #[test]
-    fn native_package_import_resolves_in_compile() {
-        package_import_resolves_in_compile();
+    fn native_entry_in_subdirectory_with_package_and_relative_import() {
+        entry_in_subdirectory_with_package_and_relative_import();
     }
 
     #[test]
@@ -358,6 +420,12 @@ mod tests {
             .compile(&source, "{}")
             .expect("the cletter package resolves with no registration");
         assert_eq!(document.page_count(), 1);
+    }
+
+    #[test]
+    fn compile_entry_rejects_an_entry_that_was_never_added() {
+        let runtime = Ctyp::open().expect("runtime opens");
+        assert!(runtime.compile_entry_checked("/missing.typ", "{}").is_err());
     }
 
     #[test]
@@ -397,12 +465,11 @@ mod tests {
         runtime
             .add_package_files("@local/ccvl:1.0.0", changed)
             .expect("second registration replaces the first");
-        let document = runtime
-            .compile(
-                "#import \"@local/ccvl:1.0.0\": answer\n#metadata(answer) <probe>\nx",
-                "{}",
-            )
-            .expect("compiles");
+        runtime.add_source(
+            "/e.typ".to_owned(),
+            "#import \"@local/ccvl:1.0.0\": answer\n#metadata(answer) <probe>\nx".to_owned(),
+        );
+        let document = runtime.compile_entry("/e.typ", "{}").expect("compiles");
         assert_eq!(
             crate::query_json(&document.document, "probe").expect("query"),
             [serde_json::json!(7)]
@@ -428,8 +495,23 @@ mod wasm_tests {
     use wasm_bindgen_test::wasm_bindgen_test;
 
     #[wasm_bindgen_test]
-    fn wasm_package_import_resolves_in_compile() {
-        super::tests::package_import_resolves_in_compile();
+    fn wasm_entry_in_subdirectory_with_package_and_relative_import() {
+        super::tests::entry_in_subdirectory_with_package_and_relative_import();
+    }
+
+    #[wasm_bindgen_test]
+    fn wasm_compile_entry_throws_for_an_entry_never_added() {
+        let runtime = super::Ctyp::open().expect("opens");
+        let thrown = runtime
+            .compile_entry("/missing.typ", "{}")
+            .err()
+            .expect("throws");
+        assert!(
+            thrown
+                .as_string()
+                .expect("string error")
+                .contains("/missing.typ")
+        );
     }
 
     #[wasm_bindgen_test]
@@ -450,10 +532,17 @@ mod wasm_tests {
         runtime
             .add_package("@local/ccvl:1.0.0", files.as_ref())
             .expect("registers from a JavaScript object");
-        let document = runtime
-            .compile("#import \"@local/ccvl:1.0.0\": answer\n#answer", "{}")
-            .expect("compiles");
-        assert_eq!(document.page_count(), 1);
+        runtime.add_source(
+            "/e.typ".to_owned(),
+            "#import \"@local/ccvl:1.0.0\": answer\n#answer".to_owned(),
+        );
+        assert_eq!(
+            runtime
+                .compile_entry("/e.typ", "{}")
+                .expect("compiles")
+                .page_count(),
+            1
+        );
     }
 }
 

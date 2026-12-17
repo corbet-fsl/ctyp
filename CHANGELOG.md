@@ -15,6 +15,10 @@ Added:
 - **Wasm face: the correspondence packages (cletter, cnice, cdate, cink) are registered at `Ctyp.open()`**, the
   same set `Typesetter` registers on the native side. Browser hosts need no registration for them.
 
+- **Wasm face: `Ctyp.compile_entry(entryPath, inputsJson)`**: compiles a file added with `add_source` as the entry
+  document, so relative imports and includes resolve from its directory and `sys.inputs` come from the given
+  object. `compile(source, inputs)` is unchanged. Order for a host: `add_package`, `add_source`, `compile_entry`.
+
 ## 0.2.1
 
 Added:
