@@ -352,9 +352,12 @@ pub struct Engine {
 #[pymethods]
 impl Engine {
     #[new]
-    #[pyo3(signature = (fonts=None))]
-    fn construct(fonts: Option<Vec<Vec<u8>>>) -> PyResult<Self> {
-        let builder = ctyp::Typesetter::builder().map_err(|fault| map_error(&fault))?;
+    #[pyo3(signature = (fonts=None, fixed_clock=None))]
+    fn construct(fonts: Option<Vec<Vec<u8>>>, fixed_clock: Option<i64>) -> PyResult<Self> {
+        let mut builder = ctyp::Typesetter::builder().map_err(|fault| map_error(&fault))?;
+        if let Some(seconds) = fixed_clock {
+            builder = builder.fixed_clock(seconds);
+        }
         let inner = match fonts {
             Some(faces) => builder.font_pack(ctyp::fonts::Pack::Empty).fonts(faces),
             None => builder,

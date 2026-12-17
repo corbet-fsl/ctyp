@@ -20,6 +20,16 @@ fn error(message: impl std::fmt::Display) -> JsValue {
     JsValue::from_str(&message.to_string())
 }
 
+/// A clock given from JavaScript as a number: whole Unix seconds, far inside the exact range of a double.
+#[allow(clippy::cast_possible_truncation)]
+fn clock_seconds(value: f64) -> Result<i64, JsValue> {
+    if value.is_finite() && value.fract() == 0.0 && value.abs() <= 9.0e15 {
+        Ok(value as i64)
+    } else {
+        Err(error("the fixed clock is a whole number of Unix seconds"))
+    }
+}
+
 fn parse_map(raw: &str) -> Result<BTreeMap<String, String>, JsValue> {
     let value: serde_json::Value = serde_json::from_str(raw)
         .map_err(|fault| error(format!("inputs are not JSON: {fault}")))?;
@@ -59,14 +69,23 @@ enum Overlay {
 impl Ctyp {
     /// Open a runtime on the embedded document font pack.
     ///
+    /// `fixed_clock` fixes the date `datetime.today()` gives, as whole Unix seconds (a number;
+    /// `Math.floor(Date.now() / 1000)` is today). Without it the host's clock is read.
+    ///
     /// # Errors
     ///
-    /// JavaScript sees a string error when no embedded font parses.
+    /// JavaScript sees a string error when no embedded font parses, or when the clock is not a
+    /// whole number of seconds Typst can read a date from.
     #[wasm_bindgen(constructor)]
-    pub fn open() -> Result<Ctyp, JsValue> {
+    pub fn open(fixed_clock: Option<f64>) -> Result<Ctyp, JsValue> {
+        let mut builder =
+            Typesetter::builder().map_err(|fault| error(format!("cannot open ctyp: {fault}")))?;
+        if let Some(seconds) = fixed_clock {
+            builder = builder.fixed_clock(clock_seconds(seconds)?);
+        }
         let typesetter = Arc::new(
-            Typesetter::builder()
-                .and_then(crate::TypesetterBuilder::build)
+            builder
+                .build()
                 .map_err(|fault| error(format!("cannot open ctyp: {fault}")))?,
         );
         let measure = MeasureClient::new(crate::fonts::documents())
@@ -222,7 +241,7 @@ mod tests {
 
     #[test]
     fn repeated_overlays_replace_instead_of_accumulating() {
-        let mut runtime = Ctyp::open().expect("runtime opens on embedded fonts");
+        let mut runtime = Ctyp::open(None).expect("runtime opens on embedded fonts");
         runtime.add_source("/x.typ".to_owned(), "Version one".to_owned());
         runtime.add_source("/x.typ".to_owned(), "Version two".to_owned());
         runtime.add_binary("/x.bin".to_owned(), vec![1, 2, 3]);
@@ -231,5 +250,16 @@ mod tests {
             .compile("#include \"/x.typ\"", "{}")
             .expect("overlay include compiles");
         assert_eq!(document.page_count(), 1);
+    }
+
+    #[test]
+    fn a_fixed_clock_reaches_the_templates() {
+        let source = "#assert(datetime.today().year() == 2023)\nOk";
+        let fixed = Ctyp::open(Some(1_700_000_000.0)).expect("runtime opens with a fixed clock");
+        assert!(fixed.compile(source, "{}").is_ok());
+        assert_eq!(
+            super::clock_seconds(1_700_000_000.0).ok(),
+            Some(1_700_000_000)
+        );
     }
 }

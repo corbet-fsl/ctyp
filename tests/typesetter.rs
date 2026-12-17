@@ -2,7 +2,6 @@
 //! goes through its builder, and the result is the engine a hand-assembled builder would give.
 
 use std::collections::BTreeMap;
-use std::time::{Duration, SystemTime};
 
 use ctyp::fonts::Pack;
 use ctyp::{CompileRequest, Engine, Error, Limits, Typesetter, blocks, fonts};
@@ -157,47 +156,66 @@ fn limits_reach_the_engine() {
     );
 }
 
-#[test]
-fn a_fixed_clock_gives_every_compilation_the_same_date() {
-    let source = "#set text(font: \"Archivo\")\n\
-                  #metadata(datetime.today().display(\"[year]-[month]-[day]\")) <today>";
-    let today = |seconds: i64| {
-        let at = SystemTime::UNIX_EPOCH;
-        let now = if seconds >= 0 {
-            at + Duration::from_secs(seconds.unsigned_abs())
-        } else {
-            at - Duration::from_secs(seconds.unsigned_abs())
-        };
-        let typesetter = Typesetter::builder()
-            .unwrap()
-            .fixed_clock(now)
-            .build()
-            .unwrap();
-        let output = compile_main(&typesetter, source).unwrap();
-        typesetter.query_json(&output.document, "today").unwrap()
-    };
-    assert_eq!(today(1_700_000_000), [serde_json::json!("2023-11-14")]);
-    assert_eq!(today(-86_400), [serde_json::json!("1969-12-31")]);
-    // Without a fixed clock the date is the system's.
-    let system = Typesetter::builder().unwrap().build().unwrap();
-    let output = compile_main(&system, source).unwrap();
-    assert_ne!(
-        system.query_json(&output.document, "today").unwrap(),
-        [serde_json::json!("2023-11-14")]
-    );
+const TODAY: &str = "#set text(font: \"Archivo\")\n\
+                     #metadata(datetime.today().display(\"[year]-[month]-[day]\")) <today>";
+
+fn today(typesetter: &Typesetter) -> Vec<serde_json::Value> {
+    let output = compile_main(typesetter, TODAY).unwrap();
+    typesetter.query_json(&output.document, "today").unwrap()
+}
+
+fn utc_date_now() -> serde_json::Value {
+    let date = time::OffsetDateTime::now_utc().date();
+    serde_json::json!(format!(
+        "{:04}-{:02}-{:02}",
+        date.year(),
+        u8::from(date.month()),
+        date.day()
+    ))
 }
 
 #[test]
-fn a_time_typst_cannot_turn_into_a_date_fails_the_compile() {
-    let far = Typesetter::builder()
-        .unwrap()
-        .fixed_clock(SystemTime::UNIX_EPOCH + Duration::from_secs(1 << 60))
-        .build()
-        .unwrap();
-    let error = compile_main(&far, "#datetime.today().year()")
-        .err()
-        .unwrap();
-    assert!(matches!(error, Error::Compile { .. }), "{error}");
+fn a_fixed_clock_gives_every_compilation_the_same_date() {
+    let fixed = |seconds: i64| {
+        Typesetter::builder()
+            .unwrap()
+            .fixed_clock(seconds)
+            .build()
+            .unwrap()
+    };
+    assert_eq!(
+        today(&fixed(1_700_000_000)),
+        [serde_json::json!("2023-11-14")]
+    );
+    assert_eq!(today(&fixed(-86_400)), [serde_json::json!("1969-12-31")]);
+    // The last second Typst can read a date from; the first one is accepted too.
+    assert_eq!(
+        today(&fixed(253_402_300_799)),
+        [serde_json::json!("9999-12-31")]
+    );
+    fixed(-377_705_116_800);
+    // Without a fixed clock the date is the system's UTC date (read before and after: midnight).
+    let system = Typesetter::builder().unwrap().build().unwrap();
+    let before = utc_date_now();
+    let seen = today(&system);
+    let after = utc_date_now();
+    assert!(seen == [before] || seen == [after], "{seen:?}");
+}
+
+#[test]
+fn a_time_typst_cannot_read_a_date_from_is_refused_when_the_engine_is_built() {
+    for seconds in [i64::MIN, -377_705_116_801, 253_402_300_800, i64::MAX] {
+        let error = Typesetter::builder()
+            .unwrap()
+            .fixed_clock(seconds)
+            .build()
+            .err()
+            .unwrap();
+        assert!(
+            matches!(error, Error::InvalidClock(given) if given == seconds),
+            "{error}"
+        );
+    }
 }
 
 #[test]

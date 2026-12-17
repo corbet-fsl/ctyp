@@ -23,7 +23,7 @@ pub struct EngineBuilder {
     packages: Vec<(String, PackageFileList)>,
     limits: Limits,
     cache_age: usize,
-    fixed_clock: Option<std::time::SystemTime>,
+    fixed_clock: Option<i64>,
 }
 
 impl Default for EngineBuilder {
@@ -129,12 +129,14 @@ impl EngineBuilder {
         self
     }
 
-    /// Fix the clock behind Typst's `datetime.today()` at this instant (the date is its UTC
-    /// date): every compilation sees the same date, on every target. Without it the system clock
-    /// is read (the host's `Date.now()` on WebAssembly).
+    /// Fix the clock behind Typst's `datetime.today()` at this Unix time (seconds, like
+    /// `SOURCE_DATE_EPOCH` and the PDF timestamp; the date is its UTC date): every compilation
+    /// sees the same date, on every target. Without it the system clock is read (the host's
+    /// `Date.now()` on WebAssembly). A time Typst cannot read a date from (years -9999 to 9999)
+    /// is refused when the engine is built.
     #[must_use]
-    pub const fn fixed_clock(mut self, now: std::time::SystemTime) -> Self {
-        self.fixed_clock = Some(now);
+    pub const fn fixed_clock(mut self, unix_seconds: i64) -> Self {
+        self.fixed_clock = Some(unix_seconds);
         self
     }
 
@@ -198,8 +200,10 @@ impl EngineBuilder {
         {
             builder = builder.time_provider(BrowserClock);
         }
-        if let Some(now) = self.fixed_clock {
-            builder = builder.time_provider(typst_as_lib::time::FixedTimeProvider::new(now));
+        if let Some(seconds) = self.fixed_clock {
+            builder = builder.time_provider(typst_as_lib::time::FixedTimeProvider::new(
+                clock_instant(seconds)?,
+            ));
         }
         Ok(Engine {
             inner: builder.build(),
@@ -387,6 +391,25 @@ impl Engine {
         }
         Ok(())
     }
+}
+
+/// Unix seconds of the first and the last second Typst can read a date from: -9999-01-01 and
+/// 9999-12-31 (23:59:59), the range of its date type.
+const CLOCK_RANGE: std::ops::RangeInclusive<i64> = -377_705_116_800..=253_402_300_799;
+
+/// The instant of a fixed clock, or [`Error::InvalidClock`].
+fn clock_instant(seconds: i64) -> Result<std::time::SystemTime> {
+    if !CLOCK_RANGE.contains(&seconds) {
+        return Err(Error::InvalidClock(seconds));
+    }
+    let magnitude = std::time::Duration::from_secs(seconds.unsigned_abs());
+    let epoch = std::time::SystemTime::UNIX_EPOCH;
+    let instant = if seconds >= 0 {
+        epoch.checked_add(magnitude)
+    } else {
+        epoch.checked_sub(magnitude)
+    };
+    instant.ok_or(Error::InvalidClock(seconds))
 }
 
 /// Render one compilation failure for [`Error::Compile`]: the diagnostic

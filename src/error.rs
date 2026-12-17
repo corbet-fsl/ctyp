@@ -24,6 +24,9 @@ pub enum Error {
         /// Zero-based position of the invalid font file.
         index: usize,
     },
+    /// The fixed clock is a time Typst cannot read a date from (years -9999 to 9999).
+    #[error("invalid fixed clock {0}: Typst reads dates from year -9999 to 9999")]
+    InvalidClock(i64),
     /// A package supplied a file that `ctyp` generates itself.
     #[error("package {package} must not supply the generated {path}")]
     GeneratedFile {
