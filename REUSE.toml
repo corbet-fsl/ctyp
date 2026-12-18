@@ -47,6 +47,7 @@ SPDX-License-Identifier = "FSL-1.1-ALv2"
 path = [
   "src/correspondence/mod.rs",
   "src/correspondence/typst.rs",
+  "src/correspondence/typst.toml",
   "src/correspondence/letter.typ",
   "src/correspondence/tables/README.md",
   "src/correspondence/tables/countries.json",

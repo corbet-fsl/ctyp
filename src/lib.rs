@@ -35,6 +35,11 @@ mod engine;
 mod error;
 #[cfg(feature = "engine")]
 mod files;
+// The tests that pin the Typst package of the letter rules to its version. They are written for
+// ctyp and live in their own file, apart from the files that came from `cletter`.
+#[cfg(all(test, feature = "correspondence"))]
+#[path = "correspondence/package.rs"]
+mod package_tests;
 #[cfg(feature = "correspondence")]
 pub mod paper;
 #[cfg(feature = "engine")]

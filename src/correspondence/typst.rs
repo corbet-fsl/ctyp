@@ -2,8 +2,7 @@
 //! run Typst in-process.
 //!
 //! The package is `letter.typ` with the two locale tables it reads (`tables/*.json`, the same
-//! files the Rust functions of [`super`] read) and a manifest written from the constants of the
-//! crate.
+//! files the Rust functions of [`super`] read) and its manifest, `typst.toml`.
 //! `letter.typ` imports the family packages `@preview/cnice`, `@preview/cdate` and
 //! `@preview/cink`, which their own crates embed. [`packages`] returns the letter-rules package
 //! together with those three, so a host registers the complete correspondence family with one
@@ -37,12 +36,14 @@ pub const NAMESPACE: &str = "preview";
 /// Package name.
 pub const NAME: &str = "cletter";
 
-/// Package version; the Typst package keeps its own version line, see [`super::package`].
-pub const VERSION: &str = super::package::VERSION;
+/// Package version; the Typst package keeps its own version line, which continues the one of
+/// `cletter`.
+pub const VERSION: &str = "0.6.0";
 
-/// The files of the package that are data on disk, as `(package-relative path, contents)`,
-/// sorted by path. The manifest (`typst.toml`) is added by [`packages`].
-pub(super) const FILES: &[(&str, &[u8])] = &[
+/// Package files as `(package-relative path, contents)`, sorted by path, exactly as on disk.
+/// Paths use `/` separators; `typst.toml` names the entrypoint. Hosts register [`packages`]
+/// instead, which pins the family imports to the resolved crate versions.
+pub(crate) const FILES: &[(&str, &[u8])] = &[
     ("letter.typ", include_bytes!("letter.typ")),
     ("tables.typ", include_bytes!("tables.typ")),
     (
@@ -50,6 +51,7 @@ pub(super) const FILES: &[(&str, &[u8])] = &[
         include_bytes!("tables/countries.json"),
     ),
     ("tables/locales.json", include_bytes!("tables/locales.json")),
+    ("typst.toml", include_bytes!("typst.toml")),
 ];
 
 /// Package specification for Typst imports: `@preview/cletter:<version>`.
@@ -110,7 +112,6 @@ pub fn packages() -> Vec<Package> {
         files: FILES
             .iter()
             .map(|&(path, bytes)| (path, pin_imports(bytes)))
-            .chain(super::package::manifest_file())
             .collect(),
     };
     std::iter::once(own)

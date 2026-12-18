@@ -1,0 +1,4 @@
+[package]
+name = "cletter"
+version = "0.6.0"
+entrypoint = "letter.typ"

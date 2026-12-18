@@ -28,7 +28,6 @@ pub use cnice::greet::{
 use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
-mod package;
 pub mod typst;
 
 #[derive(serde::Deserialize)]
