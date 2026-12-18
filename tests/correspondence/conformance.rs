@@ -1,9 +1,8 @@
 //! Conformance vectors: the executable contract every port of the letter rules runs.
 //!
-//! The vector files are `vectors/*.json` beside this file (see [`crate::vectors`]); each is a JSON
-//! array of objects with `name`, `fn`, the inputs and `expected`.
+//! The vector files are JSON arrays of objects with `name`, `fn`, the inputs and `expected`; the
+//! runner that reads them from disk is `runner.rs`.
 
-use crate::vectors::vector_files;
 use ctyp::correspondence::{
     apply_ortho, country_from_location, long_date, medium_date, month_year, normalize_language,
     normalize_locale_id, opening, orthography_issues, orthography_replacements,
@@ -14,7 +13,6 @@ use ctyp::correspondence::{
 ///
 /// # Panics
 /// If the vector's result differs from `expected`, or `fn` is unknown.
-#[allow(clippy::too_many_lines)]
 pub fn run_vector(file: &str, vector: &serde_json::Value) {
     let name = vector["name"].as_str().unwrap_or("<unnamed>");
     let context = format!("{file} :: {name}");
@@ -127,19 +125,4 @@ pub fn run_vector(file: &str, vector: &serde_json::Value) {
         .cloned()
         .unwrap_or(serde_json::Value::Null);
     assert_eq!(actual, expected, "{context}");
-}
-
-/// Run every vector file; returns how many vectors ran.
-///
-/// # Panics
-/// On the first failing vector.
-pub fn run_all() -> usize {
-    let mut count = 0;
-    for (file, vectors) in vector_files() {
-        for vector in &vectors {
-            run_vector(&file, vector);
-            count += 1;
-        }
-    }
-    count
 }

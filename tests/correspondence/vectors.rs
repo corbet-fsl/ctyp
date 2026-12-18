@@ -1,19 +1,27 @@
-//! The vector files `vectors/*.json` beside this file, parsed.
+//! The vector files, parsed: `vectors/*.json` (moved from the `cletter` crate, licensed with the
+//! letter rules) and `ctyp_vectors/*.json` (written for ctyp), both beside this file.
 
 use std::path::PathBuf;
 
+/// The directories that hold vector files, relative to this file's directory.
+const DIRECTORIES: [&str; 2] = ["vectors", "ctyp_vectors"];
+
 /// Every vector file as `(file name, parsed vectors)`, in name order.
 pub fn vector_files() -> Vec<(String, Vec<serde_json::Value>)> {
-    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/correspondence/vectors");
-    let mut paths: Vec<PathBuf> = std::fs::read_dir(&directory)
-        .expect("the vector directory exists")
-        .map(|entry| entry.expect("readable vector entry").path())
+    let base = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/correspondence");
+    let mut paths: Vec<PathBuf> = DIRECTORIES
+        .iter()
+        .flat_map(|directory| {
+            std::fs::read_dir(base.join(directory))
+                .expect("the vector directory exists")
+                .map(|entry| entry.expect("readable vector entry").path())
+        })
         .filter(|path| {
             path.extension()
                 .is_some_and(|extension| extension == "json")
         })
         .collect();
-    paths.sort();
+    paths.sort_by(|a, b| a.file_name().cmp(&b.file_name()));
     paths
         .into_iter()
         .map(|path| {
