@@ -52,7 +52,8 @@ type PackageFiles = Vec<(String, Vec<u8>)>;
 
 /// The runtime's typesetter: the embedded document fonts, the correspondence packages (the
 /// `Typesetter` registers them itself, the same set the native side has) and every package the
-/// caller added, and the fixed clock if there is one.
+/// caller added, each with the generated `correspondence.typ` (native
+/// `TypesetterBuilder::package_with_correspondence`), and the fixed clock if there is one.
 fn build_typesetter(
     packages: &[(String, PackageFiles)],
     fixed_clock: Option<i64>,
@@ -62,7 +63,7 @@ fn build_typesetter(
         builder = builder.fixed_clock(seconds);
     }
     for (spec, files) in packages {
-        builder = builder.package(spec, files.clone())?;
+        builder = builder.package_with_correspondence(spec, files.clone())?;
     }
     builder.build()
 }
@@ -137,7 +138,9 @@ impl Ctyp {
     /// Pin a virtual text source visible to every later compilation.
     ///
     /// Replaces any overlay already pinned at the same path, so repeated
-    /// asset uploads stay bounded.
+    /// asset uploads stay bounded. This is for Typst sources (`#import`, `#include`, the entry of
+    /// [`Ctyp::compile_entry`]). Data files a document reads, such as with `toml()` and `json()`,
+    /// go through [`Ctyp::add_binary`]: those functions read only the binary overlay.
     pub fn add_source(&mut self, path: String, content: String) {
         self.replace_overlay(path, Overlay::Source(content));
     }
@@ -156,6 +159,12 @@ impl Ctyp {
     /// `src/util.typ`) to `Uint8Array` bytes or strings; the manifest must name `spec` and a
     /// supplied entrypoint. Registering a spec that is already registered replaces it. The
     /// correspondence packages are registered at [`Ctyp::open`] and need no call.
+    ///
+    /// Every package also gets the generated `correspondence.typ`, as on the native side
+    /// (`TypesetterBuilder::package_with_correspondence`): a file of the package, or a style
+    /// package in it, writes `#import "correspondence.typ": *` and reaches the letter rules without
+    /// naming the version of the `@preview/cletter` package. A package that supplies a file of
+    /// that name itself is refused, naming the package and the path.
     ///
     /// The typesetter holds its packages from construction, so a registration builds a new one:
     /// the embedded fonts are parsed again and Typst's compilation cache starts empty. Register
@@ -452,6 +461,112 @@ mod tests {
         assert_eq!(document.page_count(), 1);
     }
 
+    const STYLE_MANIFEST: &str =
+        "[package]\nname = \"style\"\nversion = \"1.0.0\"\nentrypoint = \"lib.typ\"\n";
+
+    /// A style package whose entrypoint re-exports the generated `correspondence.typ` and nothing
+    /// else, the way a host's style package does.
+    fn style_files() -> Vec<(String, Vec<u8>)> {
+        vec![
+            ("typst.toml".to_owned(), STYLE_MANIFEST.as_bytes().to_vec()),
+            (
+                "lib.typ".to_owned(),
+                b"#import \"correspondence.typ\": *\n".to_vec(),
+            ),
+        ]
+    }
+
+    /// A document that imports the letter rules through the style package, with no import line of
+    /// the cletter package (and so no version) of its own.
+    const STYLE_DOCUMENT: &str = "#import \"@local/style:1.0.0\": closing\n\
+        #metadata(closing(\"de-ch\")) <probe>\n\
+        x";
+
+    /// The module arrives through `add_package`: a host's document typesets and reads the letter
+    /// rules through its style package, as on the native side.
+    pub(super) fn the_correspondence_module_arrives_through_add_package() {
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
+        runtime
+            .add_package_files("@local/style:1.0.0", style_files())
+            .expect("a style package that imports correspondence.typ registers");
+        let document = runtime
+            .compile(STYLE_DOCUMENT, "{}")
+            .expect("the document typesets without writing the cletter import itself");
+        assert_eq!(document.page_count(), 1);
+        let probe = crate::query_json(&document.document, "probe").expect("query succeeds");
+        assert_eq!(probe, [serde_json::json!("Freundliche Grüsse")]);
+    }
+
+    #[test]
+    fn native_the_correspondence_module_arrives_through_add_package() {
+        the_correspondence_module_arrives_through_add_package();
+    }
+
+    #[test]
+    fn add_package_refuses_a_package_that_supplies_the_generated_module() {
+        let mut runtime = Ctyp::open(None).expect("runtime opens");
+        let mut files = style_files();
+        files.push(("correspondence.typ".to_owned(), b"#let own = 1\n".to_vec()));
+        let fault = runtime
+            .add_package_files("@local/style:1.0.0", files)
+            .expect_err("a package must not carry the generated file");
+        assert!(
+            matches!(fault, crate::Error::GeneratedFile { ref package, path }
+                if package == "@local/style:1.0.0" && path == "correspondence.typ"),
+            "{fault}"
+        );
+        // The runtime keeps the packages it had and stays usable.
+        runtime
+            .add_package_files("@local/style:1.0.0", style_files())
+            .expect("a good style package still registers");
+        assert_eq!(
+            runtime
+                .compile(STYLE_DOCUMENT, "{}")
+                .expect("compiles")
+                .page_count(),
+            1
+        );
+    }
+
+    /// `toml()` and `json()` read the binary overlay: a file added with `add_binary` is data, a
+    /// file added with `add_source` is a Typst source and is not.
+    pub(super) fn data_files_go_through_add_binary() {
+        let document_for = |add: fn(&mut Ctyp)| {
+            let mut runtime = Ctyp::open(None).expect("runtime opens");
+            add(&mut runtime);
+            runtime.compile_with(
+                "main.typ",
+                Some(
+                    "#let t = toml(\"/data.toml\")\n#let j = json(\"/data.json\")\n\
+                     #metadata((t.answer, j.answer)) <probe>\nx",
+                ),
+                "{}",
+            )
+        };
+        let as_binary = document_for(|runtime| {
+            runtime.add_binary("/data.toml".to_owned(), b"answer = 42\n".to_vec());
+            runtime.add_binary("/data.json".to_owned(), b"{\"answer\": 7}".to_vec());
+        })
+        .unwrap_or_else(|fault| panic!("data added with add_binary reads: {fault}"));
+        assert_eq!(
+            crate::query_json(&as_binary.document, "probe").expect("query succeeds"),
+            [serde_json::json!([42, 7])]
+        );
+        let as_source = document_for(|runtime| {
+            runtime.add_source("/data.toml".to_owned(), "answer = 42\n".to_owned());
+            runtime.add_source("/data.json".to_owned(), "{\"answer\": 7}".to_owned());
+        });
+        assert!(
+            as_source.is_err(),
+            "data added with add_source is not read by toml() and json()"
+        );
+    }
+
+    #[test]
+    fn native_data_files_go_through_add_binary() {
+        data_files_go_through_add_binary();
+    }
+
     #[test]
     fn compile_entry_error_names_an_entry_that_was_never_added() {
         let runtime = Ctyp::open(None).expect("runtime opens");
@@ -639,6 +754,64 @@ mod wasm_tests {
                 1
             );
         }
+    }
+
+    #[wasm_bindgen_test]
+    fn wasm_the_correspondence_module_arrives_through_add_package() {
+        super::tests::the_correspondence_module_arrives_through_add_package();
+    }
+
+    #[wasm_bindgen_test]
+    fn wasm_add_package_from_a_javascript_object_gets_the_correspondence_module() {
+        let files = js_sys::Object::new();
+        js_sys::Reflect::set(
+            &files,
+            &"typst.toml".into(),
+            &js_sys::Uint8Array::from(
+                b"[package]\nname = \"style\"\nversion = \"1.0.0\"\nentrypoint = \"lib.typ\"\n"
+                    .as_slice(),
+            ),
+        )
+        .expect("set manifest");
+        js_sys::Reflect::set(
+            &files,
+            &"lib.typ".into(),
+            &"#import \"correspondence.typ\": *".into(),
+        )
+        .expect("set lib");
+        let mut runtime = super::Ctyp::open(None).expect("opens");
+        runtime
+            .add_package("@local/style:1.0.0", files.as_ref())
+            .expect("registers from a JavaScript object");
+        // A host that also writes the file itself is refused with a string error, and nothing is lost.
+        js_sys::Reflect::set(&files, &"correspondence.typ".into(), &"#let own = 1".into())
+            .expect("set own module");
+        let thrown = runtime
+            .add_package("@local/style:1.0.0", files.as_ref())
+            .expect_err("throws");
+        assert!(
+            thrown
+                .as_string()
+                .expect("string error")
+                .contains("correspondence.typ")
+        );
+        runtime.add_source(
+            "/e.typ".to_owned(),
+            "#import \"@local/style:1.0.0\": closing\n#metadata(closing(\"de-ch\")) <probe>\nx"
+                .to_owned(),
+        );
+        assert_eq!(
+            runtime
+                .compile_entry("/e.typ", "{}")
+                .expect("typesets without the cletter import line")
+                .page_count(),
+            1
+        );
+    }
+
+    #[wasm_bindgen_test]
+    fn wasm_data_files_go_through_add_binary() {
+        super::tests::data_files_go_through_add_binary();
     }
 
     #[wasm_bindgen_test]

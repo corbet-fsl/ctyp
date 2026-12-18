@@ -41,6 +41,11 @@ Breaking changes, each with what to do:
   check for them are gone, and so are the browser runtime's exports `normalizeLocaleId`, `opening`, `subject`, `salutation`,
   `closing`, `applyOrtho`, `paperForLocale` and `ctypVersions()`. The letter rules are in the Rust crate
   (`ctyp::correspondence`); the published versions of `@corbet-labs/cletter` and of `@corbet-labs/ctyp` 0.2.x remain.
+- **Wasm face: `Ctyp.add_package` gives every package the generated `correspondence.typ`, as native
+  `package_with_correspondence` does.** A style package writes `#import "correspondence.typ": *` and reaches the letter rules
+  without naming the version of `@preview/cletter`, so a host keeps no copy of that version. A package that already supplies a
+  file named `correspondence.typ` is now refused, as on the native side, with an error naming the package and the path (the
+  runtime keeps the packages it had): a host that wrote that file itself drops it.
 - **The browser runtime and the Python binding build through `Typesetter`**, so Typst code they compile can import the
   letter-rules package; the Python `Engine(fonts=[...])` still compiles with exactly the fonts it is given.
 
@@ -57,6 +62,8 @@ Added:
 - `fonts::Pack`.
 - `Limits::max_svg_bytes`: bounds one exported SVG page with `Error::Limit`. It is unbounded (`usize::MAX`) until the
   application sets it; no other default changed.
+- Wasm docs: `add_source` pins Typst sources; the data files a document reads with `toml()` and `json()` go through
+  `add_binary`. Wasm32 tests pin both.
 - Every correspondence conformance vector is also asserted inside the Typst package (`tests/correspondence_typst.rs`), so the
   Typst code and the Rust functions cannot drift apart, key order of the country table included.
 
