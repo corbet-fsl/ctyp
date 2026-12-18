@@ -24,7 +24,9 @@ ctyp/
 │   ├── correspondence/           the letter rules: Rust functions, locale tables, Typst package
 │   │   ├── mod.rs                locale resolution, opening, subject, orthography, advisories
 │   │   ├── typst.rs              the letter-rules package and its family, as embedded data
-│   │   ├── letter.typ            the Typst module (reads the same tables as the Rust code)
+│   │   ├── package.rs            the package's own version line, its manifest and the test that pins its files
+│   │   ├── letter.typ            the Typst module
+│   │   ├── tables.typ            reads the same tables as the Rust code, for letter.typ
 │   │   └── tables/*.json         ONE copy of each table
 │   ├── engine.rs, files.rs       the closed engine and its capability-limited files
 │   ├── config.rs                 Limits, requests, diagnostics policy
@@ -172,7 +174,7 @@ v1-compatible. Product contracts remain with their products.
 The Typst package of the letter rules is `@preview/cletter`. It keeps its own version line, which
 continues the one of the crate it came from (0.6.0 is the first release inside ctyp) and never follows
 the version of `ctyp`; a test fails when a file of the package changes without a new entry in its
-release table. Its manifest is written from the constants of `src/correspondence/typst.rs`, and its
+release table. Its manifest is written from the constants of `src/correspondence/package.rs`, and its
 imports of the family packages are pinned to the versions Cargo resolved.
 
 ## 6. Fonts

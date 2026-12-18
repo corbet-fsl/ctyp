@@ -11,13 +11,15 @@ Breaking changes, each with what to do:
 - **The letter rules are part of `ctyp`; the `cletter` crate is no longer a dependency.** `ctyp::correspondence` has the
   same functions as before (the three family crates cnice, cdate and cink are direct dependencies now), and its source and
   tables live in `src/correspondence`. The moved files keep the licence identifier they had in `cletter`; `REUSE.toml`
-  lists them one by one. Nothing to change in a caller of the functions.
+  lists them one by one; what was written for `ctyp` (the version line and manifest of the Typst package, the test that
+  pins its files, the loader of the vectors, four vectors of ambiguous locations) lives in files of its own under the
+  licence of the crate. Nothing to change in a caller of the functions.
 - **`ctyp::CLETTER_VERSION` is gone.** The letter rules are released with `ctyp`; their Typst package has its own version
   (`ctyp::correspondence::typst::VERSION`).
 - **The Typst package of the letter rules keeps its name, `@preview/cletter`, and continues its own version line: 0.6.0.** It
   never follows the version of `ctyp`; a test fails when a file of the package changes without a new version. The package
-  reads the two locale tables as JSON files (`tables/locales.json`, `tables/countries.json`) instead of a generated `.typ`
-  copy, its manifest is written from the constants of the crate, and `correspondence::typst::FILES` is gone (`packages()`
+  reads the two locale tables as JSON files (`tables/locales.json`, `tables/countries.json`, loaded by a small
+  `tables.typ`) instead of a generated `.typ` copy, its manifest is written from the constants of the crate, and `correspondence::typst::FILES` is gone (`packages()`
   returns the files). `correspondence_module()` names the package, so callers need no change; Typst code that spelled
   `@preview/cletter:0.5.1` by hand must follow `correspondence::typst::spec()`.
 - **`ctyp::correspondence::conformance` is gone.** It was reachable only with the `conformance` feature of `cletter`. The

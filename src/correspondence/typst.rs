@@ -2,7 +2,8 @@
 //! run Typst in-process.
 //!
 //! The package is `letter.typ` with the two locale tables it reads (`tables/*.json`, the same
-//! files the Rust functions of [`super`] read) and a manifest written from the constants below.
+//! files the Rust functions of [`super`] read) and a manifest written from the constants of the
+//! crate.
 //! `letter.typ` imports the family packages `@preview/cnice`, `@preview/cdate` and
 //! `@preview/cink`, which their own crates embed. [`packages`] returns the letter-rules package
 //! together with those three, so a host registers the complete correspondence family with one
@@ -36,19 +37,14 @@ pub const NAMESPACE: &str = "preview";
 /// Package name.
 pub const NAME: &str = "cletter";
 
-/// Package version. The package keeps its own version line, which continues the one of the
-/// `cletter` crate it came from (last release 0.5.1) and never follows the version of `ctyp`.
-/// Whoever changes a file of the package sets the next version here and records it in the
-/// `RELEASES` table of the tests, which fails otherwise.
-pub const VERSION: &str = "0.6.0";
-
-/// Package-relative path of the entrypoint.
-const ENTRYPOINT: &str = "letter.typ";
+/// Package version; the Typst package keeps its own version line, see [`super::package`].
+pub const VERSION: &str = super::package::VERSION;
 
 /// The files of the package that are data on disk, as `(package-relative path, contents)`,
-/// sorted by path. The manifest (`typst.toml`) is written by [`own_files`], after the last one.
-const FILES: &[(&str, &[u8])] = &[
-    (ENTRYPOINT, include_bytes!("letter.typ")),
+/// sorted by path. The manifest (`typst.toml`) is added by [`packages`].
+pub(super) const FILES: &[(&str, &[u8])] = &[
+    ("letter.typ", include_bytes!("letter.typ")),
+    ("tables.typ", include_bytes!("tables.typ")),
     (
         "tables/countries.json",
         include_bytes!("tables/countries.json"),
@@ -102,29 +98,6 @@ const FAMILY: [Family; 3] = [
     },
 ];
 
-/// The manifest of the package, from the constants of this module.
-fn manifest() -> String {
-    format!(
-        "[package]\nname = \"{NAME}\"\nversion = \"{VERSION}\"\nentrypoint = \"{ENTRYPOINT}\"\n"
-    )
-}
-
-/// The files of the letter-rules package, sorted by path, with the family imports pinned.
-fn own_files() -> Vec<(&'static str, Cow<'static, [u8]>)> {
-    FILES
-        .iter()
-        .map(|&(path, bytes)| {
-            let bytes = if path == ENTRYPOINT {
-                pin_imports(bytes)
-            } else {
-                Cow::Borrowed(bytes)
-            };
-            (path, bytes)
-        })
-        .chain([("typst.toml", Cow::Owned(manifest().into_bytes()))])
-        .collect()
-}
-
 /// The letter-rules package followed by cnice, cdate and cink: everything a Typst world needs to
 /// import [`spec`]. The family imports are pinned to the linked crate versions (see
 /// [Import versions](self#import-versions)).
@@ -134,7 +107,11 @@ fn own_files() -> Vec<(&'static str, Cow<'static, [u8]>)> {
 pub fn packages() -> Vec<Package> {
     let own = Package {
         spec: spec(),
-        files: own_files(),
+        files: FILES
+            .iter()
+            .map(|&(path, bytes)| (path, pin_imports(bytes)))
+            .chain(super::package::manifest_file())
+            .collect(),
     };
     std::iter::once(own)
         .chain(FAMILY.iter().map(|family| {
@@ -198,7 +175,7 @@ mod tests {
         let (_, bytes) = package
             .files
             .iter()
-            .find(|(path, _)| *path == ENTRYPOINT)
+            .find(|(path, _)| *path == "letter.typ")
             .expect("letter.typ is registered");
         String::from_utf8(bytes.to_vec()).expect("letter.typ is UTF-8")
     }
@@ -209,81 +186,6 @@ mod tests {
             cdate::typst::spec(),
             cink::typst::spec(),
         ]
-    }
-
-    /// Every released version of the package with the SHA-256 of its files (path, length and
-    /// bytes of each, in path order, before the family imports are pinned), oldest first.
-    const RELEASES: &[(&str, &str)] = &[(
-        "0.6.0",
-        "f51f61058d4099cb0d8ca9fb46802bd8893e244019503952f507232254ea375f",
-    )];
-
-    fn digest_of_files() -> String {
-        use sha2::{Digest, Sha256};
-        use std::fmt::Write as _;
-        let mut hasher = Sha256::new();
-        for (path, bytes) in FILES {
-            hasher.update(path.as_bytes());
-            hasher.update(b"\0");
-            hasher.update(bytes.len().to_string().as_bytes());
-            hasher.update(b"\0");
-            hasher.update(bytes);
-        }
-        hasher
-            .finalize()
-            .iter()
-            .fold(String::new(), |mut hex, byte| {
-                write!(hex, "{byte:02x}").expect("writing to a string cannot fail");
-                hex
-            })
-    }
-
-    #[test]
-    fn the_package_files_never_change_without_a_new_version() {
-        let numbers = |version: &str| -> Vec<u64> {
-            version
-                .split('.')
-                .map(|part| part.parse().expect("numeric version"))
-                .collect()
-        };
-        let versions: Vec<Vec<u64>> = RELEASES
-            .iter()
-            .map(|(version, _)| numbers(version))
-            .collect();
-        assert!(
-            versions.windows(2).all(|pair| pair[0] < pair[1]),
-            "RELEASES lists strictly rising versions"
-        );
-        assert!(
-            numbers(RELEASES[0].0) > numbers("0.5.1"),
-            "the line continues cletter's last release, 0.5.1"
-        );
-        let (version, digest) = RELEASES.last().expect("one release at least");
-        assert_eq!(
-            *version, VERSION,
-            "VERSION is the last entry of RELEASES: add the new version there"
-        );
-        assert_eq!(
-            *digest,
-            digest_of_files(),
-            "the files of the package changed: set the next VERSION and append \
-             (version, digest) to RELEASES"
-        );
-    }
-
-    #[test]
-    fn manifest_names_this_package_and_an_embedded_entrypoint() {
-        let manifest = manifest();
-        assert!(manifest.contains(&format!("name = \"{NAME}\"")));
-        assert!(manifest.contains(&format!("version = \"{VERSION}\"")));
-        assert!(manifest.contains(&format!("entrypoint = \"{ENTRYPOINT}\"")));
-        assert_eq!(spec(), format!("@preview/cletter:{VERSION}"));
-        let own = &packages()[0];
-        assert!(own.files.iter().any(|(path, _)| *path == ENTRYPOINT));
-        let paths: Vec<&str> = own.files.iter().map(|(path, _)| *path).collect();
-        let mut sorted = paths.clone();
-        sorted.sort_unstable();
-        assert_eq!(paths, sorted, "package files are sorted by path");
     }
 
     #[test]
@@ -310,7 +212,7 @@ mod tests {
     #[test]
     fn family_imports_name_exactly_the_registered_packages() {
         let source = std::str::from_utf8(FILES[0].1).expect("letter.typ is UTF-8");
-        assert_eq!(FILES[0].0, ENTRYPOINT);
+        assert_eq!(FILES[0].0, "letter.typ");
         let registered = imports(&letter(&packages()[0]));
         let mut seen = registered.clone();
         seen.sort();

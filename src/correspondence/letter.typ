@@ -1,9 +1,7 @@
-// The locale tables are the two JSON files beside this one: the Rust functions read the very same
-// files, so there is one copy of each table.
-#let locales-table = json("tables/locales.json")
-#let countries-table = json("tables/countries.json")
-// Family packages at the minimum versions Cargo.toml requires. Rust hosts register them with
-// ctyp::correspondence::typst::packages(), which pins these imports to the versions Cargo resolved.
+#import "tables.typ": locales-table, countries-table
+// Family packages at the minimum versions Cargo.toml requires. Rust hosts
+// register them with ctyp::correspondence::typst::packages(), which pins these imports
+// to the versions Cargo resolved.
 #import "@preview/cnice:0.1.3": farewell as cnice-farewell, greet as cnice-greet
 #import cnice-greet: salutation-last-name, salutation-honorific, salutation-titles, salutation-surname, recipient-salutation-warning, honorific-warning, is-supported
 #import cnice-farewell: closing, available-locales
