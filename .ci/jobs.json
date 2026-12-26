@@ -2,7 +2,7 @@
   "schema": 1,
   "generator": "ccid render v1",
   "tool_revision": "",
-  "manifest_sha256": "f91a378029e7daeb3b158fa820d52416651aea25dc93645a50e702d964dd5205",
+  "manifest_sha256": "f735dfd035f0f1a9860fc6208d63472569efef02d1c33e9e4e89f65797f9aaa5",
   "jobs": {
     "release": {
       "job": "release",
@@ -45,8 +45,7 @@
       ],
       "workflow": "ci",
       "command": [
-        "bash",
-        ".ci/run-cached.sh"
+        "ccid:run-declared-checks"
       ],
       "runs_on": "linux",
       "archive_inputs": true

@@ -22,6 +22,7 @@ cache_tools = [["rustc", "-vV"], ["cargo", "--version"], ["python3", "--version"
 cache_env = ["CI_PYTHON"]
 
 [checks.portable-paths]
+cache = false  # run fresh, as the job script did (`ccid check`)
 kind = "commands"
 commands = [["ccid", "portable-paths", "--mode", "enforce"]]
 
@@ -59,6 +60,13 @@ registries = ["crates", "npm"]
 build = ["release-build"]
 notes = "CHANGELOG.md"
 
+# The job's persistent environment, set up by ccid (moon and proto always). Two runs of this repository run at the same time.
+[runtime]
+tools = ["bun", "nodejs", "reuse", "actionlint", "shellcheck", "python313", "uv"]
+
+[toolchain]
+targets = ["stable:wasm32-unknown-unknown"]
+
 [render]
 render_schema = 3
 [jobs.verify]
@@ -66,5 +74,5 @@ scheduler = "forgejo"
 runs_on = "linux"
 checks = ["quality", "test", "python", "javascript", "license", "portable-paths"]
 workflow = "ci"
-command = ["bash", ".ci/run-cached.sh"]
+command = ["ccid:run-declared-checks"]
 
