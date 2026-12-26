@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Julian Y. Richard Corbet
 # SPDX-License-Identifier: FSL-1.1-ALv2
 set -euo pipefail
+export CARGO_TERM_COLOR="${CARGO_TERM_COLOR:-always}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 ci_root=$PWD
@@ -86,10 +87,18 @@ python_checks() (
   ci_python=${CI_PYTHON:-python3}
   ci_venv=$(mktemp -d "${TMPDIR:-/tmp}/ctyp-python.XXXXXX")
   trap 'rm -rf -- "$ci_venv"' EXIT
-  uv venv --python "$ci_python" "$ci_venv"
-  uv pip install --python "$ci_venv/bin/python" 'maturin==1.15.0' 'pytest==9.1.1'
+  # CI requires uv exactly 0.12.5: any other version is replaced by a hash-checked copy in a venv of this run.
+  if [ "$(uv --version 2>/dev/null | awk '{print $2}')" != 0.12.5 ]; then
+    printf 'uv==0.12.5 --hash=sha256:3e195ccf1ed60c8bb24a6447ce306441a4181d54b602407e09bc56e963911c15\n' > "$ci_venv/uv-pin.txt"
+    python3 -m venv "$ci_venv/uv"
+    "$ci_venv/uv/bin/python" -m pip install --require-hashes -r "$ci_venv/uv-pin.txt"
+    PATH="$ci_venv/uv/bin:$PATH"
+  fi
+  [ "$(uv --version | awk '{print $2}')" = 0.12.5 ] || { echo "CI requires uv exactly 0.12.5, got: $(uv --version)" >&2; exit 2; }
+  uv venv --python "$ci_python" "$ci_venv/env"
+  uv pip install --python "$ci_venv/env/bin/python" 'maturin==1.15.0' 'pytest==9.1.1'
   # shellcheck source=/dev/null # The virtual environment creates this file.
-  source "$ci_venv/bin/activate"
+  source "$ci_venv/env/bin/activate"
   python --version
   maturin develop --locked
   pytest tests/ -q
