@@ -2,8 +2,8 @@
 //! `ctyp`: safe, deterministic, embedded Typst for Rust applications.
 //!
 //! One crate holds the closed Typst engine and everything a document maker builds on it. It is
-//! the only typesetting crate an application imports: the letter rules are part of it
-//! ([`correspondence`]), so nobody depends on a second crate for them.
+//! the only typesetting crate an application imports: the letter rules of `cletter` are
+//! re-exported under [`correspondence`], so nobody depends on `cletter` directly.
 //!
 //! The default features hold everything. `default-features = false, features =
 //! ["correspondence"]` gives the letter rules and [`paper`] alone, without the Typst engine; every
@@ -15,7 +15,7 @@
 //! - [`paper`]: paper sizes with their Typst names and dimensions;
 //! - [`blocks`]: the generated Typst module a package of yours imports to reach the letter rules;
 //! - [`correspondence`]: salutations, closings, openings, subjects, dates, orthography, signature
-//!   images (with cnice, cdate and cink);
+//!   images (re-exported from `cletter`, with cnice, cdate and cink);
 //! - [`Typesetter`]: the one entry for a document maker: an engine with the document fonts and
 //!   the correspondence packages registered, extended through its builder;
 //! - [`measure`]: the measure-v1 text measurement client (feature `measure`);
@@ -35,11 +35,6 @@ mod engine;
 mod error;
 #[cfg(feature = "engine")]
 mod files;
-// The tests that pin the Typst package of the letter rules to its version. They are written for
-// ctyp and live in their own file, apart from the files that came from `cletter`.
-#[cfg(all(test, feature = "correspondence"))]
-#[path = "correspondence/package.rs"]
-mod package_tests;
 #[cfg(feature = "correspondence")]
 pub mod paper;
 #[cfg(feature = "engine")]

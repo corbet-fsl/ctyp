@@ -39,33 +39,3 @@ SPDX-License-Identifier = "OFL-1.1"
 path = "LICENSES/FSL-1.1-ALv2.txt"
 SPDX-FileCopyrightText = "2026 Julian Y. Richard Corbet"
 SPDX-License-Identifier = "FSL-1.1-ALv2"
-
-# The letter rules moved here from the cletter crate keep the licence they have in their source
-# repository. Only the moved files are listed; code written for ctyp (the loader of the vectors and
-# the Typst test) follows the blanket annotation above.
-[[annotations]]
-path = [
-  "src/correspondence/mod.rs",
-  "src/correspondence/typst.rs",
-  "src/correspondence/typst.toml",
-  "src/correspondence/letter.typ",
-  "src/correspondence/tables/README.md",
-  "src/correspondence/tables/countries.json",
-  "src/correspondence/tables/locales.json",
-  "tests/correspondence/conformance.rs",
-  "tests/correspondence/vectors/*.json",
-]
-precedence = "override"
-SPDX-FileCopyrightText = "2026 Julian Y. Richard Corbet"
-SPDX-License-Identifier = "LGPL-3.0-only WITH LGPL-3.0-linking-exception"
-
-[[annotations]]
-path = "LICENSES/LGPL-3.0-only.txt"
-SPDX-FileCopyrightText = "2007 Free Software Foundation, Inc."
-SPDX-License-Identifier = "LGPL-3.0-only"
-
-[[annotations]]
-path = "LICENSES/LGPL-3.0-linking-exception.txt"
-precedence = "override"
-SPDX-FileCopyrightText = "Canonical"
-SPDX-License-Identifier = "LGPL-3.0-linking-exception"

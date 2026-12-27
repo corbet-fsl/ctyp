@@ -8,22 +8,11 @@ crate, which `ctyp` absorbed in 0.2.0.
 
 Breaking changes, each with what to do:
 
-- **The letter rules are part of `ctyp`; the `cletter` crate is no longer a dependency.** `ctyp::correspondence` has the
-  same functions as before (the three family crates cnice, cdate and cink are direct dependencies now), and its source and
-  tables live in `src/correspondence`. The moved files keep the licence identifier they had in `cletter`; `REUSE.toml`
-  lists them one by one; what was written for `ctyp` (the test that pins the files of the Typst package to its version, the
-  loader of the vectors, four vectors of ambiguous locations) lives in files of its own under the
-  licence of the crate. Nothing to change in a caller of the functions.
-- **`ctyp::CLETTER_VERSION` is gone.** The letter rules are released with `ctyp`; their Typst package has its own version
-  (`ctyp::correspondence::typst::VERSION`).
-- **The Typst package of the letter rules keeps its name, `@preview/cletter`, and continues its own version line: 0.6.0.** It
-  never follows the version of `ctyp`; a test fails when a file of the package changes without a new version. The package
-  reads the two locale tables as JSON files (`tables/locales.json`, `tables/countries.json`, loaded by a small
-  `tables.typ`) instead of a generated `.typ` copy, its manifest is the file `typst.toml` of the crate, and `correspondence::typst::FILES` is gone (`packages()`
-  returns the files). `correspondence_module()` names the package, so callers need no change; Typst code that spelled
-  `@preview/cletter:0.5.1` by hand must follow `correspondence::typst::spec()`.
-- **`ctyp::correspondence::conformance` is gone.** It was reachable only with the `conformance` feature of `cletter`. The
-  vectors and their runner are part of the test suite (`tests/correspondence`).
+- **The letter rules live in `cletter` 0.6.0 again; `ctyp` depends on `cletter` instead of carrying a copy.**
+  `cletter = "0.6.0"` is an optional dependency behind the `correspondence` feature, and `ctyp::correspondence`
+  re-exports it unchanged (including `@preview/cletter:0.6.0` and its family Typst packages). The copied source,
+  tables, Typst files, copied vectors and LGPL licence files are removed; `serde` and `serde_json` move to the
+  `engine` feature. `ctyp::CLETTER_VERSION` remains gone.
 - **`Typesetter::pdf(document)` and `Typesetter::pdf_normalized(document)` take no timestamp.** Set it once with
   `TypesetterBuilder::pdf_timestamp(source_date_epoch)` (the Unix epoch by default); `typesetter.engine().pdf(document,
   epoch)` is the explicit form.
@@ -64,8 +53,6 @@ Added:
   application sets it; no other default changed.
 - Wasm docs: `add_source` pins Typst sources; the data files a document reads with `toml()` and `json()` go through
   `add_binary`. Wasm32 tests pin both.
-- Every correspondence conformance vector is also asserted inside the Typst package (`tests/correspondence_typst.rs`), so the
-  Typst code and the Rust functions cannot drift apart, key order of the country table included.
 
 Changed:
 
@@ -74,7 +61,6 @@ Changed:
 - README and ARCHITECTURE name no product but one line of the README. The typst-parity fixtures are renamed (`dense-en`,
   `dense-de-ch`, `letter-en`, `letter-de-ch`) and their text is invented: same structure, same word lengths and capitalisation,
   same accented letters in the same places, same page counts; all their render digests are regenerated.
-- The Python binding's `Cargo.lock` no longer lists `cletter`.
 
 ## 0.3.0
 

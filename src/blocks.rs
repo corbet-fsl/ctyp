@@ -14,8 +14,8 @@ pub fn correspondence_module() -> String {
     format!("#import \"{}\": *\n", crate::correspondence::typst::spec())
 }
 
-/// Register the Typst packages embedded in this crate (the letter rules, cnice, cdate and cink),
-/// served from memory.
+/// Register the Typst packages embedded in `cletter` (cletter, cnice, cdate and cink), served
+/// from memory.
 #[cfg(feature = "document-fonts")]
 pub(crate) fn with_correspondence_packages(builder: EngineBuilder) -> Result<EngineBuilder> {
     let mut builder = builder;

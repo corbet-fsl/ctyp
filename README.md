@@ -18,7 +18,7 @@ Used by CareerVector, the slide tool and the other document makers of the house.
 | `fonts` | the embedded OFL document fonts (`documents()`, `archivo()`) and the `Pack` a typesetter starts with |
 | `paper` | `Paper` (A4, A5, US Letter, US Legal): Typst names, mm/pt sizes, locale default |
 | `blocks` | the generated correspondence Typst module (`correspondence_module()`) a package of yours imports |
-| `correspondence` | the letter rules: salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed; the source of the former `cletter` crate lives here) |
+| `correspondence` | the letter rules: salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed; re-exports `cletter`, where the letter rules live) |
 | `measure` | measure-v1 text measurement (feature `measure`) |
 | `pdf` | deterministic PDF export and locale-identifier normalization (features `pdf`, `pdf-normalize`) |
 

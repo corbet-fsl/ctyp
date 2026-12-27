@@ -329,6 +329,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "cletter"
+version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "20ce891f600ec9849c761faacf28a4dc022b904d53b9bc520511e8c004d30fc6"
+dependencies = [
+ "cdate",
+ "cink",
+ "cnice",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "cnice"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -505,9 +518,7 @@ dependencies = [
 name = "ctyp"
 version = "0.3.0"
 dependencies = [
- "cdate",
- "cink",
- "cnice",
+ "cletter",
  "js-sys",
  "lopdf",
  "regex",
