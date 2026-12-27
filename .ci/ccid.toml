@@ -62,7 +62,9 @@ notes = "CHANGELOG.md"
 
 # The job's persistent environment, set up by ccid (moon and proto always). Two runs of this repository run at the same time.
 [runtime]
-tools = ["bun", "nodejs", "reuse", "actionlint", "shellcheck", "python313", "uv"]
+# gcc from the same package set as python313: the Python extension must link against the C library that Python runs on.
+# Without it the build takes the host compiler, whose C library may be newer, and the module does not load.
+tools = ["bun", "nodejs", "reuse", "actionlint", "shellcheck", "python313", "uv", "gcc"]
 
 [toolchain]
 targets = ["stable:wasm32-unknown-unknown"]
