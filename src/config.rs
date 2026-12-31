@@ -39,7 +39,8 @@ pub struct Limits {
     /// a value: the number is the application's.
     pub max_svg_bytes: usize,
     /// Maximum steps of one [`Engine::layout`](crate::Engine::layout) walk: the items of the
-    /// pages it visits and the boxes they widen. It bounds the time and the memory of the walk.
+    /// pages it visits, the boxes they widen, and the length of long text and curves. It bounds the time and the
+    /// memory of the walk.
     pub max_layout_items: usize,
 }
 

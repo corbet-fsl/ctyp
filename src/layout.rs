@@ -11,6 +11,7 @@ use typst::layout::{Frame, FrameItem, Inherit, Point, Size, Transform};
 use typst::model::Destination;
 use typst::pdf::ArtifactElem;
 use typst::text::{FontStyle as TypstStyle, Tag as FontTag, TextItem};
+use typst::visualize::Geometry;
 
 use crate::{Document, Engine, Error, Result};
 
@@ -83,6 +84,9 @@ pub enum LinkTarget {
     Address(String),
     /// A point in the document: what `#link(<label>)`, a reference, an outline entry or a
     /// footnote mark leads to.
+    ///
+    /// Read it with `..`: a later release may say more about the place.
+    #[non_exhaustive]
     Point {
         /// Zero-based page.
         page: usize,
@@ -209,6 +213,7 @@ fn walk(document: &Document, max_items: usize) -> Result<Layout> {
         walker.register(&page.frame)?;
     }
     walker.open.clear();
+    walker.artifacts.clear();
     let mut pages = Vec::new();
     for (number, page) in document.pages().iter().enumerate() {
         walker.page = number;
@@ -395,11 +400,18 @@ impl Walker<'_> {
                     self.open = outside;
                 }
                 FrameItem::Text(item) => self.run(item, position, transform)?,
-                FrameItem::Shape(shape, _) => {
+                // Measuring a shape walks its whole curve, and Typst may put one curve on many
+                // pages: measure only when an element is open to take the box, and count the
+                // segments against the limit first.
+                FrameItem::Shape(shape, _) if !self.open.is_empty() => {
+                    if let Geometry::Curve(curve) = &shape.geometry {
+                        self.charge(curve.0.len() / 16)?;
+                    }
                     let bounds = shape.bbox(true);
                     let size = Size::new(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y);
                     self.draw(corners(position + bounds.min, size, transform))?;
                 }
+                FrameItem::Shape(..) => {}
                 FrameItem::Image(_, size, _) => {
                     self.draw(corners(position, *size, transform))?;
                 }
@@ -479,6 +491,9 @@ impl Walker<'_> {
     }
 
     fn run(&mut self, item: &TextItem, position: Point, transform: Transform) -> Result<()> {
+        // A run is read glyph by glyph and its text is copied into the result, and Typst may
+        // repeat one long run on many pages: count its length against the limit before the work.
+        self.charge((item.glyphs.len() + item.text.len()) / 32)?;
         let metrics = item.font.metrics();
         let up = metrics.ascender.at(item.size);
         // The descender is negative: below the baseline.

@@ -488,6 +488,10 @@ fn collect_faults(
     diagnostics: &[typst::diag::SourceDiagnostic],
     faults: &mut Vec<Fault>,
 ) {
+    // Reading the world also ages the compile cache, so do not ask for it with nothing to read.
+    if diagnostics.is_empty() {
+        return;
+    }
     // Without a world there is nothing to read places from; the caller still has the error.
     let _ = engine.with_world(source, |world| {
         faults.extend(

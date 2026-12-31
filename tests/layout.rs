@@ -223,13 +223,40 @@ fn a_link_to_an_address_has_its_area_and_the_address() {
 }
 
 #[test]
+fn one_long_run_of_text_counts_with_its_length_against_the_limit() {
+    let mut limits = Limits::default();
+    limits.max_layout_items = 100;
+    let engine = Engine::builder()
+        .fonts(fonts::documents())
+        .limits(limits)
+        .source(
+            "main.typ",
+            "#set page(width: auto, height: auto)\n#(\"a\" * 4000) <all>\n".to_owned(),
+        )
+        .unwrap()
+        .build()
+        .unwrap();
+    let output = engine.compile(CompileRequest::new("main.typ")).unwrap();
+    assert!(matches!(
+        engine.layout(&output.document),
+        Err(Error::Limit {
+            limit_name: "layout items",
+            ..
+        })
+    ));
+}
+
+#[test]
 fn a_link_to_a_heading_on_another_page_leads_to_its_point() {
     let layout =
         layout_of("#link(<terms>)[See the terms.]\n#pagebreak()\n#v(50pt)\n= Terms <terms>\n");
     let [link] = &layout.pages[0].links[..] else {
         panic!("{:?}", layout.pages[0].links);
     };
-    let LinkTarget::Point { page, x_pt, y_pt } = link.target else {
+    let LinkTarget::Point {
+        page, x_pt, y_pt, ..
+    } = link.target
+    else {
         panic!("{link:?}");
     };
     let heading = only(one(&layout, "terms"));
