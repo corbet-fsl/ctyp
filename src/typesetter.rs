@@ -4,8 +4,8 @@ use std::path::PathBuf;
 use crate::blocks::{CORRESPONDENCE_MODULE, correspondence_module, with_correspondence_packages};
 use crate::fonts::Pack;
 use crate::{
-    CompileOutput, CompileReport, CompileRequest, Document, Engine, EngineBuilder, Error, Limits,
-    Result,
+    CompileOutput, CompileReport, CompileRequest, Diagnosis, Document, Engine, EngineBuilder,
+    Error, Limits, Result,
 };
 
 /// The one entry for a document maker: an engine with the embedded document fonts and the
@@ -53,6 +53,12 @@ impl Typesetter {
     #[must_use]
     pub fn compile_tracked(&self, request: CompileRequest) -> CompileReport {
         self.engine.compile_tracked(request)
+    }
+
+    /// Compile a request and report what Typst said as data (see [`Engine::compile_diagnosed`]).
+    #[must_use]
+    pub fn compile_diagnosed(&self, request: CompileRequest) -> Diagnosis {
+        self.engine.compile_diagnosed(request)
     }
 
     /// Compile a single source string with string inputs (`sys.inputs`).

@@ -10,8 +10,8 @@ use crate::files::{
     PackageFileList, Packages, SafeFsResolver, VirtualFiles, check_package, invalid_package,
 };
 use crate::{
-    CompileOutput, CompileReport, CompileRequest, DiagnosticsPolicy, Document, Error, Limits,
-    Result,
+    CompileOutput, CompileReport, CompileRequest, Diagnosis, DiagnosticsPolicy, Document, Error,
+    Fault, FaultSeverity, Limits, Result,
 };
 
 /// Builder for a capability-limited embedded Typst engine.
@@ -260,6 +260,29 @@ impl Engine {
     /// Typst reuses memoized work. Caller-provided virtual files and fonts remain
     /// the caller's responsibility to watch.
     pub fn compile_tracked(&self, request: CompileRequest) -> CompileReport {
+        self.tracked(request, None)
+    }
+
+    /// [`Engine::compile_tracked`], with every error and warning of the compilation as data:
+    /// message, place, hints and the calls that led there.
+    ///
+    /// The result and the text of its error are the same as from [`Engine::compile`].
+    /// `faults` is empty when nothing was said by Typst, also when the request failed for
+    /// another reason, such as a limit or the page count, which the error already names.
+    pub fn compile_diagnosed(&self, request: CompileRequest) -> Diagnosis {
+        let mut faults = Vec::new();
+        let CompileReport {
+            result,
+            dependencies,
+        } = self.tracked(request, Some(&mut faults));
+        Diagnosis {
+            result,
+            dependencies,
+            faults,
+        }
+    }
+
+    fn tracked(&self, request: CompileRequest, faults: Option<&mut Vec<Fault>>) -> CompileReport {
         let Ok(_guard) = self.compile_lock.lock() else {
             return CompileReport {
                 result: Err(Error::Poisoned),
@@ -274,7 +297,7 @@ impl Engine {
                 dependencies: Vec::new(),
             };
         }
-        let result = self.compile_request(request);
+        let result = self.compile_request(request, faults);
         let dependencies = self
             .fs_resolver
             .as_ref()
@@ -292,7 +315,11 @@ impl Engine {
         }
     }
 
-    fn compile_request(&self, request: CompileRequest) -> Result<CompileOutput> {
+    fn compile_request(
+        &self,
+        request: CompileRequest,
+        faults: Option<&mut Vec<Fault>>,
+    ) -> Result<CompileOutput> {
         Self::check_size(
             &request.source,
             "path bytes",
@@ -332,6 +359,28 @@ impl Engine {
                 .compile_with_input::<_, _, Document>(request.source.as_str(), inputs);
             let warnings =
                 format_diagnostics(&self.inner, request.source.as_str(), &compiled.warnings);
+            if let Some(faults) = faults {
+                // Errors before warnings; read here, while the request's files are in place.
+                match &compiled.output {
+                    Ok(_) => {}
+                    Err(TypstAsLibError::TypstSource(errors)) => {
+                        collect_faults(&self.inner, request.source.as_str(), errors, faults);
+                    }
+                    Err(other) => faults.push(Fault {
+                        severity: FaultSeverity::Error,
+                        message: other.to_string(),
+                        at: None,
+                        hints: Vec::new(),
+                        calls: Vec::new(),
+                    }),
+                }
+                collect_faults(
+                    &self.inner,
+                    request.source.as_str(),
+                    &compiled.warnings,
+                    faults,
+                );
+            }
             if request.diagnostics == DiagnosticsPolicy::DenyWarnings && !warnings.is_empty() {
                 return Err(Error::Warnings {
                     document: request.source.clone(),
@@ -432,6 +481,23 @@ fn format_compile_error(engine: &TypstEngine, source: &str, error: &TypstAsLibEr
     }
 }
 
+/// Append `diagnostics` to `faults` as data.
+fn collect_faults(
+    engine: &TypstEngine,
+    source: &str,
+    diagnostics: &[typst::diag::SourceDiagnostic],
+    faults: &mut Vec<Fault>,
+) {
+    // Without a world there is nothing to read places from; the caller still has the error.
+    let _ = engine.with_world(source, |world| {
+        faults.extend(
+            diagnostics
+                .iter()
+                .map(|diagnostic| crate::fault::fault(world, diagnostic)),
+        );
+    });
+}
+
 /// Join Typst diagnostics as readable `message (file:line)` entries for
 /// [`Error::Compile`] and [`Error::Warnings`]. The file and line are omitted
 /// when the span does not resolve; the message is always kept.
@@ -463,13 +529,7 @@ fn format_diagnostic(world: &TypstWorld<'_>, diagnostic: &typst::diag::SourceDia
     let Some(id) = diagnostic.span.id() else {
         return message.to_owned();
     };
-    let rooted = id.get();
-    let file = match rooted.root() {
-        typst::syntax::VirtualRoot::Project => rooted.vpath().get_without_slash().to_owned(),
-        typst::syntax::VirtualRoot::Package(spec) => {
-            format!("{spec}{}", rooted.vpath().get_with_slash())
-        }
-    };
+    let file = crate::fault::file_name(id);
     let line = world.range(diagnostic.span).and_then(|range| {
         let text = world.source(id).ok()?;
         // The range start can split a character; without a clean prefix there

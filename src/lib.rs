@@ -36,6 +36,8 @@ mod engine;
 #[cfg(feature = "engine")]
 mod error;
 #[cfg(feature = "engine")]
+mod fault;
+#[cfg(feature = "engine")]
 mod files;
 #[cfg(feature = "engine")]
 mod layout;
@@ -65,12 +67,15 @@ pub mod wasm;
 
 #[cfg(feature = "engine")]
 pub use config::{
-    CompileOutput, CompileReport, CompileRequest, DiagnosticsPolicy, Limits, PageConstraint,
+    CompileOutput, CompileReport, CompileRequest, Diagnosis, DiagnosticsPolicy, Limits,
+    PageConstraint,
 };
 #[cfg(feature = "engine")]
 pub use engine::{Engine, EngineBuilder};
 #[cfg(feature = "engine")]
 pub use error::{Error, Result};
+#[cfg(feature = "engine")]
+pub use fault::{CallKind, CallSite, Fault, FaultSeverity, SourcePlace};
 #[cfg(feature = "format")]
 pub use format::format_source;
 #[cfg(feature = "engine")]

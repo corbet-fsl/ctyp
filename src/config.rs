@@ -188,6 +188,17 @@ pub struct CompileOutput {
     pub warnings: Vec<String>,
 }
 
+/// A [`CompileReport`] that also holds what Typst said, as data.
+#[non_exhaustive]
+pub struct Diagnosis {
+    /// The same success or error returned by [`crate::Engine::compile`].
+    pub result: crate::Result<CompileOutput>,
+    /// The same paths as [`CompileReport::dependencies`].
+    pub dependencies: Vec<std::path::PathBuf>,
+    /// Errors first, then warnings, each in the order Typst gave them.
+    pub faults: Vec<crate::Fault>,
+}
+
 /// One compilation result together with the project files it consulted.
 ///
 /// Dependencies include attempted reads that failed, so a watcher can recover

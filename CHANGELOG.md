@@ -46,6 +46,11 @@ Added:
   `Layout`, `LayoutPage`, `Element`, `PageBox`, `Rect`, `TextRun` and `FontStyle`, all `#[non_exhaustive]`; a new limit,
   `Limits::max_layout_items` (2 000 000), bounds the walk with `Error::Limit`. Not offered by the browser runtime and
   the Python binding.
+- `Engine::compile_diagnosed` and `Typesetter::compile_diagnosed`: the result of `compile_tracked` with every error and
+  warning as data beside it (`Diagnosis::faults`): message, file, line, column, hints and the call sites from the
+  innermost out. New types `Diagnosis`, `Fault`, `FaultSeverity`, `SourcePlace`, `CallSite` and `CallKind`, all
+  `#[non_exhaustive]`. `compile`, `compile_tracked` and the text of `Error` are unchanged. Not offered by the browser
+  runtime and the Python binding.
 - **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document pack, only
   Archivo, or `Pack::Empty` for none), `package_with_correspondence(spec, files)` (a package of your own that also gets the
   generated `correspondence.typ`), `fixed_clock(i64)` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,

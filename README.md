@@ -157,6 +157,32 @@ brackets (`#[..] <s>`, also inside a sentence, where it may still break over lin
 anything else, what it draws. What a running header labels is one element on every page. The walk is bounded by
 `Limits::max_layout_items`.
 
+## Faults as data
+
+The sentence in `Error::Compile` is for a person. `compile_diagnosed` compiles the same request, gives the same result,
+and hands every error and warning over in parts as well: message, file, line and column, Typst's hints, and the calls,
+show rules, imports and includes that led there, from the innermost out. So a fault inside a function of yours also
+names the line that called it.
+
+```rust
+use ctyp::{CompileRequest, Typesetter};
+
+let typesetter = Typesetter::builder()?
+    .source("main.typ", "#let share(n) = 100 / n\n#share(0)")?
+    .build()?;
+let diagnosis = typesetter.compile_diagnosed(CompileRequest::new("main.typ"));
+
+// Where is the fault?
+for fault in &diagnosis.faults {
+    let lines = fault.at.iter().chain(fault.calls.iter().filter_map(|call| call.at.as_ref()));
+    for at in lines {
+        println!("{}: {}:{:?}:{:?}", fault.message, at.file, at.line, at.column);
+    }
+}
+assert!(diagnosis.result.is_err());
+# Ok::<(), ctyp::Error>(())
+```
+
 Feature flags keep consumers lean (all but `conformance` and `wasm` are on by
 default):
 

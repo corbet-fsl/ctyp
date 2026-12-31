@@ -2,6 +2,7 @@
 
 mod dependencies;
 mod engine;
+mod fault;
 mod layout;
 mod manifest;
 mod measure;
