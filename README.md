@@ -13,7 +13,7 @@ Used by CareerVector, the slide tool and the other document makers of the house.
 
 | Module | What |
 |---|---|
-| `Typesetter` | **the one entry**: an engine with the document fonts and the correspondence packages registered, extended through its builder (more packages, more fonts, virtual files, a root, limits, the PDF timestamp) |
+| `Typesetter` | **the one entry**: an engine with the document fonts and the correspondence packages registered, extended through its builder (more packages, more fonts, virtual files, a root, limits, the PDF timestamp and creator) |
 | `Engine` | the closed engine under it: compile, query and export, for callers that assemble everything themselves |
 | `fonts` | the embedded OFL document fonts (`documents()`, `archivo()`) and the `Pack` a typesetter starts with |
 | `paper` | `Paper` (A4, A5, US Letter, US Legal): Typst names, mm/pt sizes, locale default |
@@ -82,6 +82,9 @@ the second one also hands it the generated `correspondence.typ` that re-exports 
 the date `datetime.today()` gives, on every target: the browser runtime takes it as `new Ctyp(fixedClock)` and the
 Python binding as `Engine(fixed_clock=...)`). `fonts::Pack` is `#[non_exhaustive]`; `Pack::Empty` leaves the engine
 without an embedded font, for callers that supply all of them.
+`pdf_creator` says what made the PDFs, in the `/Creator` of the document information and in `xmp:CreatorTool` of the
+XMP metadata: `Some("Invoice Press")` writes that name, `None` writes neither entry, and without the call they name
+Typst and its version.
 The letter-rules packages are always registered. `Limits` is `#[non_exhaustive]`: start from `Limits::default()`
 and set the fields you change. `Engine::builder()` is the engine under it with nothing registered.
 

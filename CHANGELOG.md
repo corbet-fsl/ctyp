@@ -51,6 +51,9 @@ Added:
   innermost out. New types `Diagnosis`, `Fault`, `FaultSeverity`, `SourcePlace`, `CallSite` and `CallKind`, all
   `#[non_exhaustive]`. `compile`, `compile_tracked` and the text of `Error` are unchanged. Not offered by the browser
   runtime and the Python binding.
+- `TypesetterBuilder::pdf_creator(Option<&str>)`: the creator written into the typesetter's PDFs (document information
+  and XMP). `Some(name)` writes the name, `None` writes no creator; without the call it is Typst and its version, as
+  before. `Engine::pdf` is unchanged. Not offered by the browser runtime and the Python binding.
 - **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document pack, only
   Archivo, or `Pack::Empty` for none), `package_with_correspondence(spec, files)` (a package of your own that also gets the
   generated `correspondence.typ`), `fixed_clock(i64)` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,

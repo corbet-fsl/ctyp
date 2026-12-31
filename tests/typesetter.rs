@@ -235,3 +235,39 @@ fn without_an_embedded_pack_the_caller_supplies_every_font() {
         .unwrap();
     assert!(compile_main(&typesetter, ARCHIVO_DOCUMENT).is_ok());
 }
+
+#[test]
+fn the_pdf_creator_is_the_builders() {
+    const SOURCE: &str = "#set text(font: \"Archivo\")\nHello";
+    let pdf_of = |creator: Option<Option<&str>>| {
+        let mut builder = Typesetter::builder().unwrap();
+        if let Some(creator) = creator {
+            builder = builder.pdf_creator(creator);
+        }
+        let typesetter = builder.build().unwrap();
+        let output = compile_main(&typesetter, SOURCE).unwrap();
+        let pdf = typesetter.pdf(&output.document).unwrap();
+        // The document information and the XMP metadata are both written uncompressed.
+        (
+            String::from_utf8_lossy(&pdf).into_owned(),
+            pdf,
+            typesetter.engine().pdf(&output.document, 0).unwrap(),
+        )
+    };
+
+    let (text, pdf, engine_pdf) = pdf_of(None);
+    assert!(text.contains("/Creator(Typst "), "today's creator");
+    assert!(text.contains("<xmp:CreatorTool>Typst "), "today's creator");
+    assert_eq!(pdf, engine_pdf);
+
+    let (text, _, engine_pdf) = pdf_of(Some(Some("Invoice Press")));
+    assert!(text.contains("/Creator(Invoice Press)"));
+    assert!(text.contains("<xmp:CreatorTool>Invoice Press</xmp:CreatorTool>"));
+    assert!(!text.contains("Typst "));
+    assert!(String::from_utf8_lossy(&engine_pdf).contains("/Creator(Typst "));
+
+    let (text, ..) = pdf_of(Some(None));
+    assert!(!text.contains("/Creator"));
+    assert!(!text.contains("CreatorTool"));
+    assert!(!text.contains("Typst "));
+}

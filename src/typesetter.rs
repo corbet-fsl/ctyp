@@ -1,6 +1,9 @@
 use std::collections::BTreeMap;
 use std::path::PathBuf;
 
+#[cfg(feature = "pdf")]
+use typst::foundations::Smart;
+
 use crate::blocks::{CORRESPONDENCE_MODULE, correspondence_module, with_correspondence_packages};
 use crate::fonts::Pack;
 use crate::{
@@ -17,6 +20,8 @@ pub struct Typesetter {
     engine: Engine,
     #[cfg(feature = "pdf")]
     pdf_timestamp: i64,
+    #[cfg(feature = "pdf")]
+    pdf_creator: Smart<Option<String>>,
 }
 
 /// Builds a [`Typesetter`].
@@ -25,6 +30,8 @@ pub struct TypesetterBuilder {
     pack: Pack,
     #[cfg(feature = "pdf")]
     pdf_timestamp: i64,
+    #[cfg(feature = "pdf")]
+    pdf_creator: Smart<Option<String>>,
 }
 
 impl Typesetter {
@@ -35,6 +42,8 @@ impl Typesetter {
             pack: Pack::default(),
             #[cfg(feature = "pdf")]
             pdf_timestamp: 0,
+            #[cfg(feature = "pdf")]
+            pdf_creator: Smart::Auto,
         })
     }
 
@@ -75,10 +84,13 @@ impl Typesetter {
     }
 
     /// Export a PDF with the timestamp this typesetter was built with
-    /// ([`TypesetterBuilder::pdf_timestamp`]), byte-identical to `ctyp`'s own export.
+    /// ([`TypesetterBuilder::pdf_timestamp`]) and its creator
+    /// ([`TypesetterBuilder::pdf_creator`]). Without a creator set it is byte-identical to
+    /// [`Engine::pdf`].
     #[cfg(feature = "pdf")]
     pub fn pdf(&self, document: &Document) -> Result<Vec<u8>> {
-        self.engine.pdf(document, self.pdf_timestamp)
+        self.engine
+            .pdf_by(document, self.pdf_timestamp, self.pdf_creator.clone())
     }
 
     /// Export a PDF with locale identifiers normalized (see [`crate::pdf::lowercase_locales`]).
@@ -222,12 +234,25 @@ impl TypesetterBuilder {
         self
     }
 
+    /// Say what made the PDFs of this typesetter: the `/Creator` of the document information
+    /// and `xmp:CreatorTool` of the XMP metadata. `Some(name)` writes `name`; `None` writes
+    /// neither entry. Without this call they read `Typst` and Typst's version.
+    /// [`Engine::pdf`] is not affected.
+    #[cfg(feature = "pdf")]
+    #[must_use]
+    pub fn pdf_creator(mut self, creator: Option<&str>) -> Self {
+        self.pdf_creator = Smart::Custom(creator.map(str::to_owned));
+        self
+    }
+
     /// Finish the engine.
     pub fn build(self) -> Result<Typesetter> {
         Ok(Typesetter {
             engine: self.builder.fonts_first(self.pack.fonts()).build()?,
             #[cfg(feature = "pdf")]
             pdf_timestamp: self.pdf_timestamp,
+            #[cfg(feature = "pdf")]
+            pdf_creator: self.pdf_creator,
         })
     }
 }
