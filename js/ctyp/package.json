@@ -1,6 +1,6 @@
 {
   "name": "@corbet-labs/ctyp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Shared Typst measurement (versioned protocol, Typst-WASM adapter, font manifest and assets). Mirrors the ctyp Rust crate release line.",
   "license": "FSL-1.1-ALv2",
   "publishConfig": {
