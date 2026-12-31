@@ -516,7 +516,7 @@ dependencies = [
 
 [[package]]
 name = "ctyp"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "cletter",
  "js-sys",

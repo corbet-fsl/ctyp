@@ -6,6 +6,8 @@ crate, which `ctyp` absorbed in 0.2.0.
 
 ## Unreleased
 
+## 0.4.0
+
 Breaking changes, each with what to do:
 
 - **The letter rules live in `cletter` 0.6.0 again; `ctyp` depends on `cletter` instead of carrying a copy.**
