@@ -11,6 +11,8 @@
 //!
 //! - [`Engine`]: compile, query and export through one closed engine (no network, no system
 //!   fonts, no package downloads);
+//! - [`Engine::layout`]: where every labelled element and every run of text stands, and which
+//!   characters a font lacks;
 //! - [`fonts`]: the embedded document fonts (feature `document-fonts`);
 //! - [`paper`]: paper sizes with their Typst names and dimensions;
 //! - [`blocks`]: the generated Typst module a package of yours imports to reach the letter rules;
@@ -35,6 +37,8 @@ mod engine;
 mod error;
 #[cfg(feature = "engine")]
 mod files;
+#[cfg(feature = "engine")]
+mod layout;
 #[cfg(feature = "correspondence")]
 pub mod paper;
 #[cfg(feature = "engine")]
@@ -69,6 +73,8 @@ pub use engine::{Engine, EngineBuilder};
 pub use error::{Error, Result};
 #[cfg(feature = "format")]
 pub use format::format_source;
+#[cfg(feature = "engine")]
+pub use layout::{Element, FontStyle, Layout, LayoutPage, PageBox, Rect, TextRun};
 #[cfg(feature = "correspondence")]
 pub use paper::Paper;
 #[cfg(feature = "engine")]

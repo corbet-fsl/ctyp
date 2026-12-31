@@ -19,6 +19,7 @@ Used by CareerVector, the slide tool and the other document makers of the house.
 | `paper` | `Paper` (A4, A5, US Letter, US Legal): Typst names, mm/pt sizes, locale default |
 | `blocks` | the generated correspondence Typst module (`correspondence_module()`) a package of yours imports |
 | `correspondence` | the letter rules: salutations, closings, openings, subjects, dates, orthography, signatures (feature `correspondence`, no engine needed; re-exports `cletter`, where the letter rules live) |
+| `Layout` | what stands where on the finished pages: labelled elements and runs of text with their boxes, fonts and missing letters (`Engine::layout`) |
 | `measure` | measure-v1 text measurement (feature `measure`) |
 | `pdf` | deterministic PDF export and locale-identifier normalization (features `pdf`, `pdf-normalize`) |
 
@@ -115,6 +116,46 @@ let typesetter = Typesetter::builder()?
 let output = typesetter.compile(CompileRequest::new("main.typ"))?;
 # Ok::<(), ctyp::Error>(())
 ```
+
+## Where things stand on the pages
+
+`layout` walks the finished pages once and reports every labelled element with one box for each page it touches, and
+every run of text with its box, its font and the characters that font has no letter for. The source needs labels and
+nothing else: no marks, no wrapper blocks, so asking changes nothing about the pages. It judges nothing; whether a line
+is too wide, a table starts too low or a missing letter matters is the caller's decision. All lengths are points from
+the top left corner of the page.
+
+```rust
+use ctyp::{CompileRequest, Typesetter};
+
+let typesetter = Typesetter::builder()?
+    .source(
+        "main.typ",
+        "#set text(font: \"Archivo\", fallback: false)\n#par[The price is #[1 200 EUR] <price>.]",
+    )?
+    .build()?;
+let output = typesetter.compile(CompileRequest::new("main.typ"))?;
+let layout = typesetter.layout(&output.document)?;
+
+// Where is the price?
+for at in layout.labelled("price").flat_map(|element| &element.boxes) {
+    println!("page {}: {:?}", at.page + 1, at.bounds);
+}
+// Which letters are missing, and in which font?
+for run in layout.pages.iter().flat_map(|page| &page.text) {
+    for c in &run.missing {
+        println!("{} has no {c:?}", run.font_family);
+    }
+}
+# Ok::<(), ctyp::Error>(())
+```
+
+Typst carries a label to the pages for what it lays out as an element: a paragraph written `#par[..] <p>`, content in
+brackets (`#[..] <s>`, also inside a sentence, where it may still break over lines), headings, lists, tables and cells
+(`#table.cell[..] <c>`), figures, pictures, blocks, boxes, footnotes and metadata. A label after a bare string
+(`#"word" <w>`) or after plain markup text is not carried. The box of a `block` or `box` is its whole frame; of
+anything else, what it draws. What a running header labels is one element on every page. The walk is bounded by
+`Limits::max_layout_items`.
 
 Feature flags keep consumers lean (all but `conformance` and `wasm` are on by
 default):

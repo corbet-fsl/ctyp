@@ -16,6 +16,7 @@ caller's process.
 | Inputs | Count and bytes of `sys.inputs` | `src/engine.rs` `compile_request` |
 | Warnings | Fail the compilation unless the caller accepts them | `src/engine.rs` `compile_request` |
 | Outputs | Pages, after layout; PDF bytes, after export; SVG bytes per page, after export (it bounds the result, not the memory spent building it; unbounded until set, and the WebAssembly and Python bindings cannot set it); raster pixels, before rendering | `src/engine.rs` `compile_request`, `check_pdf_size`, `check_svg_size`, `check_raster_size` |
+| Layout walk | `Engine::layout` counts every item of the pages it visits and every box it widens, and stops at `max_layout_items`; it bounds the time and the memory of the walk, not of the compilation before it | `src/layout.rs` `Walker::charge` |
 | Recursion and loops | Typst's own fixed caps: call depth 80, show-rule depth 64, layout depth 72, 10 000 iterations of one `while` loop. They are constants of Typst, not settings of `ctyp` | typst-library `engine.rs` `Route`, typst-eval `flow.rs` |
 
 ## What nothing bounds
@@ -55,6 +56,7 @@ replacement attacks.
 | `max_pdf_bytes` | 64 MiB | `Error::Limit` |
 | `max_raster_pixels` | 20 000 000 | `Error::Limit` |
 | `max_svg_bytes` | unbounded (`usize::MAX`) | `Error::Limit` |
+| `max_layout_items` | 2 000 000 | `Error::Limit` |
 
 A limit hit during a compilation (files, bytes, paths consulted) reaches the caller as a Typst
 diagnostic inside `Error::Compile`, because Typst reports it through the file it could not read.

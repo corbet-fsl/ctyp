@@ -358,6 +358,10 @@ impl Engine {
         result
     }
 
+    pub(crate) const fn max_layout_items(&self) -> usize {
+        self.limits.max_layout_items
+    }
+
     #[cfg(feature = "pdf")]
     pub(crate) fn check_pdf_size(&self, bytes: usize) -> Result<()> {
         Self::check_size("PDF", "PDF bytes", bytes, self.limits.max_pdf_bytes)

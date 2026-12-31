@@ -40,6 +40,12 @@ Breaking changes, each with what to do:
 
 Added:
 
+- `Engine::layout` and `Typesetter::layout`: one walk over the finished pages that reports every labelled element with a
+  box for each page it touches and every run of text with its box, font (family, weight, style, size), text and the
+  characters the font lacks, in points. A source needs no position marks and no wrapper blocks for it. New types
+  `Layout`, `LayoutPage`, `Element`, `PageBox`, `Rect`, `TextRun` and `FontStyle`, all `#[non_exhaustive]`; a new limit,
+  `Limits::max_layout_items` (2 000 000), bounds the walk with `Error::Limit`. Not offered by the browser runtime and
+  the Python binding.
 - **`TypesetterBuilder` is the one complete entry for a document engine**: `font_pack(fonts::Pack)` (the document pack, only
   Archivo, or `Pack::Empty` for none), `package_with_correspondence(spec, files)` (a package of your own that also gets the
   generated `correspondence.typ`), `fixed_clock(i64)` and `pdf_timestamp`, besides `root`, `fonts`, `source`, `binary`,

@@ -38,6 +38,9 @@ pub struct Limits {
     /// Maximum UTF-8 bytes in one exported SVG page. Unbounded (`usize::MAX`) until a caller sets
     /// a value: the number is the application's.
     pub max_svg_bytes: usize,
+    /// Maximum steps of one [`Engine::layout`](crate::Engine::layout) walk: the items of the
+    /// pages it visits and the boxes they widen. It bounds the time and the memory of the walk.
+    pub max_layout_items: usize,
 }
 
 impl Default for Limits {
@@ -56,6 +59,7 @@ impl Default for Limits {
             max_pdf_bytes: 64 * 1024 * 1024,
             max_raster_pixels: 20_000_000,
             max_svg_bytes: usize::MAX,
+            max_layout_items: 2_000_000,
         }
     }
 }

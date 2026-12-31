@@ -98,6 +98,11 @@ impl Typesetter {
         self.engine.rasterize(document, page, pixel_per_pt)
     }
 
+    /// Where every labelled element and every run of text stands (see [`Engine::layout`]).
+    pub fn layout(&self, document: &Document) -> Result<crate::Layout> {
+        self.engine.layout(document)
+    }
+
     /// Values of every `#metadata(...) <label>` in the document.
     pub fn query_json(&self, document: &Document, label: &str) -> Result<Vec<serde_json::Value>> {
         crate::query_json(document, label)

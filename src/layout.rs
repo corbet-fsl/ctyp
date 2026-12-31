@@ -1,0 +1,521 @@
+//! What stands where on the finished pages: one walk over a [`Document`].
+//!
+//! The walk reports and judges nothing. Whether a word is too wide, a signature stands alone or
+//! a missing letter matters is for the caller.
+
+use std::collections::{HashMap, HashSet};
+use std::ops::Range;
+
+use typst::introspection::{Location, Tag};
+use typst::layout::{Frame, FrameItem, Inherit, Point, Size, Transform};
+use typst::pdf::ArtifactElem;
+use typst::text::{FontStyle as TypstStyle, Tag as FontTag, TextItem};
+
+use crate::{Document, Engine, Error, Result};
+
+/// A box in points (1 pt = 1/72 in) from the top left corner of its page, the bleed not included.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Rect {
+    /// Left edge.
+    pub x_pt: f64,
+    /// Top edge.
+    pub y_pt: f64,
+    /// Width.
+    pub width_pt: f64,
+    /// Height.
+    pub height_pt: f64,
+}
+
+/// The labelled elements and the runs of text of a document, as the pages hold them.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Layout {
+    /// The pages, in order.
+    pub pages: Vec<LayoutPage>,
+    /// Every labelled element, in the order in which the pages first name them. Two elements
+    /// may carry the same label; each has its own entry. So a label inside a running header
+    /// gives one element for every page.
+    pub elements: Vec<Element>,
+}
+
+impl Layout {
+    /// The elements that carry `label` (written `<label>` in the source, given without the
+    /// angle brackets).
+    pub fn labelled<'a>(&'a self, label: &'a str) -> impl Iterator<Item = &'a Element> {
+        self.elements
+            .iter()
+            .filter(move |element| element.label == label)
+    }
+}
+
+/// One page.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct LayoutPage {
+    /// Width of the page in points.
+    pub width_pt: f64,
+    /// Height of the page in points.
+    pub height_pt: f64,
+    /// Every run of text, in the order in which the page holds them.
+    pub text: Vec<TextRun>,
+}
+
+/// One labelled element.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Element {
+    /// Its label, without the angle brackets.
+    pub label: String,
+    /// The Typst name of the element that carries the label, such as `par`, `heading`,
+    /// `table`, `cell`, `text` or `sequence`.
+    pub kind: &'static str,
+    /// Where it stands: one box for each page it touches, in page order. A footnote has a
+    /// second box on its page for the note at the foot, apart from the mark in the text. Empty
+    /// for an element that draws nothing and has no size of its own.
+    ///
+    /// The box of a `block` or `box` is its whole frame; the box of anything else is what it
+    /// draws (glyphs by the ascender and descender of their font, shapes with their strokes,
+    /// pictures). Content that sticks out of a container is inside the box of the element that
+    /// holds it, so a table cell is as wide as what is in it, not as its column.
+    pub boxes: Vec<PageBox>,
+}
+
+/// The box of an element on one page.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct PageBox {
+    /// Zero-based page, as [`Engine::svg_page`] takes it.
+    pub page: usize,
+    /// The box on that page.
+    pub bounds: Rect,
+}
+
+/// The style of a font face.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[non_exhaustive]
+pub enum FontStyle {
+    /// Upright.
+    Normal,
+    /// Italic.
+    Italic,
+    /// Oblique.
+    Oblique,
+}
+
+/// One run of text: glyphs of one font and size on one line.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct TextRun {
+    /// From the ascender to the descender of the font, over the advance of the glyphs.
+    pub bounds: Rect,
+    /// The characters of the run.
+    pub text: String,
+    /// Family of the font that set it, which is not the family asked for when another font had
+    /// to fill in.
+    pub font_family: String,
+    /// Weight of the face, 100 to 900.
+    pub font_weight: u16,
+    /// Style of the face.
+    pub font_style: FontStyle,
+    /// Font size in points.
+    pub font_size_pt: f64,
+    /// Characters of `text` the font has no glyph for, each once, in their order. They are
+    /// drawn as the font's `.notdef` sign, usually an empty box. Text inside an SVG picture is
+    /// not part of the pages' text and is not checked.
+    pub missing: Vec<char>,
+    /// The labelled elements this run belongs to, as positions in [`Layout::elements`],
+    /// outermost first.
+    pub inside: Vec<usize>,
+}
+
+impl Engine {
+    /// Walk the finished pages of `document` and report every labelled element and every run of
+    /// text with where it stands. The source needs nothing but the labels.
+    ///
+    /// Typst carries a label to the pages for what it lays out as an element: paragraphs
+    /// (`#par[..] <p>`), content in brackets (`#[..] <s>`, inside a sentence too, without
+    /// keeping it on one line), headings, lists, tables and their cells, figures, pictures,
+    /// blocks, boxes, footnotes and metadata. A label after a bare string (`#"word" <w>`) or
+    /// after plain markup text is not carried: put the text in brackets.
+    ///
+    /// Headers, footers, backgrounds, the footnote separator, line numbers and whatever
+    /// `pdf.artifact` marks count only for the elements inside them, not for those around
+    /// them or running over the page. A page's foreground cannot be told apart from its body.
+    /// A float or a part of a broken table cell counts for the elements around the place where
+    /// it is written, not for those it happens to lie in.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Limit`] when the walk would take more steps than
+    /// [`Limits::max_layout_items`](crate::Limits::max_layout_items).
+    pub fn layout(&self, document: &Document) -> Result<Layout> {
+        walk(document, self.max_layout_items())
+    }
+}
+
+fn walk(document: &Document, max_items: usize) -> Result<Layout> {
+    let mut walker = Walker {
+        steps: 0,
+        max_steps: max_items,
+        elements: Vec::new(),
+        index: HashMap::new(),
+        open: Vec::new(),
+        held: HashMap::new(),
+        around: HashMap::new(),
+        boxes: Vec::new(),
+        on_page: HashMap::new(),
+        text: Vec::new(),
+        artifacts: Vec::new(),
+        page: 0,
+    };
+    // First every labelled element: a part that floats to the top of a page is met in the
+    // frames before the tag that names it.
+    for page in document.pages() {
+        walker.register(&page.frame)?;
+    }
+    walker.open.clear();
+    let mut pages = Vec::new();
+    for (number, page) in document.pages().iter().enumerate() {
+        walker.page = number;
+        walker.on_page.clear();
+        walker.walk(&page.frame, Transform::identity())?;
+        let size = page.frame.size();
+        pages.push(LayoutPage {
+            width_pt: size.x.to_pt(),
+            height_pt: size.y.to_pt(),
+            text: std::mem::take(&mut walker.text),
+        });
+    }
+    let mut elements = walker.elements;
+    for collected in walker.boxes {
+        let [x0, y0, x1, y1] = collected.corners;
+        elements[collected.element].boxes.push(PageBox {
+            page: collected.page,
+            bounds: Rect {
+                x_pt: x0,
+                y_pt: y0,
+                width_pt: x1 - x0,
+                height_pt: y1 - y0,
+            },
+        });
+    }
+    Ok(Layout { pages, elements })
+}
+
+/// An element whose start tag has been met and whose end tag has not.
+#[derive(Clone, Copy, PartialEq)]
+struct Open {
+    element: usize,
+    /// Its content here is the note at the foot, which has a box of its own.
+    apart: bool,
+}
+
+/// The box of one element on one page while it grows: left, top, right, bottom.
+struct Growing {
+    element: usize,
+    page: usize,
+    corners: [f64; 4],
+}
+
+struct Walker {
+    steps: usize,
+    max_steps: usize,
+    elements: Vec<Element>,
+    index: HashMap<Location, usize>,
+    open: Vec<Open>,
+    /// What opened inside one frame of a part that is broken over several (a table cell over two
+    /// pages) and goes on in its next frame.
+    held: HashMap<Location, Vec<Open>>,
+    boxes: Vec<Growing>,
+    /// Which of `boxes` belongs to an element on the page being walked, the notes at the foot
+    /// apart. A lookup, so that a page with very many labels costs no more per item.
+    on_page: HashMap<(usize, bool), usize>,
+    text: Vec<TextRun>,
+    /// For each tag that opened inside labelled elements, those elements: what a part that
+    /// stands elsewhere in the frames (a float, a broken cell) belongs to.
+    around: HashMap<Location, Vec<Open>>,
+    /// Artifacts being walked, with what was open outside them.
+    artifacts: Vec<(Location, Vec<Open>)>,
+    page: usize,
+}
+
+impl Walker {
+    /// Every visited item and every box it widens is one step, so that neither a huge document
+    /// nor a deeply labelled one can make the walk run or grow without end.
+    fn charge(&mut self, steps: usize) -> Result<()> {
+        self.steps = self.steps.saturating_add(steps);
+        if self.steps > self.max_steps {
+            return Err(Error::Limit {
+                resource: "layout walk".to_owned(),
+                limit_name: "layout items",
+                actual: self.steps,
+                maximum: self.max_steps,
+            });
+        }
+        Ok(())
+    }
+
+    /// The first pass: name every labelled element and note what stands around each tag.
+    fn register(&mut self, frame: &Frame) -> Result<()> {
+        for (_, item) in frame.items() {
+            self.charge(1)?;
+            match item {
+                FrameItem::Group(group) => {
+                    let Some(parent) = group.parent else {
+                        self.register(&group.frame)?;
+                        continue;
+                    };
+                    let outside = self.open.clone();
+                    self.enter(parent.location, parent.inherit);
+                    self.register(&group.frame)?;
+                    self.open = outside;
+                }
+                FrameItem::Tag(tag) => {
+                    if let Tag::Start(content, _) = tag
+                        && let Some(location) = content.location()
+                    {
+                        if let Some(label) = content.label()
+                            && !self.index.contains_key(&location)
+                        {
+                            self.index.insert(location, self.elements.len());
+                            self.elements.push(Element {
+                                label: label.resolve().as_str().to_owned(),
+                                kind: content.elem().name(),
+                                boxes: Vec::new(),
+                            });
+                        }
+                        if !self.open.is_empty() {
+                            self.charge(self.open.len())?;
+                            self.around.insert(location, self.open.clone());
+                        }
+                    }
+                    self.tag(tag);
+                }
+                _ => {}
+            }
+        }
+        Ok(())
+    }
+
+    /// Open what the content of a part with a logical parent belongs to.
+    fn enter(&mut self, parent: Location, inherit: Inherit) {
+        // A note at the foot belongs to the footnote alone: the paragraph that holds the mark
+        // must not stretch down to it.
+        let apart = inherit == Inherit::No;
+        self.open = if apart {
+            Vec::new()
+        } else {
+            self.around.get(&parent).cloned().unwrap_or_default()
+        };
+        if let Some(&element) = self.index.get(&parent) {
+            self.open.push(Open { element, apart });
+        }
+    }
+
+    fn walk(&mut self, frame: &Frame, transform: Transform) -> Result<()> {
+        for (position, item) in frame.items() {
+            self.charge(1)?;
+            let position = *position;
+            match item {
+                FrameItem::Tag(tag) => self.tag(tag),
+                FrameItem::Group(group) => {
+                    let inner = transform
+                        .pre_concat(Transform::translate(position.x, position.y))
+                        .pre_concat(group.transform);
+                    // A block or a box labels its frame: its box is that frame, empty room
+                    // included.
+                    if let Some(label) = group.label {
+                        let label = label.resolve();
+                        let own = self
+                            .open
+                            .iter()
+                            .rev()
+                            .find(|open| self.elements[open.element].label == label.as_str());
+                        if let Some(&own) = own {
+                            let size = group.frame.size();
+                            self.widen(own, corners(Point::zero(), size, inner))?;
+                        }
+                    }
+                    let Some(parent) = group.parent else {
+                        self.walk(&group.frame, inner)?;
+                        continue;
+                    };
+                    // The content of this group belongs to an element that stands elsewhere in
+                    // the frames: a cell that goes over pages, a float, a note at the foot.
+                    let outside = self.open.clone();
+                    self.enter(parent.location, parent.inherit);
+                    let own = self.open.len();
+                    self.charge(own)?;
+                    let held = self.held.remove(&parent.location).unwrap_or_default();
+                    self.open.extend(held);
+                    self.walk(&group.frame, inner)?;
+                    let left: Vec<Open> = self.open.iter().skip(own).copied().collect();
+                    if !left.is_empty() {
+                        self.held.insert(parent.location, left);
+                    }
+                    self.open = outside;
+                }
+                FrameItem::Text(item) => self.run(item, position, transform)?,
+                FrameItem::Shape(shape, _) => {
+                    let bounds = shape.bbox(true);
+                    let size = Size::new(bounds.max.x - bounds.min.x, bounds.max.y - bounds.min.y);
+                    self.draw(corners(position + bounds.min, size, transform))?;
+                }
+                FrameItem::Image(_, size, _) => {
+                    self.draw(corners(position, *size, transform))?;
+                }
+                // A link is an area to click, not something drawn.
+                FrameItem::Link(..) => {}
+            }
+        }
+        Ok(())
+    }
+
+    fn tag(&mut self, tag: &Tag) {
+        match tag {
+            Tag::Start(content, _) => {
+                let Some(location) = content.location() else {
+                    return;
+                };
+                // What Typst marks as an artifact is not content of what surrounds it.
+                if content.to_packed::<ArtifactElem>().is_some() {
+                    let outside = std::mem::take(&mut self.open);
+                    self.artifacts.push((location, outside));
+                }
+                if let Some(&element) = self.index.get(&location) {
+                    self.open.push(Open {
+                        element,
+                        apart: false,
+                    });
+                }
+            }
+            Tag::End(location, ..) => {
+                if self.artifacts.last().is_some_and(|(l, _)| l == location) {
+                    if let Some((_, outside)) = self.artifacts.pop() {
+                        self.open = outside;
+                    }
+                } else if let Some(&element) = self.index.get(location)
+                    && let Some(at) = self.open.iter().rposition(|open| open.element == element)
+                {
+                    self.open.remove(at);
+                }
+            }
+        }
+    }
+
+    fn run(&mut self, item: &TextItem, position: Point, transform: Transform) -> Result<()> {
+        let metrics = item.font.metrics();
+        let up = metrics.ascender.at(item.size);
+        // The descender is negative: below the baseline.
+        let down = -metrics.descender.at(item.size);
+        let corner = Point::new(position.x, position.y - up);
+        let area = corners(corner, Size::new(item.width(), up + down), transform);
+        self.draw(area)?;
+
+        let mut missing = Vec::new();
+        let mut seen = HashSet::new();
+        // Glyph 0 is `.notdef`, what a shaper gives when the font has nothing for a character.
+        for glyph in item.glyphs.iter().filter(|glyph| glyph.id == 0) {
+            let range: Range<usize> = glyph.range();
+            for c in item.text.get(range).unwrap_or_default().chars() {
+                if seen.insert(c) {
+                    missing.push(c);
+                }
+            }
+        }
+        let info = item.font.font().info();
+        // A variable font is one face with many weights: the one used is in its variations.
+        let weight = item
+            .font
+            .variations()
+            .0
+            .iter()
+            .find(|(tag, _)| *tag == FontTag::from_bytes(b"wght"))
+            .map_or_else(
+                || info.variant.weight.to_number(),
+                |(_, value)| {
+                    // Axis values of `wght` run from 1 to 1000.
+                    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                    let weight = value.0.round().clamp(1.0, 1000.0) as u16;
+                    weight
+                },
+            );
+        let [x0, y0, x1, y1] = area;
+        self.text.push(TextRun {
+            bounds: Rect {
+                x_pt: x0,
+                y_pt: y0,
+                width_pt: x1 - x0,
+                height_pt: y1 - y0,
+            },
+            text: item.text.to_string(),
+            font_family: info.family.clone(),
+            font_weight: weight,
+            font_style: match info.variant.style {
+                TypstStyle::Normal => FontStyle::Normal,
+                TypstStyle::Italic => FontStyle::Italic,
+                TypstStyle::Oblique => FontStyle::Oblique,
+            },
+            font_size_pt: item.size.to_pt(),
+            missing,
+            inside: self.open.iter().map(|open| open.element).collect(),
+        });
+        Ok(())
+    }
+
+    /// Something drawn belongs to every element that is open.
+    fn draw(&mut self, area: [f64; 4]) -> Result<()> {
+        for at in 0..self.open.len() {
+            self.widen(self.open[at], area)?;
+        }
+        Ok(())
+    }
+
+    fn widen(&mut self, open: Open, area: [f64; 4]) -> Result<()> {
+        self.charge(1)?;
+        if let Some(&at) = self.on_page.get(&(open.element, open.apart)) {
+            let c = &mut self.boxes[at].corners;
+            *c = [
+                c[0].min(area[0]),
+                c[1].min(area[1]),
+                c[2].max(area[2]),
+                c[3].max(area[3]),
+            ];
+        } else {
+            self.on_page
+                .insert((open.element, open.apart), self.boxes.len());
+            self.boxes.push(Growing {
+                element: open.element,
+                page: self.page,
+                corners: area,
+            });
+        }
+        Ok(())
+    }
+}
+
+/// Left, top, right and bottom in points of a rectangle at `origin`, after `transform`.
+fn corners(origin: Point, size: Size, transform: Transform) -> [f64; 4] {
+    let mut out = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
+    for (dx, dy) in [(false, false), (true, false), (false, true), (true, true)] {
+        let corner = Point::new(
+            origin.x
+                + if dx {
+                    size.x
+                } else {
+                    typst::layout::Abs::zero()
+                },
+            origin.y
+                + if dy {
+                    size.y
+                } else {
+                    typst::layout::Abs::zero()
+                },
+        )
+        .transform(transform);
+        let (x, y) = (corner.x.to_pt(), corner.y.to_pt());
+        out = [out[0].min(x), out[1].min(y), out[2].max(x), out[3].max(y)];
+    }
+    out
+}
