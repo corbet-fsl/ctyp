@@ -6,6 +6,10 @@ crate, which `ctyp` absorbed in 0.2.0.
 
 ## Unreleased
 
+- **`TextRun::words`: where each word of a run stands on the page.** In a justified line the spaces are wider than the
+  font has them, so a caller that lays words of its own over a drawn page (to select or search them in a browser) cannot work
+  the places out from the box of the run. Nothing changes for a caller that does not read it.
+
 ## 0.4.0
 
 Breaking changes, each with what to do:

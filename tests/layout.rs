@@ -2,7 +2,7 @@
 
 use ctyp::{
     CompileRequest, Element, Engine, Error, FontStyle, Layout, Limits, LinkTarget, PageBox, Rect,
-    fonts,
+    TextRun, fonts,
 };
 
 /// A page of 400 by 300 points with margins of 20: the text area is 360 by 260.
@@ -238,6 +238,88 @@ fn a_run_gives_its_baseline_on_the_page() {
     let plain = layout_of("Text\n").pages[0].text[0].baseline_pt;
     let moved = layout_of("#move(dy: 30pt)[Text]\n").pages[0].text[0].baseline_pt;
     assert!(near(moved - plain, 30.0), "{plain} {moved}");
+}
+
+/// The words of a run with their left and right edges.
+fn words(run: &TextRun) -> Vec<(&str, f64, f64)> {
+    run.words
+        .iter()
+        .map(|word| {
+            let text = &run.text[word.range.clone()];
+            (text, word.bounds.x_pt, right(word.bounds))
+        })
+        .collect()
+}
+
+/// The room between one word and the next.
+fn gaps(words: &[(&str, f64, f64)]) -> Vec<f64> {
+    words.windows(2).map(|two| two[1].1 - two[0].2).collect()
+}
+
+#[test]
+fn words_stand_where_a_justified_line_puts_them() {
+    let text = "The house was painted white in spring, and the garden behind it was laid out \
+                anew with roses, herbs and two old apple trees.";
+    let first = |justify: bool| {
+        let body = format!("#set par(justify: {justify})\n#set text(hyphenate: false)\n{text}\n");
+        layout_of(&body).pages[0].text[0].clone()
+    };
+    let (ragged, justified) = (first(false), first(true));
+    let (loose, tight) = (words(&justified), words(&ragged));
+    let same =
+        |words: &[(&str, f64, f64)]| words.iter().map(|w| w.0.to_owned()).collect::<Vec<_>>();
+    assert_eq!(
+        same(&loose),
+        same(&tight),
+        "the line breaks at the same word"
+    );
+    assert!(loose.len() > 8, "{loose:?}");
+    assert_eq!(same(&loose)[..3], ["The", "house", "was"]);
+
+    // From one edge of the text area to the other, with the same wider room between all words.
+    assert!(near(loose[0].1, 20.0), "{loose:?}");
+    assert!(near(loose[loose.len() - 1].2, 380.0), "{loose:?}");
+    let (wide, usual) = (gaps(&loose), gaps(&tight));
+    for (a, b) in wide.iter().zip(&usual) {
+        assert!(
+            near(*a, wide[0]) && near(*b, usual[0]),
+            "{wide:?} {usual:?}"
+        );
+    }
+    assert!(wide[0] > usual[0] + 0.05, "{wide:?} {usual:?}");
+    // The words themselves are as wide as in a ragged line, and as high as their run.
+    for (a, b) in loose.iter().zip(&tight) {
+        assert!(near(a.2 - a.1, b.2 - b.1), "{a:?} {b:?}");
+    }
+    for word in &justified.words {
+        assert!(near(word.bounds.y_pt, justified.bounds.y_pt));
+        assert!(near(word.bounds.height_pt, justified.bounds.height_pt));
+    }
+}
+
+#[test]
+fn words_from_right_to_left_and_turned_words_have_their_own_places() {
+    // The font has no Hebrew: the signs that stand for the letters are placed the same way.
+    let layout = layout_of("#set text(dir: rtl)\nאב גדהו\n");
+    let run = &layout.pages[0].text[0];
+    let [(first, x0, _), (second, _, x1)] = words(run)[..] else {
+        panic!("{:?}", run.words);
+    };
+    assert_eq!((first, second), ("אב", "גדהו"));
+    assert!(
+        x0 > x1,
+        "the first word stands to the right: {:?}",
+        run.words
+    );
+
+    // Turned by a quarter, one word stands below the other.
+    let layout = layout_of("#rotate(90deg)[One two]\n");
+    let run = &layout.pages[0].text[0];
+    let [one, two] = &run.words[..] else {
+        panic!("{:?}", run.words);
+    };
+    assert!(two.bounds.y_pt > bottom(one.bounds), "{:?}", run.words);
+    assert!(near(two.bounds.x_pt, one.bounds.x_pt), "{:?}", run.words);
 }
 
 #[test]

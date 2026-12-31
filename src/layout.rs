@@ -7,7 +7,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
 use typst::introspection::{Location, PagedPosition, Tag};
-use typst::layout::{Frame, FrameItem, Inherit, Point, Size, Transform};
+use typst::layout::{Abs, Frame, FrameItem, Inherit, Point, Size, Transform};
 use typst::model::Destination;
 use typst::pdf::ArtifactElem;
 use typst::text::{FontStyle as TypstStyle, Tag as FontTag, TextItem};
@@ -139,6 +139,16 @@ pub enum FontStyle {
     Oblique,
 }
 
+/// One word of a run.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct Word {
+    /// Which bytes of [`TextRun::text`] it is.
+    pub range: Range<usize>,
+    /// Its box: as high as that of the run, and as wide as the glyphs of the word.
+    pub bounds: Rect,
+}
+
 /// One run of text: glyphs of one font and size on one line.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
@@ -151,6 +161,11 @@ pub struct TextRun {
     pub baseline_pt: f64,
     /// The characters of the run.
     pub text: String,
+    /// The parts of `text` between its white space, in their order there, each with its place on
+    /// the page. In a justified line the spaces are wider than the font has them, so the places
+    /// cannot be worked out from `bounds` and the text. A word that is set in two fonts, or with
+    /// a hyphen at the end of a line, is in more than one run and has a part in each.
+    pub words: Vec<Word>,
     /// Family of the font that set it, which is not the family asked for when another font had
     /// to fill in.
     pub font_family: String,
@@ -233,15 +248,9 @@ fn walk(document: &Document, max_items: usize) -> Result<Layout> {
     }
     let mut elements = walker.elements;
     for collected in walker.boxes {
-        let [x0, y0, x1, y1] = collected.corners;
         elements[collected.element].boxes.push(PageBox {
             page: collected.page,
-            bounds: Rect {
-                x_pt: x0,
-                y_pt: y0,
-                width_pt: x1 - x0,
-                height_pt: y1 - y0,
-            },
+            bounds: rect(collected.corners),
         });
     }
     Ok(Layout { pages, elements })
@@ -449,14 +458,8 @@ impl Walker<'_> {
                     .unwrap_or(PagedPosition::ORIGIN),
             ),
         };
-        let [x0, y0, x1, y1] = area;
         self.links.push(PageLink {
-            bounds: Rect {
-                x_pt: x0,
-                y_pt: y0,
-                width_pt: x1 - x0,
-                height_pt: y1 - y0,
-            },
+            bounds: rect(area),
             target,
         });
         Ok(())
@@ -506,6 +509,10 @@ impl Walker<'_> {
         let area = corners(corner, Size::new(item.width(), up + down), transform);
         self.draw(area)?;
 
+        let words = words(item, corner, up + down, transform);
+        // Short words make many boxes out of few bytes.
+        self.charge(words.len() / 4)?;
+
         let mut missing = Vec::new();
         let mut seen = HashSet::new();
         // Glyph 0 is `.notdef`, what a shaper gives when the font has nothing for a character.
@@ -534,14 +541,9 @@ impl Walker<'_> {
                     weight
                 },
             );
-        let [x0, y0, x1, y1] = area;
         self.text.push(TextRun {
-            bounds: Rect {
-                x_pt: x0,
-                y_pt: y0,
-                width_pt: x1 - x0,
-                height_pt: y1 - y0,
-            },
+            bounds: rect(area),
+            words,
             baseline_pt: position.transform(transform).y.to_pt(),
             text: item.text.to_string(),
             font_family: info.family.clone(),
@@ -589,23 +591,70 @@ impl Walker<'_> {
     }
 }
 
+/// The words of a run whose box has its top left corner at `corner`, before `transform`.
+///
+/// A word is as wide as the glyphs that stand for its characters. They are asked for their
+/// characters and not counted, for a run from right to left holds its glyphs in the order in
+/// which they stand on the page, and a ligature stands for several characters.
+fn words(item: &TextItem, corner: Point, height: Abs, transform: Transform) -> Vec<Word> {
+    let text = item.text.as_str();
+    let mut ranges = Vec::new();
+    let mut start = None;
+    for (at, c) in text.char_indices() {
+        match start {
+            None if !c.is_whitespace() => start = Some(at),
+            Some(from) if c.is_whitespace() => {
+                ranges.push(from..at);
+                start = None;
+            }
+            _ => {}
+        }
+    }
+    ranges.extend(start.map(|from| from..text.len()));
+    // Left and right edge of each, from the start of the run.
+    let mut edges: Vec<Option<(Abs, Abs)>> = vec![None; ranges.len()];
+    let mut x = Abs::zero();
+    for glyph in &item.glyphs {
+        let end = x + glyph.x_advance.at(item.size);
+        let first = glyph.range().start;
+        let at = ranges.partition_point(|range| range.end <= first);
+        if ranges.get(at).is_some_and(|range| range.start <= first) {
+            let edge = edges[at].get_or_insert((x, end));
+            *edge = (edge.0.min(x), edge.1.max(end));
+        }
+        x = end;
+    }
+    ranges
+        .into_iter()
+        .zip(edges)
+        .filter_map(|(range, edge)| {
+            let (left, right) = edge?;
+            let origin = Point::new(corner.x + left, corner.y);
+            Some(Word {
+                range,
+                bounds: rect(corners(origin, Size::new(right - left, height), transform)),
+            })
+        })
+        .collect()
+}
+
+/// A box from its left, top, right and bottom.
+fn rect([x0, y0, x1, y1]: [f64; 4]) -> Rect {
+    Rect {
+        x_pt: x0,
+        y_pt: y0,
+        width_pt: x1 - x0,
+        height_pt: y1 - y0,
+    }
+}
+
 /// Left, top, right and bottom in points of a rectangle at `origin`, after `transform`.
 fn corners(origin: Point, size: Size, transform: Transform) -> [f64; 4] {
     let mut out = [f64::MAX, f64::MAX, f64::MIN, f64::MIN];
     for (dx, dy) in [(false, false), (true, false), (false, true), (true, true)] {
         let corner = Point::new(
-            origin.x
-                + if dx {
-                    size.x
-                } else {
-                    typst::layout::Abs::zero()
-                },
-            origin.y
-                + if dy {
-                    size.y
-                } else {
-                    typst::layout::Abs::zero()
-                },
+            origin.x + if dx { size.x } else { Abs::zero() },
+            origin.y + if dy { size.y } else { Abs::zero() },
         )
         .transform(transform);
         let (x, y) = (corner.x.to_pt(), corner.y.to_pt());
