@@ -1,7 +1,8 @@
 //! Where labelled elements and runs of text stand on the finished pages.
 
 use ctyp::{
-    CompileRequest, Element, Engine, Error, FontStyle, Layout, Limits, PageBox, Rect, fonts,
+    CompileRequest, Element, Engine, Error, FontStyle, Layout, Limits, LinkTarget, PageBox, Rect,
+    fonts,
 };
 
 /// A page of 400 by 300 points with margins of 20: the text area is 360 by 260.
@@ -196,6 +197,62 @@ fn runs_name_their_face_and_the_letters_it_lacks() {
     assert_eq!(missing, ['中', '文']);
     assert_eq!(layout.labelled("twice").count(), 2);
     assert!(near(layout.pages[0].width_pt, 400.0) && near(layout.pages[0].height_pt, 300.0));
+}
+
+#[test]
+fn a_link_to_an_address_has_its_area_and_the_address() {
+    let layout = layout_of("#par[Write to #link(\"mailto:ada@example.org\")[Ada] today.] <p>\n");
+    let [link] = &layout.pages[0].links[..] else {
+        panic!("{:?}", layout.pages[0].links);
+    };
+    assert_eq!(
+        link.target,
+        LinkTarget::Address("mailto:ada@example.org".to_owned())
+    );
+    let word = layout.pages[0]
+        .text
+        .iter()
+        .find(|run| run.text == "Ada")
+        .unwrap();
+    assert!(
+        near(link.bounds.x_pt, word.bounds.x_pt),
+        "{link:?} {word:?}"
+    );
+    assert!(near(link.bounds.width_pt, word.bounds.width_pt));
+    assert!(link.bounds.y_pt < bottom(word.bounds) && bottom(link.bounds) > word.bounds.y_pt);
+}
+
+#[test]
+fn a_link_to_a_heading_on_another_page_leads_to_its_point() {
+    let layout =
+        layout_of("#link(<terms>)[See the terms.]\n#pagebreak()\n#v(50pt)\n= Terms <terms>\n");
+    let [link] = &layout.pages[0].links[..] else {
+        panic!("{:?}", layout.pages[0].links);
+    };
+    let LinkTarget::Point { page, x_pt, y_pt } = link.target else {
+        panic!("{link:?}");
+    };
+    let heading = only(one(&layout, "terms"));
+    assert_eq!(page, 1);
+    assert!(near(x_pt, 20.0), "{x_pt}");
+    assert!((y_pt - heading.y_pt).abs() < 5.0, "{y_pt} {heading:?}");
+    assert_eq!(layout.pages[1].links, []);
+}
+
+#[test]
+fn a_link_over_two_lines_has_an_area_on_each() {
+    let layout = layout_of("#par[#link(\"https://example.org/\")[#lorem(20)]] <p>\n");
+    let links = &layout.pages[0].links;
+    assert_eq!(links.len(), 2, "{links:?}");
+    assert!(links[1].bounds.y_pt > bottom(links[0].bounds) - 0.01);
+    assert_eq!(links[0].target, links[1].target);
+    // A click area is not part of what an element draws.
+    let paragraph = only(one(&layout, "p"));
+    assert!(
+        links
+            .iter()
+            .all(|link| right(link.bounds) <= right(paragraph) + 0.01)
+    );
 }
 
 #[test]

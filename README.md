@@ -123,7 +123,8 @@ let output = typesetter.compile(CompileRequest::new("main.typ"))?;
 ## Where things stand on the pages
 
 `layout` walks the finished pages once and reports every labelled element with one box for each page it touches, and
-every run of text with its box, its font and the characters that font has no letter for. The source needs labels and
+every run of text with its box, its font and the characters that font has no letter for, and on each page the areas of
+its links with the address or the point in the document they lead to. The source needs labels and
 nothing else: no marks, no wrapper blocks, so asking changes nothing about the pages. It judges nothing; whether a line
 is too wide, a table starts too low or a missing letter matters is the caller's decision. All lengths are points from
 the top left corner of the page.

@@ -79,7 +79,9 @@ pub use fault::{CallKind, CallSite, Fault, FaultSeverity, SourcePlace};
 #[cfg(feature = "format")]
 pub use format::format_source;
 #[cfg(feature = "engine")]
-pub use layout::{Element, FontStyle, Layout, LayoutPage, PageBox, Rect, TextRun};
+pub use layout::{
+    Element, FontStyle, Layout, LayoutPage, LinkTarget, PageBox, PageLink, Rect, TextRun,
+};
 #[cfg(feature = "correspondence")]
 pub use paper::Paper;
 #[cfg(feature = "engine")]

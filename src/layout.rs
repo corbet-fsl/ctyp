@@ -6,8 +6,9 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use typst::introspection::{Location, Tag};
+use typst::introspection::{Location, PagedPosition, Tag};
 use typst::layout::{Frame, FrameItem, Inherit, Point, Size, Transform};
+use typst::model::Destination;
 use typst::pdf::ArtifactElem;
 use typst::text::{FontStyle as TypstStyle, Tag as FontTag, TextItem};
 
@@ -27,7 +28,7 @@ pub struct Rect {
     pub height_pt: f64,
 }
 
-/// The labelled elements and the runs of text of a document, as the pages hold them.
+/// The labelled elements, the runs of text and the links of a document, as the pages hold them.
 #[derive(Clone, Debug, PartialEq)]
 #[non_exhaustive]
 pub struct Layout {
@@ -59,6 +60,37 @@ pub struct LayoutPage {
     pub height_pt: f64,
     /// Every run of text, in the order in which the page holds them.
     pub text: Vec<TextRun>,
+    /// Every area that can be clicked, as Typst draws them: at least one for each line a link
+    /// runs over, and more where the text of one line is set in several pieces.
+    pub links: Vec<PageLink>,
+}
+
+/// One area of a link.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub struct PageLink {
+    /// The area that can be clicked.
+    pub bounds: Rect,
+    /// Where it leads.
+    pub target: LinkTarget,
+}
+
+/// Where a link leads.
+#[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
+pub enum LinkTarget {
+    /// An address outside the document, as the source writes it.
+    Address(String),
+    /// A point in the document: what `#link(<label>)`, a reference, an outline entry or a
+    /// footnote mark leads to.
+    Point {
+        /// Zero-based page.
+        page: usize,
+        /// Distance from the left edge in points.
+        x_pt: f64,
+        /// Distance from the top edge in points.
+        y_pt: f64,
+    },
 }
 
 /// One labelled element.
@@ -130,8 +162,8 @@ pub struct TextRun {
 }
 
 impl Engine {
-    /// Walk the finished pages of `document` and report every labelled element and every run of
-    /// text with where it stands. The source needs nothing but the labels.
+    /// Walk the finished pages of `document` and report every labelled element, every run of
+    /// text and every link with where it stands. The source needs nothing but the labels.
     ///
     /// Typst carries a label to the pages for what it lays out as an element: paragraphs
     /// (`#par[..] <p>`), content in brackets (`#[..] <s>`, inside a sentence too, without
@@ -156,6 +188,7 @@ impl Engine {
 
 fn walk(document: &Document, max_items: usize) -> Result<Layout> {
     let mut walker = Walker {
+        document,
         steps: 0,
         max_steps: max_items,
         elements: Vec::new(),
@@ -166,6 +199,7 @@ fn walk(document: &Document, max_items: usize) -> Result<Layout> {
         boxes: Vec::new(),
         on_page: HashMap::new(),
         text: Vec::new(),
+        links: Vec::new(),
         artifacts: Vec::new(),
         page: 0,
     };
@@ -185,6 +219,7 @@ fn walk(document: &Document, max_items: usize) -> Result<Layout> {
             width_pt: size.x.to_pt(),
             height_pt: size.y.to_pt(),
             text: std::mem::take(&mut walker.text),
+            links: std::mem::take(&mut walker.links),
         });
     }
     let mut elements = walker.elements;
@@ -218,7 +253,9 @@ struct Growing {
     corners: [f64; 4],
 }
 
-struct Walker {
+struct Walker<'a> {
+    /// For the places that links inside the document lead to.
+    document: &'a Document,
     steps: usize,
     max_steps: usize,
     elements: Vec<Element>,
@@ -232,6 +269,7 @@ struct Walker {
     /// apart. A lookup, so that a page with very many labels costs no more per item.
     on_page: HashMap<(usize, bool), usize>,
     text: Vec<TextRun>,
+    links: Vec<PageLink>,
     /// For each tag that opened inside labelled elements, those elements: what a part that
     /// stands elsewhere in the frames (a float, a broken cell) belongs to.
     around: HashMap<Location, Vec<Open>>,
@@ -240,7 +278,7 @@ struct Walker {
     page: usize,
 }
 
-impl Walker {
+impl Walker<'_> {
     /// Every visited item and every box it widens is one step, so that neither a huge document
     /// nor a deeply labelled one can make the walk run or grow without end.
     fn charge(&mut self, steps: usize) -> Result<()> {
@@ -365,10 +403,46 @@ impl Walker {
                 FrameItem::Image(_, size, _) => {
                     self.draw(corners(position, *size, transform))?;
                 }
-                // A link is an area to click, not something drawn.
-                FrameItem::Link(..) => {}
+                // An area to click is not something drawn: it widens no element.
+                FrameItem::Link(destination, size) => {
+                    self.link(destination, corners(position, *size, transform))?;
+                }
             }
         }
+        Ok(())
+    }
+
+    fn link(&mut self, destination: &Destination, area: [f64; 4]) -> Result<()> {
+        let point = |position: PagedPosition| LinkTarget::Point {
+            page: position.page.get() - 1,
+            x_pt: position.point.x.to_pt(),
+            y_pt: position.point.y.to_pt(),
+        };
+        let target = match destination {
+            Destination::Url(url) => {
+                // Each area gets its own copy, and an address can be thousands of bytes.
+                self.charge(url.as_str().len() / 256)?;
+                LinkTarget::Address(url.as_str().to_owned())
+            }
+            Destination::Position(position) => point(*position),
+            // A location the pages do not hold leads to the top of the first page, as in the PDF.
+            Destination::Location(location) => point(
+                self.document
+                    .introspector()
+                    .position(*location)
+                    .unwrap_or(PagedPosition::ORIGIN),
+            ),
+        };
+        let [x0, y0, x1, y1] = area;
+        self.links.push(PageLink {
+            bounds: Rect {
+                x_pt: x0,
+                y_pt: y0,
+                width_pt: x1 - x0,
+                height_pt: y1 - y0,
+            },
+            target,
+        });
         Ok(())
     }
 
