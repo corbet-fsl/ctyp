@@ -145,6 +145,10 @@ pub enum FontStyle {
 pub struct TextRun {
     /// From the ascender to the descender of the font, over the advance of the glyphs.
     pub bounds: Rect,
+    /// Distance from the top edge of the page to the point the run is set from, on its
+    /// baseline, in points, with the transforms around it applied: where other text has to
+    /// stand to lie on this one.
+    pub baseline_pt: f64,
     /// The characters of the run.
     pub text: String,
     /// Family of the font that set it, which is not the family asked for when another font had
@@ -538,6 +542,7 @@ impl Walker<'_> {
                 width_pt: x1 - x0,
                 height_pt: y1 - y0,
             },
+            baseline_pt: position.transform(transform).y.to_pt(),
             text: item.text.to_string(),
             font_family: info.family.clone(),
             font_weight: weight,

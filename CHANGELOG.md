@@ -43,7 +43,7 @@ Breaking changes, each with what to do:
 Added:
 
 - `Engine::layout` and `Typesetter::layout`: one walk over the finished pages that reports every labelled element with a
-  box for each page it touches and every run of text with its box, font (family, weight, style, size), text and the
+  box for each page it touches and every run of text with its box, baseline, font (family, weight, style, size), text and the
   characters the font lacks, in points, and the areas of every link with its address or target point
   (`LayoutPage::links`, `PageLink`, `LinkTarget`). A source needs no position marks and no wrapper blocks for it. New types
   `Layout`, `LayoutPage`, `Element`, `PageBox`, `Rect`, `TextRun` and `FontStyle`, all `#[non_exhaustive]`; a new limit,

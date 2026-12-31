@@ -223,6 +223,24 @@ fn a_link_to_an_address_has_its_area_and_the_address() {
 }
 
 #[test]
+fn a_run_gives_its_baseline_on_the_page() {
+    // Two sizes on one line stand on one baseline, although their boxes differ.
+    let layout = layout_of("small #text(size: 20pt)[big]\n");
+    let runs = &layout.pages[0].text;
+    let (small, big) = (&runs[0], &runs[runs.len() - 1]);
+    assert!(near(small.baseline_pt, big.baseline_pt), "{runs:?}");
+    assert!(big.bounds.y_pt < small.bounds.y_pt, "{runs:?}");
+    for run in [small, big] {
+        assert!(run.baseline_pt > run.bounds.y_pt && run.baseline_pt < bottom(run.bounds));
+    }
+
+    // A transform around the text moves the baseline with it.
+    let plain = layout_of("Text\n").pages[0].text[0].baseline_pt;
+    let moved = layout_of("#move(dy: 30pt)[Text]\n").pages[0].text[0].baseline_pt;
+    assert!(near(moved - plain, 30.0), "{plain} {moved}");
+}
+
+#[test]
 fn one_long_run_of_text_counts_with_its_length_against_the_limit() {
     let mut limits = Limits::default();
     limits.max_layout_items = 100;
